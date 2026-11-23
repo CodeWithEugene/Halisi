@@ -66,6 +66,8 @@ data class PlanOrder(val ticker: String, val usd: BigDecimal, val badge: Badge)
 data class Plan(
     val id: String, val goal: String, val summary: String, val horizon: String, val risk: String,
     val allocations: List<Allocation>, val risks: List<String>, val orders: List<PlanOrder>, val expiresAt: Instant,
+    /** Set once the person approved the plan's orders; the plan is then history, not an offer. */
+    val approvedAt: Instant? = null,
 )
 
 /** Server error shape `{ error: { code, message, requestId } }` (UI/states.md). */

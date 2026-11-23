@@ -86,14 +86,14 @@ fun BandScreen(
         item {
             Column(
                 Modifier.fillMaxWidth().background(Indigo).statusBarsPadding().heightIn(min = bandHeight)
-                    .padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 52.dp),
+                    .padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 36.dp),
                 content = band,
             )
         }
         item {
-            // Zero layout height: the rounded sheet edge is drawn 40 dp up, over the band.
-            Box(Modifier.fillMaxWidth().layout { m, c -> val p = m.measure(c); layout(p.width, 0) { p.place(0, -p.height) } }.height(40.dp)
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(tokens.canvas))
+            // Zero layout height: the rounded sheet edge is drawn over the band's bottom, only as tall as its corners.
+            Box(Modifier.fillMaxWidth().layout { m, c -> val p = m.measure(c); layout(p.width, 0) { p.place(0, -p.height) } }.height(24.dp)
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(tokens.canvas))
         }
         content()
     }

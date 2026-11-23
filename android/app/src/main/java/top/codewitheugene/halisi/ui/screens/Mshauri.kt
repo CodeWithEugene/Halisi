@@ -52,7 +52,7 @@ fun Mshauri(nav: NavHostController) {
             }
         }
         if (plans.isNotEmpty()) item { Box(pad) { SectionTitle(stringResource(R.string.past_plans)) } }
-        plans.forEach { p -> item(p.id) { Box(pad.padding(bottom = 8.dp)) { Surface20({ nav.navigate("plan/${p.id}") }) { Text(p.goal, style = MaterialTheme.typography.titleMedium, color = tokens.text); Text(p.summary, color = tokens.textMuted, style = MaterialTheme.typography.bodyMedium) } } } }
+        plans.map { app.data.planById(it.id) ?: it }.forEach { p -> item(p.id) { Box(pad.padding(bottom = 8.dp)) { Surface20({ nav.navigate("plan/${p.id}") }) { Text(p.goal, style = MaterialTheme.typography.titleMedium, color = tokens.text); Text(p.summary, color = tokens.textMuted, style = MaterialTheme.typography.bodyMedium) } } } }
         if (app.data.isFake) item { SampleDataNote() }
     }
 }
@@ -63,9 +63,14 @@ fun PlanScreen(nav: NavHostController, id: String) {
     val plan = app.data.planById(id) ?: run { SystemState(nav, "notfound"); return }
     var left by remember { mutableLongStateOf(Duration.between(Instant.now(), plan.expiresAt).seconds) }
     LaunchedEffect(plan.id) { while (left > 0) { delay(1000); left = Duration.between(Instant.now(), plan.expiresAt).seconds.coerceAtLeast(0) } }
-    val expired = left <= 0
+    val approved = plan.approvedAt
+    val expired = left <= 0 && approved == null
     FlowScreen(stringResource(R.string.plan_title), { nav.popBackStack() }, bottom = {
-        Text(if (expired) stringResource(R.string.plan_expired) else stringResource(R.string.plan_expires, Format.mmss(left)), style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted)
+        Text(when {
+            approved != null -> stringResource(R.string.plan_approved, Format.timeEat(approved))
+            expired -> stringResource(R.string.plan_expired)
+            else -> stringResource(R.string.plan_expires, Format.mmss(left))
+        }, style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted)
         SecondaryButton(stringResource(R.string.ask_again), { nav.popBackStack() })
     }) {
         item {
@@ -88,7 +93,8 @@ fun PlanScreen(nav: NavHostController, id: String) {
                         Column(Modifier.weight(1f)) { Text(o.ticker, style = MaterialTheme.typography.titleMedium, color = tokens.text); Text(Format.usd(o.usd), color = tokens.textMuted) }
                         RealPriceBadge(o.badge)
                     }
-                    PrimaryButton(stringResource(R.string.approve_with_fingerprint), { nav.navigate("trade/buy/${o.ticker}?usd=${o.usd.toPlainString()}") }, enabled = !expired, icon = Icons.Filled.Fingerprint)
+                    if (approved != null) Row { Spacer(Modifier.weight(1f)); LimeStamp(stringResource(R.string.order_bought)) }
+                    else PrimaryButton(stringResource(R.string.approve_with_fingerprint), { nav.navigate("trade/buy/${o.ticker}?usd=${o.usd.toPlainString()}") }, enabled = !expired, icon = Icons.Filled.Fingerprint)
                 }
                 Spacer(Modifier.height(8.dp))
             }

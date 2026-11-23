@@ -316,4 +316,10 @@
   <string name="country_label">Nchi yako</string>
   <string name="change">Badilisha</string>
   <string name="country_search">Tafuta nchi</string>
+  <string name="plan_approved">Uliidhinisha mpango huu %1$s.</string>
+  <string name="order_bought">Imenunuliwa</string>
+  <string name="st_settled">imekamilika</string>
+  <string name="st_received">imepokelewa</string>
+  <string name="st_sent">imetumwa</string>
+  <string name="st_approved">imeidhinishwa</string>
 </resources>

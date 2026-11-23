@@ -187,6 +187,12 @@ fun HoldingDetail(nav: NavHostController, ticker: String) {
     }
 }
 
+@Composable
+private fun statusText(s: String) = when (s) {
+    "settled" -> stringResource(R.string.st_settled); "received" -> stringResource(R.string.st_received)
+    "sent" -> stringResource(R.string.st_sent); "approved" -> stringResource(R.string.st_approved); else -> s
+}
+
 private enum class ActFilter { ALL, BUYS, SELLS, DEPOSITS, WITHDRAWALS, PLANS }
 
 @Composable
@@ -220,9 +226,9 @@ fun ActivityScreen(nav: NavHostController) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(stringResource(when (a.kind) { ActivityKind.BUY -> R.string.bought_x; ActivityKind.SELL -> R.string.sold_x; ActivityKind.DEPOSIT -> R.string.deposit_x
-                            ActivityKind.FAMILY -> R.string.family_x; ActivityKind.WITHDRAWAL -> R.string.withdraw_x; ActivityKind.PLAN -> R.string.plan_x }, a.title),
+                            ActivityKind.FAMILY -> R.string.family_x; ActivityKind.WITHDRAWAL -> R.string.withdraw_x; ActivityKind.PLAN -> R.string.plan_x }, a.planId?.let { app.data.planById(it)?.goal } ?: a.title),
                             style = MaterialTheme.typography.titleMedium, color = tokens.text)
-                        Text(Format.timeEat(a.time) + " · " + a.status + (if (a.mode == Mode.DEMO) " · " + stringResource(R.string.mode_demo) else ""),
+                        Text(Format.timeEat(a.time) + " · " + statusText(a.status) + (if (a.mode == Mode.DEMO) " · " + stringResource(R.string.mode_demo) else ""),
                             style = MaterialTheme.typography.bodySmall, color = tokens.textMuted)
                     }
                     val sign = when (a.kind) { ActivityKind.SELL, ActivityKind.DEPOSIT, ActivityKind.FAMILY -> "+"; ActivityKind.PLAN -> ""; else -> "−" }

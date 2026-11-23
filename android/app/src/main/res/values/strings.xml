@@ -316,4 +316,10 @@
   <string name="country_label">Your country</string>
   <string name="change">Change</string>
   <string name="country_search">Search countries</string>
+  <string name="plan_approved">You approved this plan on %1$s.</string>
+  <string name="order_bought">Bought</string>
+  <string name="st_settled">settled</string>
+  <string name="st_received">received</string>
+  <string name="st_sent">sent</string>
+  <string name="st_approved">approved</string>
 </resources>

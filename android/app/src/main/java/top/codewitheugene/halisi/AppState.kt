@@ -42,7 +42,7 @@ class AppState(app: Application) {
     private val jar = PrefsCookieJar(app.getSharedPreferences("halisi_cookies", Context.MODE_PRIVATE))
     private val auth = authApi(BuildConfig.API_BASE, apkKeyOrigin(app), jar)
     val passkeys = Passkeys(auth)
-    val data: HalisiData = FakeHalisiData()
+    val data: HalisiData = FakeHalisiData().also { it.swahili = { (language.value ?: java.util.Locale.getDefault().language) == "sw" } }
 
     val theme = MutableStateFlow(runCatching { ThemeChoice.valueOf(prefs.getString("theme", "")!!) }.getOrDefault(ThemeChoice.SYSTEM))
     /** null = follow the phone's language. */
