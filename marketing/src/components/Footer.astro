@@ -1,0 +1,46 @@
+---
+import { FOOTER, SITE } from "../site";
+import Skyline from "./Skyline.astro";
+---
+<div class="footer-sky" aria-hidden="false"><Skyline /></div>
+<footer class="site-footer">
+  <div class="wrap">
+    <div class="top">
+      <div class="brand">
+        <img src="/brand/halisi-wordmark-on-dark.svg" alt="Halisi" width="120" height="38" />
+        <p class="muted-dark">{SITE.tagline}</p>
+        <p class="contact">
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a><br />
+          <a href={SITE.phoneHref}>{SITE.phone}</a> · <a href={SITE.whatsapp}>WhatsApp</a>
+        </p>
+      </div>
+      {FOOTER.map((col) => (
+        <nav aria-label={col.title}>
+          <h2 class="col-title">{col.title}</h2>
+          <ul>{col.links.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
+        </nav>
+      ))}
+    </div>
+    <p class="disclaimer">{SITE.disclaimer}</p>
+    <p class="fine">© 2026 Halisi · Built in {SITE.city} by {SITE.builder} on the True Markets Gateway API</p>
+  </div>
+</footer>
+
+<style>
+  /* Indigo footer: the skyline above is the same Indigo, so the city rises out of it. */
+  .site-footer { padding-block: 40px 32px; margin-top: 0; border-top: 0; background: var(--indigo); color: #fff; }
+  .top { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
+  .brand { max-width: 360px; }
+  @media (min-width: 1024px) { .top { grid-template-columns: 1.6fr repeat(4, 1fr); } }
+  .brand img { block-size: 38px; inline-size: auto; margin-bottom: 16px; }
+  .site-footer a:focus-visible { outline-color: var(--lime); }
+  .muted-dark { color: rgb(255 255 255 / 0.88); }
+  .contact a { color: #fff; font-weight: 700; }
+  .col-title { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); margin-bottom: 12px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  ul a { color: #fff; text-decoration: none; }
+  ul a:hover { color: #fff; text-decoration: underline; }
+  .disclaimer { margin: 48px auto 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.88); font-size: 14px; max-width: 110ch; text-align: center; }
+  .fine { color: rgb(255 255 255 / 0.88); font-size: 13px; text-align: center; }
+  .footer-sky { margin-top: clamp(40px, 6vw, 80px); line-height: 0; margin-bottom: -1px; }
+</style>

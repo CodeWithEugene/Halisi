@@ -1,0 +1,21 @@
+# Halisi: marketing pages are open to search and AI crawlers; the app and API are not.
+User-agent: *
+Allow: /
+Disallow: /app/
+Disallow: /api/
+
+# AI search and assistant crawlers are welcome on marketing and docs pages
+User-agent: GPTBot
+User-agent: OAI-SearchBot
+User-agent: ChatGPT-User
+User-agent: ClaudeBot
+User-agent: Claude-SearchBot
+User-agent: Claude-User
+User-agent: PerplexityBot
+User-agent: Google-Extended
+User-agent: Applebot-Extended
+Allow: /
+Disallow: /app/
+Disallow: /api/
+
+Sitemap: https://halisi.codewitheugene.top/sitemap-index.xml

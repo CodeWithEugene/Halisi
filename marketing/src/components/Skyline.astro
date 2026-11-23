@@ -1,0 +1,108 @@
+---
+// Nairobi skyline, one flat colour on a solid ground band (low and wide, like the city seen from Uhuru Park).
+// Left → right: Uhuru Park trees, KICC (saucer-crowned tower + cone-roofed plenary hall), a palm grove,
+// Parliament clock tower, Times Tower with its mast, City Hall dome, Teleposta, the Hilton cylinder,
+// Jamia Mosque (two minarets, onion domes), low CBD blocks, Upper Hill (Britam's slanted prism, UAP's spire),
+// then the slope of Nairobi National Park with acacias and giraffes.
+const G = 226; // ground line
+
+// Palm: a gently curved trunk and drooping fronds, drawn as rounded strokes.
+function palm(x: number, h: number, lean: number) {
+  const top = { x: x + lean, y: G - h };
+  const trunk = `M${x} ${G} Q${x + lean * 0.2} ${G - h * 0.55} ${top.x} ${top.y}`;
+  const fronds = [-1, -0.6, -0.2, 0.2, 0.6, 1].map((d) => {
+    const len = 22 + Math.abs(d) * 6;
+    const ex = top.x + d * len, ey = top.y + 4 + Math.abs(d) * 12;
+    return `M${top.x} ${top.y} Q${top.x + d * len * 0.55} ${top.y - 10 + Math.abs(d) * 2} ${ex} ${ey}`;
+  });
+  return { trunk, fronds: fronds.join(" ") };
+}
+const palms = [
+  [318, 70, 4], [350, 88, -6], [384, 64, 3], [418, 92, 5], [452, 72, -4], [488, 96, 2],
+  [524, 68, -5], [560, 84, 6], [596, 62, -3], [628, 78, 4],
+].map(([x, h, l]) => palm(x, h, l));
+
+// Acacia: flat umbrella crown on a forked trunk (origin: ground point).
+const CANOPY = "M-70 -78 Q-40 -96 -6 -92 Q34 -98 72 -80 Q40 -70 2 -73 Q-36 -68 -70 -78 Z";
+const TRUNK = "M-5 0 L-3 -38 L-22 -70 L-17 -72 L0 -48 L12 -74 L17 -72 L5 -40 L7 0 Z";
+// Giraffe in profile (origin: ground under the back legs), long neck rising to the right.
+const GIRAFFE = "M2 -62 Q4 -70 14 -70 L44 -78 L70 -124 L73 -133 L76 -125 L80 -132 L82 -124 L90 -122 Q96 -120 93 -115 L80 -113 L56 -72 Q58 -54 50 -46 L50 0 L45 0 L44 -40 L40 -40 L40 0 L35 0 L35 -42 L14 -44 L14 0 L9 0 L8 -44 L4 -44 L4 0 L-1 0 L0 -46 Q-2 -52 2 -62 Z";
+const TAIL = "M2 -60 L-6 -34 L-3 -33 L4 -54 Z";
+---
+<svg class="skyline" viewBox="0 0 2400 260" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Nairobi skyline: KICC, Times Tower, Jamia Mosque and Upper Hill, with acacias and giraffes in Nairobi National Park" fill="currentColor">
+  <!-- Uhuru Park trees -->
+  <path d={`M0 ${G} V172 Q14 150 36 160 Q52 140 76 154 Q96 142 112 160 Q126 156 134 172 V${G} Z`} />
+
+  <!-- KICC -->
+  <rect x="134" y="196" width="148" height="30" />
+  <rect x="176" y="62" width="44" height="164" rx="4" />
+  <path d="M152 64 H244 L232 50 H164 Z" />
+  <rect x="186" y="40" width="24" height="10" rx="3" />
+  <rect x="196" y="18" width="4" height="24" />
+  <path d="M226 226 L254 160 H274 L302 226 Z" />
+
+  <!-- palm grove -->
+  <g fill="none" stroke="currentColor" stroke-linecap="round">
+    {palms.map((p) => <path d={p.trunk} stroke-width="5" />)}
+    {palms.map((p) => <path d={p.fronds} stroke-width="6" />)}
+  </g>
+
+  <!-- Parliament clock tower -->
+  <rect x="660" y="128" width="26" height="98" />
+  <path d="M656 130 L673 104 L690 130 Z" />
+  <rect x="671" y="90" width="4" height="16" />
+  <rect x="640" y="190" width="70" height="36" />
+
+  <!-- Times Tower with roof plant and mast -->
+  <rect x="722" y="72" width="66" height="154" />
+  <rect x="736" y="60" width="38" height="12" />
+  <rect x="753" y="16" width="4" height="46" />
+  <rect x="788" y="150" width="34" height="76" />
+
+  <!-- City Hall dome -->
+  <rect x="830" y="184" width="104" height="42" />
+  <path d="M852 186 Q882 132 912 186 Z" />
+  <rect x="880" y="130" width="4" height="10" />
+
+  <!-- Teleposta, Hilton cylinder, low blocks -->
+  <rect x="944" y="160" width="38" height="66" />
+  <path d="M988 226 V118 H1032 V132 H1042 V226 Z" />
+  <path d="M1050 226 V146 Q1050 132 1072 132 Q1094 132 1094 146 V226 Z" />
+  <rect x="1058" y="124" width="28" height="8" rx="2" />
+  <rect x="1102" y="178" width="40" height="48" />
+
+  <!-- Jamia Mosque -->
+  <rect x="1158" y="110" width="16" height="116" /><path d="M1155 112 Q1166 88 1177 112 Z" /><rect x="1164" y="80" width="4" height="12" />
+  <rect x="1318" y="110" width="16" height="116" /><path d="M1315 112 Q1326 88 1337 112 Z" /><rect x="1324" y="80" width="4" height="12" />
+  <rect x="1180" y="188" width="134" height="38" />
+  <path d="M1208 190 Q1247 122 1286 190 Z" /><rect x="1245" y="118" width="4" height="12" />
+  <path d="M1180 192 Q1194 164 1208 192 Z" /><path d="M1286 192 Q1300 164 1314 192 Z" />
+
+  <!-- low CBD blocks -->
+  <path d="M1352 226 V176 L1378 160 L1404 176 V226 Z" />
+  <rect x="1412" y="146" width="48" height="80" />
+  <rect x="1468" y="118" width="62" height="108" /><rect x="1497" y="98" width="4" height="22" />
+  <rect x="1538" y="180" width="46" height="46" />
+  <path d="M1590 226 V164 L1614 150 L1638 164 V226 Z" />
+  <rect x="1646" y="190" width="70" height="36" />
+
+  <!-- Upper Hill: Britam (slanted prism) and UAP Old Mutual (spire) -->
+  <path d="M1726 226 V86 L1784 54 V226 Z" />
+  <path d="M1794 226 V92 Q1816 80 1838 92 V226 Z" /><rect x="1814" y="44" width="4" height="40" />
+  <rect x="1846" y="168" width="42" height="58" />
+
+  <!-- Nairobi National Park: the land falls away to the right -->
+  <path d="M1888 226 Q1990 210 2100 214 Q2240 206 2400 196 V260 H1888 Z" />
+  <g transform={`translate(1972 ${G - 12}) scale(0.9)`}><path d={CANOPY} /><path d={TRUNK} /></g>
+  <g transform={`translate(2330 ${G - 26}) scale(1.05)`}><path d={CANOPY} /><path d={TRUNK} /></g>
+  <g transform={`translate(2110 ${G - 10}) scale(1.05)`}><path d={GIRAFFE} /><path d={TAIL} /></g>
+  <g transform={`translate(2246 ${G - 16}) scale(-0.85 0.85)`}><path d={GIRAFFE} /><path d={TAIL} /></g>
+
+  <!-- solid ground band, continuous with the Indigo footer -->
+  <rect x="0" y={G} width="2400" height={260 - G} />
+</svg>
+
+<style>
+  /* Low and wide: the whole skyline shows on wide screens; on phones it keeps a readable height and crops the sides. */
+  .skyline { display: block; inline-size: 100%; block-size: max(96px, calc(100vw * 260 / 2400)); color: var(--indigo); }
+</style>

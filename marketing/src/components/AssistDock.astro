@@ -1,0 +1,213 @@
+---
+// Bottom-right dock: the AI guide (top) and accessibility settings (bottom). Both are popovers, so
+// Esc and outside clicks close them and only one is open at a time.
+---
+<div class="dock">
+  <button class="dock-btn dock-ai" type="button" popovertarget="ask-panel" aria-label="Ask Halisi, the AI guide">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M12 7.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9z" fill="currentColor"/></svg>
+  </button>
+  <button class="dock-btn dock-a11y" type="button" popovertarget="a11y-panel" aria-label="Accessibility settings">
+    <svg aria-hidden="true" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="4.5" r="1.8" fill="currentColor"/><path d="M5 8.5l7 1.5 7-1.5M12 10v5M9 21l3-6 3 6"/></svg>
+  </button>
+</div>
+
+<section id="ask-panel" class="dock-panel" popover aria-labelledby="ask-title">
+  <header class="panel-head">
+    <h2 id="ask-title">Ask Halisi</h2>
+    <button class="panel-close" type="button" popovertarget="ask-panel" popovertargetaction="hide" aria-label="Close">✕</button>
+  </header>
+  <div class="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+    <p class="msg bot">Habari! I answer questions about Halisi, tokenized stocks and getting started, in English or Kiswahili. I can't give financial advice.</p>
+  </div>
+  <div class="chat-starters">
+    <button type="button" class="chip chip-soft">Can I buy U.S. stocks from Kenya?</button>
+    <button type="button" class="chip chip-soft">How do I add money?</button>
+    <button type="button" class="chip chip-soft">Is my money safe?</button>
+  </div>
+  <form class="chat-form">
+    <label for="ask-input" class="visually-hidden">Your question</label>
+    <textarea id="ask-input" name="q" rows="2" maxlength="1000" placeholder="Ask a question…" required></textarea>
+    <button class="btn btn-primary" type="submit">Send</button>
+  </form>
+  <p class="panel-fine">AI answers can be wrong. Not financial advice.</p>
+</section>
+
+<section id="a11y-panel" class="dock-panel" popover aria-labelledby="a11y-title">
+  <header class="panel-head">
+    <h2 id="a11y-title">Accessibility</h2>
+    <button class="panel-close" type="button" popovertarget="a11y-panel" popovertargetaction="hide" aria-label="Close">✕</button>
+  </header>
+  <fieldset class="a11y-size">
+    <legend>Text size</legend>
+    <label><input type="radio" name="text" value="" checked /> <span>A</span></label>
+    <label><input type="radio" name="text" value="lg" /> <span class="lg">A</span></label>
+    <label><input type="radio" name="text" value="xl" /> <span class="xl">A</span></label>
+  </fieldset>
+  <ul class="a11y-toggles">
+    <li><label><span>Wider text spacing</span><input type="checkbox" switch name="spacing" /></label></li>
+    <li><label><span>Underline and highlight links</span><input type="checkbox" switch name="links" /></label></li>
+    <li><label><span>High contrast</span><input type="checkbox" switch name="contrast" /></label></li>
+    <li><label><span>Stop animations and video</span><input type="checkbox" switch name="motion" /></label></li>
+  </ul>
+  <button class="btn btn-ghost a11y-reset" type="button">Reset</button>
+</section>
+
+<script>
+  // ---------- Accessibility: each setting is a data attribute on <html>, saved in localStorage ----------
+  const KEY = "a11y";
+  const root = document.documentElement;
+  const panel = document.getElementById("a11y-panel")!;
+  const load = (): Record<string, string> => { try { return JSON.parse(localStorage.getItem(KEY) || "{}"); } catch { return {}; } };
+  let prefs = load();
+
+  const stills = () => document.querySelectorAll<HTMLSourceElement>('source[media="(prefers-reduced-motion: reduce)"], source[data-motion-media]');
+  function apply() {
+    for (const k of ["text", "spacing", "links", "contrast", "motion"]) {
+      if (prefs[k]) root.dataset[`a11y${k[0].toUpperCase()}${k.slice(1)}`] = prefs[k];
+      else delete root.dataset[`a11y${k[0].toUpperCase()}${k.slice(1)}`];
+    }
+    const still = !!prefs.motion;
+    // Animated logo: force the still source when motion is off.
+    stills().forEach((s) => { s.dataset.motionMedia = "1"; s.media = still ? "all" : "(prefers-reduced-motion: reduce)"; });
+    document.querySelectorAll<HTMLVideoElement>("video").forEach((v) => {
+      if (still) v.pause();
+      v.closest("figure")?.querySelector(".film-toggle")?.setAttribute("aria-pressed", String(v.paused));
+    });
+    panel.querySelectorAll<HTMLInputElement>("input").forEach((i) => {
+      i.checked = i.type === "radio" ? (prefs.text ?? "") === i.value : !!prefs[i.name];
+    });
+  }
+  panel.addEventListener("change", (e) => {
+    const i = e.target as HTMLInputElement;
+    if (i.type === "radio") prefs.text = i.value; else prefs[i.name] = i.checked ? "on" : "";
+    prefs = Object.fromEntries(Object.entries(prefs).filter(([, v]) => v));
+    try { localStorage.setItem(KEY, JSON.stringify(prefs)); } catch {}
+    apply();
+  });
+  panel.querySelector(".a11y-reset")!.addEventListener("click", () => {
+    prefs = {};
+    try { localStorage.removeItem(KEY); } catch {}
+    apply();
+  });
+  addEventListener("storage", (e) => { if (e.key === KEY) { prefs = load(); apply(); } });
+  apply();
+
+  // ---------- AI guide ----------
+  const ask = document.getElementById("ask-panel")!;
+  const log = ask.querySelector<HTMLElement>(".chat-log")!;
+  const form = ask.querySelector<HTMLFormElement>(".chat-form")!;
+  const input = form.querySelector("textarea")!;
+  const send = form.querySelector<HTMLButtonElement>("button[type=submit]")!;
+  const history: { role: "user" | "assistant"; content: string }[] = [];
+
+  const add = (cls: string, text: string) => {
+    const p = document.createElement("p");
+    p.className = `msg ${cls}`;
+    // Turn site paths like /real-price into links; everything else stays text (no HTML from the model).
+    text.split(/(\s\/[a-z0-9\-/]+)/g).forEach((part) => {
+      const m = /^(\s)(\/[a-z0-9\-/]+)$/.exec(part);
+      if (m) { p.append(m[1]); const a = document.createElement("a"); a.href = m[2]; a.textContent = m[2]; p.append(a); }
+      else p.append(part);
+    });
+    log.append(p);
+    log.scrollTop = log.scrollHeight;
+    return p;
+  };
+
+  async function submit(q: string) {
+    q = q.trim();
+    if (!q || send.disabled) return;
+    add("me", q);
+    history.push({ role: "user", content: q });
+    input.value = "";
+    send.disabled = true;
+    const wait = add("bot wait", "Thinking…");
+    try {
+      const res = await fetch("/assistant", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ messages: history.slice(-11) }),
+      });
+      const data = await res.json().catch(() => ({}));
+      wait.remove();
+      if (data.reply) { add("bot", data.reply); history.push({ role: "assistant", content: data.reply }); }
+      else { add("bot err", data.error || "Something went wrong. Try again."); history.pop(); }
+    } catch {
+      wait.remove(); add("bot err", "You seem to be offline. Try again."); history.pop();
+    } finally {
+      send.disabled = false; input.focus();
+    }
+  }
+  form.addEventListener("submit", (e) => { e.preventDefault(); submit(input.value); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      if (e.isComposing || e.keyCode === 229) return; // IME confirm, not send
+      form.requestSubmit();
+    }
+  });
+  ask.querySelectorAll<HTMLButtonElement>(".chat-starters button").forEach((b) =>
+    b.addEventListener("click", () => { b.parentElement!.hidden = true; submit(b.textContent || ""); }));
+  ask.addEventListener("toggle", (e) => { if ((e as ToggleEvent).newState === "open") input.focus(); });
+</script>
+
+<style>
+  .dock { position: fixed; inset-inline-end: 16px; inset-block-end: 16px; z-index: 40; display: grid; gap: 10px; }
+  .dock-btn {
+    inline-size: 52px; block-size: 52px; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+    border: 2px solid transparent; transition: transform .2s ease-out;
+  }
+  .dock-ai { background: var(--indigo); color: #fff; border-color: #fff; }
+  .dock-a11y { background: var(--lime); color: var(--ink); border-color: var(--ink); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) { .dock-btn:hover { transform: scale(1.08); } }
+  .dock-btn:focus-visible { outline: 3px solid var(--accent-line, var(--indigo)); outline-offset: 3px; }
+
+  .dock-panel {
+    position: fixed; inset: auto 80px 16px auto; margin: 0;
+    inline-size: min(380px, calc(100vw - 96px)); max-block-size: min(560px, calc(100dvh - 32px));
+    background: var(--canvas); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius-m, 20px);
+    padding: 16px; overflow: auto;
+  }
+  .dock-panel:popover-open { display: flex; flex-direction: column; gap: 12px; }
+  @media (max-width: 560px) {
+    /* phones: the panel sits above the dock, full width */
+    .dock-panel { inset: auto 16px 148px 16px; inline-size: auto; max-block-size: calc(100dvh - 180px); }
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; }
+  .panel-head h2 { font-size: 20px; margin: 0; }
+  .panel-close { inline-size: 44px; block-size: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; font-size: 16px; }
+
+  .chat-log { display: grid; gap: 8px; overflow-y: auto; min-block-size: 120px; max-block-size: 320px; align-content: start; }
+  .msg { margin: 0; padding: 10px 14px; border-radius: 16px; font-size: 15px; line-height: 1.5; white-space: pre-wrap; max-inline-size: 90%; }
+  .msg.bot { background: var(--surface); border: 1px solid var(--line); justify-self: start; }
+  .msg.me { background: var(--indigo); color: #fff; justify-self: end; }
+  .msg.wait { color: var(--muted); }
+  .msg.err { border-color: currentColor; }
+  .msg a { color: inherit; font-weight: 800; }
+  .chat-starters { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chat-starters[hidden] { display: none; }
+  .chat-starters button { cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; min-block-size: 36px; }
+  .chat-form { display: flex; gap: 8px; align-items: end; }
+  .chat-form textarea {
+    flex: 1; font: inherit; font-size: 16px; resize: none; border: 1px solid var(--line); border-radius: 14px;
+    padding: 10px 12px; background: var(--surface); color: var(--text); field-sizing: content; max-block-size: 120px;
+  }
+  .chat-form .btn { min-block-size: 44px; padding: 8px 18px; }
+  .chat-form .btn::before { content: none; }
+  .panel-fine { margin: 0; font-size: 12px; color: var(--muted); }
+
+  .a11y-size { border: 0; padding: 0; margin: 0; display: flex; gap: 8px; align-items: center; }
+  .a11y-size legend { font-weight: 700; margin-bottom: 8px; }
+  .a11y-size label { flex: 1; }
+  .a11y-size input { position: absolute; opacity: 0; }
+  .a11y-size span {
+    display: grid; place-items: center; block-size: 48px; border: 1px solid var(--line); border-radius: 12px;
+    font-weight: 800; font-size: 16px; cursor: pointer; background: var(--surface);
+  }
+  .a11y-size .lg { font-size: 20px; } .a11y-size .xl { font-size: 24px; }
+  .a11y-size input:checked + span { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .a11y-size input:focus-visible + span { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  .a11y-toggles { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .a11y-toggles label { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-block-size: 44px; cursor: pointer; font-weight: 600; }
+  .a11y-toggles input { inline-size: 22px; block-size: 22px; accent-color: var(--indigo); }
+  .a11y-reset { align-self: start; min-block-size: 44px; padding: 8px 18px; }
+</style>

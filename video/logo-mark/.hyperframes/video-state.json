@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "historyId": "7404c81b-7c73-477d-9c98-ba6df9eb5b95",
+  "currentRevision": null,
+  "pendingChanges": false,
+  "files": {
+    "hyperframes.json": {
+      "hash": "35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7",
+      "content": "/Users/eugenius/.cache/hyperframes/history/7404c81b-7c73-477d-9c98-ba6df9eb5b95/blobs/35/35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
+    },
+    "index.html": {
+      "hash": "0fb6bb299f9050a3418428b218411c02b40327a9c8a047c5ce459ee3d409692b",
+      "content": "/Users/eugenius/.cache/hyperframes/history/7404c81b-7c73-477d-9c98-ba6df9eb5b95/blobs/0f/0fb6bb299f9050a3418428b218411c02b40327a9c8a047c5ce459ee3d409692b"
+    },
+    "meta.json": {
+      "hash": "419fa0db3f92923b7b5c44ecd05ca1ab146acc84cef9cffca57e3f7dd9dafcd2",
+      "content": "/Users/eugenius/.cache/hyperframes/history/7404c81b-7c73-477d-9c98-ba6df9eb5b95/blobs/41/419fa0db3f92923b7b5c44ecd05ca1ab146acc84cef9cffca57e3f7dd9dafcd2"
+    },
+    "package.json": {
+      "hash": "b8e362aeaeac7e2c12aef519d3e35204a65854ce0f348c40fa61d9a51e94039b",
+      "content": "/Users/eugenius/.cache/hyperframes/history/7404c81b-7c73-477d-9c98-ba6df9eb5b95/blobs/b8/b8e362aeaeac7e2c12aef519d3e35204a65854ce0f348c40fa61d9a51e94039b"
+    }
+  },
+  "revisions": {},
+  "checks": {
+    "latest": {
+      "revision": null,
+      "id": "5a876835-2fcf-497c-be3d-3c5ae081d5f7"
+    },
+    "revisions": {},
+    "unversioned": [
+      {
+        "id": "5a876835-2fcf-497c-be3d-3c5ae081d5f7",
+        "scope": "project",
+        "report": "/Users/eugenius/Work/Build-the-Next-Fintech-App/video/logo-mark/.hyperframes/artifacts/checks/5a876835-2fcf-497c-be3d-3c5ae081d5f7.json",
+        "metadata": {
+          "ok": true,
+          "browserSkipped": false,
+          "options": {
+            "samples": 9,
+            "atTransitions": false,
+            "maxIssues": 80,
+            "collapseStatic": true,
+            "tolerance": 2,
+            "timeout": 45000,
+            "cache": true,
+            "contrast": true,
+            "craft": true,
+            "strict": false,
+            "snapshots": false,
+            "safeZones": [
+              "tiktok",
+              "reels",
+              "shorts"
+            ],
+            "browserGpuMode": "auto",
+            "includeUnmounted": false
+          }
+        },
+        "createdAt": 1795428656576,
+        "contentHash": "f51ba84c46d1923ce6e7f1bb681c64a8842c8642243fffca785e514e16fbc01b",
+        "revision": null,
+        "inputFingerprint": "b5d1360d3d2e4ab634716b5a3c6647c82b9f9cdd5adc287859dc7690a1aa5d64",
+        "inputScope": "local-project-files",
+        "attribution": "unversioned"
+      }
+    ]
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "f67bd51c-4580-496d-a9a4-895268830735",
+      "completedAt": 1795428671166,
+      "output": "/Users/eugenius/Work/Build-the-Next-Fintech-App/video/logo-mark/renders/frames",
+      "status": "completed",
+      "revision": null
+    },
+    "retainedRevisions": []
+  },
+  "pendingArtifactCleanup": []
+}

@@ -1,0 +1,71 @@
+/* Halisi web app. Same tokens as the marketing site: three flat colours, no gradients or shadows, lime only as a fill. */
+@font-face { font-family: Manrope; src: url("/fonts/Manrope.ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+
+:root {
+  --indigo: #3d2be0; --lime: #c8f23a; --ink: #121218;
+  --canvas: light-dark(#ffffff, #121218);
+  --surface: light-dark(#f5f5f8, #1e1e28);
+  --line: light-dark(#e6e6ee, #2c2c38);
+  --text: light-dark(#121218, #ffffff);
+  --muted: light-dark(#5b5b6b, #a1a1b0);
+  --accent-line: light-dark(#3d2be0, #c8f23a);
+  --danger: light-dark(#b3261e, #ffb4ab);
+  --radius-m: 20px; --radius-l: 28px;
+  color-scheme: light dark;
+}
+:root:has(meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font-family: Manrope, system-ui, sans-serif; background: var(--canvas); color: var(--text); line-height: 1.55; font-size: 16px; }
+h1, h2, h3 { line-height: 1.1; letter-spacing: -0.02em; margin: 0; }
+p { margin: 0; }
+a { color: var(--accent-line); font-weight: 700; }
+:focus-visible { outline: 3px solid var(--accent-line); outline-offset: 3px; }
+.visually-hidden { position: absolute !important; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.muted { color: var(--muted); }
+.mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-block-size: 52px; padding: 12px 24px;
+  border-radius: 999px; border: 2px solid transparent; font: inherit; font-weight: 800; font-size: 16px; text-decoration: none; cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.btn-primary { background: var(--indigo); color: #fff; }
+.btn-primary:hover:not(:disabled) { background: var(--lime); color: var(--ink); }
+.btn-lime { background: var(--lime); color: var(--ink); }
+.btn-lime:hover:not(:disabled) { background: var(--ink); color: #fff; }
+.btn-ghost { background: transparent; color: var(--text); border-color: var(--text); }
+.btn-ghost:hover:not(:disabled) { background: var(--text); color: var(--canvas); }
+.btn:disabled { cursor: not-allowed; opacity: .6; }
+.btn[aria-busy="true"] { cursor: progress; opacity: 1; }
+.btn-block { inline-size: 100%; }
+
+.notice { padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); font-size: 15px; }
+.notice.error { border-color: var(--danger); color: var(--text); }
+.notice.error::before { content: "⚠ "; color: var(--danger); font-weight: 800; }
+.notice .ref { display: block; margin-top: 4px; font-size: 12px; color: var(--muted); }
+
+.offline-banner {
+  position: sticky; top: 0; z-index: 50; padding: 10px 16px; text-align: center; font-weight: 700; font-size: 14px;
+  background: var(--lime); color: var(--ink);
+}
+
+.spinner { inline-size: 20px; block-size: 20px; border-radius: 50%; border: 3px solid currentColor; border-inline-end-color: transparent; animation: spin .8s linear infinite; }
+@keyframes spin { to { rotate: 1turn; } }
+@media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
+.page-loading { min-block-size: 100dvh; display: grid; place-items: center; color: var(--indigo); }
+
+/* Proof-square pattern on Indigo, from the brand board. */
+.pattern {
+  background-color: var(--indigo);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect x='24' y='24' width='8' height='8' rx='2' fill='white' fill-opacity='.16'/%3E%3C/svg%3E");
+}
+
+.theme-toggle {
+  display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 8px 16px; border-radius: 999px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--text); }
+.theme-toggle [aria-hidden="true"] { font-size: 18px; line-height: 1; }

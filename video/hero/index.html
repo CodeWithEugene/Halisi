@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en"
+  data-composition-variables='[
+    {"id":"color-indigo","type":"color","label":"Indigo","default":"#3D2BE0"},
+    {"id":"color-lime","type":"color","label":"Lime","default":"#C8F23A"},
+    {"id":"color-ink","type":"color","label":"Ink","default":"#121218"}
+  ]'>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: Manrope; src: url("assets/fonts/Manrope.ttf") format("truetype"); font-weight: 200 800; }
+      :root { --indigo: var(--color-indigo, #3d2be0); --lime: var(--color-lime, #c8f23a); --ink: var(--color-ink, #121218); --paper: #ffffff; --line: #e6e6ee; --muted: #5b5b6b; --gain: #15803d; --loss: #c62828; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--indigo); }
+      #root { position: relative; width: 100%; height: 100%; font-family: Manrope, sans-serif; font-variant-numeric: tabular-nums; }
+      .layer { position: absolute; inset: 0; }
+      .abs { position: absolute; }
+      .row { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 120px; }
+      .t { font-weight: 800; font-size: 112px; letter-spacing: -0.03em; line-height: 1.0; }
+      .t span { display: inline-block; }
+      .hl { background: var(--lime); color: var(--ink); padding: 0 18px; border-radius: 22px; }
+      .hl-i { background: var(--indigo); color: #fff; }
+      .sub { font-weight: 600; font-size: 34px; line-height: 1.35; margin-top: 36px; }
+      .chip { display: inline-flex; align-items: center; gap: 10px; font-weight: 800; font-size: 28px; padding: 10px 22px; border-radius: 999px; background: var(--lime); color: var(--ink); }
+      /* Phone: flat, Ink bezel, no shadow (brand: depth from layering, not shadows) */
+      .phone { width: 500px; height: 960px; border-radius: 64px; border: 16px solid var(--ink); background: var(--paper); overflow: hidden; position: relative; color: var(--ink); flex: none; }
+      .status { display: flex; justify-content: space-between; padding: 18px 30px 0; font-size: 24px; font-weight: 800; }
+      .hb { background: var(--indigo); color: #fff; padding: 22px 30px 92px; }
+      .hello { display: flex; align-items: center; gap: 14px; font-size: 28px; font-weight: 700; white-space: nowrap; }
+      .av { width: 52px; height: 52px; border-radius: 999px; background: var(--lime); color: var(--ink); display: grid; place-items: center; font-weight: 800; }
+      .mode { margin-left: auto; font-size: 28px; font-weight: 800; background: var(--lime); color: var(--ink); padding: 4px 16px; border-radius: 999px; }
+      .total { font-size: 74px; font-weight: 800; letter-spacing: -0.03em; margin-top: 26px; }
+      .qa { display: flex; justify-content: space-between; margin-top: 30px; }
+      .qa span { display: grid; justify-items: center; gap: 8px; font-size: 24px; font-weight: 700; }
+      .qa i { font-style: normal; width: 66px; height: 66px; border-radius: 999px; background: #fff; color: var(--indigo); display: grid; place-items: center; font-size: 32px; font-weight: 800; }
+      .sheet { background: #fff; margin-top: -56px; border-radius: 40px 40px 0 0; padding: 30px 30px 0; position: relative; }
+      .sh { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+      .r { display: flex; justify-content: space-between; align-items: center; padding: 18px 0; border-bottom: 2px solid var(--line); font-size: 28px; font-weight: 700; }
+      .g { color: var(--gain); } .l { color: var(--loss); }
+      /* Listing pillars (beat B) */
+      .pillars { display: flex; align-items: flex-end; gap: 56px; height: 640px; position: relative; padding: 0 40px; }
+      .pill { width: 230px; border-radius: 32px; background: var(--ink); color: #fff; display: flex; flex-direction: column; justify-content: flex-end; padding: 28px 26px; flex: none; }
+      .pill .net { font-size: 28px; font-weight: 700; color: #c9c9d6; }
+      .pill .sym { font-size: 34px; font-weight: 800; margin-top: 4px; }
+      .pill .px { font-size: 44px; font-weight: 800; margin-top: 14px; letter-spacing: -0.02em; }
+      .pill .ok { margin-top: 18px; align-self: flex-start; }
+      .refline { position: absolute; left: 0; right: 0; height: 10px; border-radius: 10px; background: var(--indigo); transform-origin: left center; }
+      .reflabel { position: absolute; right: -12px; font-size: 28px; font-weight: 800; color: var(--indigo); white-space: nowrap; }
+      /* Preview + approve (beat C) */
+      .pv { padding: 30px; display: grid; gap: 0; }
+      .pv h3 { font-size: 34px; font-weight: 800; }
+      .amt { font-size: 92px; font-weight: 800; letter-spacing: -0.03em; margin: 18px 0 10px; }
+      .pv .r { font-size: 28px; padding: 14px 0; }
+      .fp { margin: 34px auto 0; width: 150px; height: 150px; border-radius: 999px; border: 6px solid var(--ink); display: grid; place-items: center; position: relative; overflow: hidden; }
+      .fp-fill { position: absolute; inset: 0; background: var(--lime); transform-origin: bottom center; }
+      .fp svg { position: relative; width: 84px; height: 84px; }
+      .fpl { text-align: center; font-size: 28px; font-weight: 800; margin-top: 16px; }
+      .steps { position: absolute; left: 30px; right: 30px; bottom: 40px; display: grid; gap: 14px; }
+      .step { display: flex; align-items: center; gap: 14px; font-size: 30px; font-weight: 800; }
+      .step b { width: 40px; height: 40px; border-radius: 12px; background: var(--lime); display: grid; place-items: center; font-size: 24px; }
+      /* Receipt (beat D) */
+      .receipt { width: 640px; background: #f5f5f8; border: 2px solid var(--line); border-radius: 40px; padding: 40px 44px; color: var(--ink); flex: none; }
+      .receipt h3 { font-size: 44px; font-weight: 800; margin: 22px 0 4px; letter-spacing: -0.02em; }
+      .receipt .meta { font-size: 28px; font-weight: 600; color: var(--muted); margin-bottom: 18px; }
+      .mono { font-family: "JetBrains Mono", monospace; }
+      .rl { display: flex; justify-content: space-between; padding: 12px 0; border-top: 2px dashed #d6d6e0; font-size: 28px; font-weight: 600; }
+      .rl b { font-weight: 700; }
+      .stamp { position: absolute; right: -120px; bottom: -100px; width: 200px; height: 200px; border-radius: 999px; background: var(--indigo); color: #fff; display: grid; place-items: center; text-align: center; font-weight: 800; font-size: 28px; line-height: 1.1; border: 8px solid var(--ink); }
+      /* End card (beat E): the mark, drawn flat from its 512 grid at 0.62 scale */
+      .mark { position: relative; width: 318px; height: 318px; border-radius: 70px; scale: 1.2; background: var(--indigo); border: 10px solid #fff; flex: none; }
+      .mk-p { position: absolute; width: 47px; height: 164px; border-radius: 14px; background: #fff; top: 67px; }
+      .mk-sq { position: absolute; width: 57px; height: 57px; left: 120px; top: 121px; background: var(--lime); }
+      .wm { font-size: 180px; font-weight: 800; letter-spacing: -0.04em; color: #fff; line-height: 1; }
+      .dot { display: inline-block; width: 30px; height: 30px; border-radius: 6px; background: var(--lime); vertical-align: top; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
+      <!-- Ground: never the site's light (white) or dark (ink) colours. Indigo + proof-square pattern, then floods of
+           solid Lime (B), solid Indigo (C) and Lime + Indigo pattern (D), each opening from an object on screen. -->
+      <div id="ground" class="clip layer" data-start="0" data-duration="20" data-track-index="0" style="overflow: hidden; background: var(--indigo)">
+        <div id="pattern" class="abs" style="inset: -240px; opacity: 0.18; background-size: 120px 120px; background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='53' y='53' width='14' height='14' rx='3' fill='white'/%3E%3C/svg%3E&quot;)"></div>
+        <div id="flood-lime" class="layer" style="background: var(--lime); opacity: 0; clip-path: circle(0% at 70% 30%)"></div>
+        <div id="flood-indigo" class="layer" style="background: var(--indigo); opacity: 0; clip-path: circle(0% at 50% 50%)"></div>
+        <div id="flood-proof" class="layer" style="background: var(--lime); opacity: 0; clip-path: circle(0% at 50% 50%); overflow: hidden">
+          <div id="pattern-2" class="abs" style="inset: -240px; opacity: 0.22; background-size: 120px 120px; background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='53' y='53' width='14' height='14' rx='3' fill='%233D2BE0'/%3E%3C/svg%3E&quot;)"></div>
+        </div>
+      </div>
+
+      <!-- A: own Apple from Nairobi, the real Home screen -->
+      <div id="beat-a" class="clip layer" data-start="0" data-duration="4.3" data-track-index="1">
+        <div class="row">
+          <div style="width: 820px; color: #fff">
+            <div class="t"><span id="a-w1">Own</span> <span id="a-w2">Apple</span><br /><span id="a-w3">from</span> <span id="a-w4" class="hl">Nairobi.</span></div>
+            <div id="a-sub" class="sub">From $1. Approved with your fingerprint.</div>
+          </div>
+          <div id="a-phone" class="phone">
+            <div class="status" style="background: var(--indigo); color: #fff"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="hb">
+              <div class="hello"><span class="av">W</span><span>Karibu, Wanjiru</span><span class="mode">Live</span></div>
+              <div id="a-total" class="total">$0.00</div>
+              <div id="a-chip" class="chip" style="margin-top: 12px; font-size: 28px; padding: 6px 18px">✓ Real price</div>
+              <div class="qa"><span><i>＋</i>Buy</span><span><i>↓</i>Fund</span><span><i>✦</i>Mshauri</span><span><i>≡</i>Receipts</span></div>
+            </div>
+            <div class="sheet">
+              <div class="sh">Your holdings</div>
+              <div class="r"><span>Apple</span><span>$351.24 <span class="g">▲1.2%</span></span></div>
+              <div class="r"><span>S&amp;P 500 ETF</span><span>$691.67 <span class="g">▲0.4%</span></span></div>
+              <div class="r"><span>Tesla</span><span>$368.33 <span class="l">▼0.8%</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- B: the same stock, different prices (real Amazon listings, 16–23 Nov 2026) -->
+      <div id="beat-b" class="clip layer" data-start="4.0" data-duration="4.7" data-track-index="2">
+        <div class="row" style="gap: 110px">
+          <div style="width: 700px; color: var(--ink)">
+            <div class="t" style="font-size: 104px"><span id="b-w1">Same stock.</span><br /><span id="b-w2" class="hl hl-i">Different</span> <span id="b-w3">prices.</span></div>
+            <div id="b-sub" class="sub" style="color: var(--ink)">Amazon: 6.7% apart across three blockchains in one hour.</div>
+          </div>
+          <div class="pillars" id="b-stage">
+            <div id="b-p1" class="pill" style="height: 560px"><span class="net">Robinhood Chain</span><span class="sym">AMZN</span><span class="px">$262.84</span><span id="b-ok" class="chip ok" style="font-size: 28px; padding: 6px 16px">✓ chosen</span></div>
+            <div id="b-p2" class="pill" style="height: 600px"><span class="net">Base</span><span class="sym">AMZNC</span><span class="px">$264.23</span></div>
+            <div id="b-p3" class="pill" style="height: 420px"><span class="net">Solana</span><span class="sym">AMZNX</span><span class="px">$247.59</span></div>
+            <div id="b-line" class="refline" style="bottom: 552px"></div>
+            <div id="b-linelabel" class="reflabel" style="bottom: 572px">real price</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- C: preview, approve with fingerprint, progress -->
+      <div id="beat-c" class="clip layer" data-start="8.4" data-duration="4.3" data-track-index="3">
+        <div class="row">
+          <div style="width: 760px; color: #fff">
+            <div class="t"><span id="c-w1">One tap.</span><br /><span id="c-w2" class="hl">Your</span> <span id="c-w3">fingerprint</span><br /><span id="c-w4">signs.</span></div>
+            <div id="c-sub" class="sub" style="color: #fff">Only your passkey can move your money. Not even us.</div>
+          </div>
+          <div id="c-phone" class="phone">
+            <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+            <div class="pv">
+              <h3>Buy Apple</h3>
+              <div class="amt">$10.00</div>
+              <div class="r"><span>You get</span><span>≈ 0.0284 AAPL</span></div>
+              <div class="r"><span>vs real price</span><span class="g">+3 bps</span></div>
+              <div class="r"><span>Fee</span><span>$0.02</span></div>
+              <div class="r"><span>Listing</span><span>Base · ✓ real price</span></div>
+              <div id="c-fp" class="fp"><div id="c-fpfill" class="fp-fill"></div>
+                <svg viewBox="0 0 24 24" fill="none" stroke="#121218" stroke-width="1.8" stroke-linecap="round"><path d="M12 11v3M8.5 9.5a4 4 0 0 1 7 2.5v2.5M7 13v1.5a5 5 0 0 0 2 4M17 16a5 5 0 0 1-1.5 3M5 9a8 8 0 0 1 14 2M4.5 13.5V12M19.5 14v-1.5"/></svg>
+              </div>
+              <div id="c-fpl" class="fpl">Approve with fingerprint</div>
+            </div>
+            <div id="c-steps" class="steps" style="background: #fff">
+              <div id="c-s1" class="step"><b>✓</b>Placed</div>
+              <div id="c-s2" class="step"><b>✓</b>Signed by you</div>
+              <div id="c-s3" class="step"><b>✓</b>Executed in 1.8 s</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- D: the Halisi Receipt -->
+      <div id="beat-d" class="clip layer" data-start="12.4" data-duration="4.3" data-track-index="4">
+        <div class="row">
+          <div style="width: 700px; color: var(--ink)">
+            <div class="t"><span id="d-w1">Proof on</span><br /><span id="d-w2" class="hl hl-i">every</span> <span id="d-w3">trade.</span></div>
+            <div id="d-sub" class="sub" style="color: var(--ink)">Reference, fill, fee and an on-chain link.</div>
+          </div>
+          <div id="d-receipt" class="receipt" style="position: relative">
+            <div class="chip" style="font-size: 28px; padding: 6px 18px">✓ Halisi Receipt</div>
+            <h3>You bought 0.0284 Apple</h3>
+            <div class="meta">AAPLC on Base · $10.00</div>
+            <div class="mono">
+              <div id="d-l1" class="rl"><span>Reference</span><b>$351.11</b></div>
+              <div id="d-l2" class="rl"><span>Your fill</span><b>$351.24</b></div>
+              <div id="d-l3" class="rl"><span>Slippage</span><b>+3.7 bps</b></div>
+              <div id="d-l4" class="rl"><span>Fee</span><b>$0.02</b></div>
+              <div id="d-l5" class="rl"><span>Route</span><b>best price</b></div>
+              <div id="d-l6" class="rl"><span>On-chain</span><b>4fQ9…x7Lm ↗</b></div>
+            </div>
+            <div id="d-stamp" class="stamp">REAL<br />PRICE<br />✓</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- E: the mark locks, the wordmark lands, then it clears to frame 0 -->
+      <div id="beat-e" class="clip layer" data-start="16.4" data-duration="3.6" data-track-index="5">
+        <div id="e-row" class="row" style="gap: 64px">
+          <div id="e-mark" class="mark">
+            <div id="e-sq" class="mk-sq"></div>
+            <div id="e-pl" class="mk-p" style="left: 73px"></div>
+            <div id="e-pr" class="mk-p" style="left: 177px"></div>
+          </div>
+          <div id="e-lockup">
+            <div class="wm" id="e-word">hal<span style="position: relative">ı<span class="dot" style="position: absolute; left: 50%; translate: -50% -18px"></span></span>s<span style="position: relative">ı<span class="dot" style="position: absolute; left: 50%; translate: -50% -18px"></span></span></div>
+            <div id="e-line" class="sub" style="color: #fff; font-weight: 800; font-size: 44px; margin-top: 20px">The real price, <span class="hl" style="padding: 0 12px; border-radius: 14px">proven.</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      const E = "expo.out";
+      const pop = (sel, at, from = {}) => tl.fromTo(sel, { opacity: 0, y: 60, ...from }, { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, duration: 0.8, ease: E }, at);
+      const out = (sel, at) => tl.to(sel, { opacity: 0, filter: "blur(8px)", duration: 0.25, ease: "power2.in" }, at);
+      const words = (ids, at) => ids.forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, at + i * 0.12));
+      const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Ground: the texture drifts exactly one tile right and down over the loop, so the last frame matches frame 0.
+      tl.fromTo("#pattern", { x: 0, y: 0 }, { x: 120, y: 120, duration: 20, ease: "none" }, 0);
+      // Floods sit at opacity 0 while closed (the checkers ignore clip-path).
+      tl.set(["#flood-lime", "#flood-indigo", "#flood-proof"], { opacity: 0 }, 0);
+      tl.fromTo("#pattern-2", { x: 0, y: 0 }, { x: 120, y: 120, duration: 20, ease: "none" }, 0);
+
+      // A: 0–4.3
+      words(["#a-w1", "#a-w2", "#a-w3", "#a-w4"], 0.2);
+      tl.fromTo("#a-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 0.9);
+      pop("#a-phone", 0.15, { y: 220 });
+      const bal = { v: 0 };
+      tl.fromTo(bal, { v: 0 }, { v: 1250, duration: 1.4, ease: "power3.out", onUpdate: () => (document.getElementById("a-total").textContent = money(bal.v)) }, 0.6);
+      tl.fromTo("#a-chip", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 1.9);
+      out(["#a-w1", "#a-w2", "#a-w3", "#a-w4", "#a-sub"], 3.85);
+      // The lime chip becomes the next world: Lime floods from it
+      tl.set("#flood-lime", { opacity: 1 }, 3.9);
+      tl.fromTo("#flood-lime", { clipPath: "circle(0% at 66% 36%)" }, { clipPath: "circle(150% at 66% 36%)", duration: 0.5, ease: "power2.inOut" }, 3.9);
+      out("#a-phone", 4.05);
+
+      // B: 4.0–8.7
+      words(["#b-w1", "#b-w2", "#b-w3"], 4.35);
+      tl.fromTo("#b-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 4.9);
+      ["#b-p1", "#b-p2", "#b-p3"].forEach((s, i) => tl.fromTo(s, { y: 700 }, { y: 0, duration: 0.9, ease: E }, 4.3 + i * 0.14));
+      tl.fromTo("#b-line", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power3.inOut" }, 5.6);
+      tl.fromTo("#b-linelabel", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 6.1);
+      tl.fromTo("#b-ok", { scale: 0.4, opacity: 0 }, { scale: 1, opacity: 1, duration: 0.5, ease: "back.out(1.6)" }, 6.3);
+      tl.fromTo(["#b-p2", "#b-p3"], { opacity: 1 }, { opacity: 0.45, duration: 0.3 }, 6.35);
+      out(["#b-w1", "#b-w2", "#b-w3", "#b-sub", "#b-stage"], 8.2);
+      // The indigo real-price line hands off: Indigo floods from its end
+      tl.set("#flood-indigo", { opacity: 1 }, 8.2);
+      tl.fromTo("#flood-indigo", { clipPath: "circle(0% at 92% 48%)" }, { clipPath: "circle(150% at 92% 48%)", duration: 0.5, ease: "power2.inOut" }, 8.2);
+      tl.set("#flood-lime", { opacity: 0 }, 8.8);
+
+      // C: 8.4–12.7
+      words(["#c-w1", "#c-w2", "#c-w3", "#c-w4"], 8.65);
+      tl.fromTo("#c-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 9.3);
+      pop("#c-phone", 8.5, { y: 220 });
+      tl.fromTo("#c-fpfill", { scaleY: 0 }, { scaleY: 1, duration: 0.7, ease: "power2.inOut" }, 9.7);
+      tl.fromTo("#c-fp", { scale: 1 }, { scale: 1.08, duration: 0.15, yoyo: true, repeat: 1, ease: "power2.out" }, 10.4);
+      tl.fromTo(["#c-fp", "#c-fpl"], { opacity: 1 }, { opacity: 0, duration: 0.2 }, 10.6);
+      tl.fromTo("#c-steps", { opacity: 0 }, { opacity: 1, duration: 0.01 }, 10.7);
+      ["#c-s1", "#c-s2", "#c-s3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: E }, 10.75 + i * 0.25));
+      out(["#c-w1", "#c-w2", "#c-w3", "#c-w4", "#c-sub"], 12.25);
+      out("#c-phone", 12.35);
+      // The lime ticks hand off: Lime with the Indigo proof pattern floods from the progress steps
+      tl.set("#flood-proof", { opacity: 1 }, 12.3);
+      tl.fromTo("#flood-proof", { clipPath: "circle(0% at 66% 84%)" }, { clipPath: "circle(150% at 66% 84%)", duration: 0.5, ease: "power2.inOut" }, 12.3);
+      tl.set("#flood-indigo", { opacity: 0 }, 12.9);
+
+      // D: 12.4–16.7, the receipt carries in and prints line by line, then the stamp lands
+      words(["#d-w1", "#d-w2", "#d-w3"], 12.65);
+      tl.fromTo("#d-sub", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 13.2);
+      tl.fromTo("#d-receipt", { opacity: 0, y: 120, scale: 0.92 }, { opacity: 1, y: 0, scale: 1, duration: 0.7, ease: E }, 12.5);
+      ["#d-l1", "#d-l2", "#d-l3", "#d-l4", "#d-l5", "#d-l6"].forEach((s, i) => tl.fromTo(s, { opacity: 0, clipPath: "inset(0 100% 0 0)" }, { opacity: 1, clipPath: "inset(0 0% 0 0)", duration: 0.22, ease: "power2.out" }, 12.95 + i * 0.16));
+      tl.fromTo("#d-stamp", { scale: 2.2, opacity: 0, rotation: -24 }, { scale: 1, opacity: 1, rotation: -10, duration: 0.45, ease: "back.out(1.4)" }, 14.15);
+      out(["#d-w1", "#d-w2", "#d-w3", "#d-sub", "#d-receipt"], 16.2);
+
+      // E: 16.4–20, Indigo returns from the stamp (the paper closes onto it), the mark locks, the wordmark lands
+      tl.fromTo("#flood-proof", { clipPath: "circle(150% at 81% 82%)" }, { clipPath: "circle(0% at 81% 82%)", duration: 0.5, ease: "power2.inOut" }, 16.3);
+      tl.set("#flood-proof", { opacity: 0 }, 16.85);
+      tl.fromTo("#e-mark", { opacity: 0, scale: 0.6, rotation: -8 }, { opacity: 1, scale: 1, rotation: 0, duration: 0.7, ease: E }, 16.55);
+      tl.fromTo("#e-pl", { y: 260 }, { y: 30, duration: 0.45, ease: "power3.out" }, 16.7);
+      tl.fromTo("#e-pr", { y: 260 }, { y: -30, duration: 0.45, ease: "power3.out" }, 16.8);
+      tl.fromTo("#e-sq", { opacity: 0, y: -220, rotation: -60 }, { opacity: 1, y: 0, rotation: 0, duration: 0.4, ease: "power3.out" }, 17.1);
+      tl.to(["#e-pl", "#e-pr"], { y: 0, duration: 0.45, ease: "back.out(1.4)" }, 17.4);
+      tl.fromTo("#e-word", { opacity: 0, clipPath: "inset(-60px 100% -20px 0)" }, { opacity: 1, clipPath: "inset(-60px 0% -20px 0)", duration: 0.45, ease: "power3.out" }, 17.45);
+      tl.fromTo("#e-line", { opacity: 0, filter: "blur(8px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.2, ease: "power4.out" }, 17.65);
+      out("#e-row", 19.65);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,7 @@
+---
+import Base from "../layouts/Base.astro";
+import ErrorPage from "../components/ErrorPage.astro";
+---
+<Base title="Something went wrong · Halisi" description="The Halisi site hit an error." noindex>
+  <ErrorPage tag="500" title="Something broke on our side" body="Nothing you did caused this, and no money moved. Try again in a moment. If it keeps happening, tell us." retry />
+</Base>

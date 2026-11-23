@@ -1,0 +1,21 @@
+.err { min-block-size: 100dvh; display: grid; place-items: center; padding: 24px 16px; }
+.err-card {
+  inline-size: min(560px, 100%); background: var(--canvas); border-radius: var(--radius-l); padding: clamp(24px, 5vw, 44px);
+  display: grid; gap: 14px;
+}
+.err-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; justify-self: start; margin-bottom: 8px; }
+.err-logo .wm { block-size: 22px; inline-size: auto; }
+.err-tag {
+  justify-self: start; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 14px; letter-spacing: .06em;
+  text-transform: uppercase; padding: 4px 12px; border-radius: 999px;
+}
+.err h1 { font-size: clamp(28px, 5vw, 40px); }
+.err-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.err-ref { font-size: 13px; color: var(--muted); overflow-wrap: anywhere; }
+.waitlist { display: grid; gap: 8px; }
+.waitlist label { font-weight: 700; }
+.waitlist div { display: flex; gap: 8px; }
+.waitlist input {
+  flex: 1; min-inline-size: 0; font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}

@@ -1,0 +1,138 @@
+---
+import { NAV, SITE } from "../site";
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) => href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+---
+<header class="site-header">
+  <div class="header-inner wrap">
+    <a class="site-logo" href="/" aria-label="Halisi home">
+      <picture class="mark">
+        <source media="(prefers-reduced-motion: reduce)" srcset="/brand/halisi-mark-3d-still.png" />
+        <img src="/brand/halisi-mark-3d.webp" alt="" width="52" height="52" />
+      </picture>
+      <img class="word logo-light" src="/brand/halisi-wordmark.svg" alt="" width="72" height="23" />
+      <img class="word logo-dark" src="/brand/halisi-wordmark-on-dark.svg" alt="" width="72" height="23" />
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <button class="menu-button" type="button" popovertarget="site-menu" popovertargetaction="toggle" aria-controls="site-menu">
+        <span aria-hidden="true" class="burger"></span><span>Menu</span>
+      </button>
+      <ul id="site-menu" class="site-menu" popover="auto">
+        {NAV.map((l) => <li><a href={l.href} aria-current={isCurrent(l.href) ? "page" : undefined}>{l.label}</a></li>)}
+        <li class="theme-li">
+          <button type="button" class="theme-toggle">
+            <span class="to-dark"><span aria-hidden="true">☾</span><span class="label">Dark theme</span><span class="visually-hidden">Switch to dark theme</span></span>
+            <span class="to-light"><span aria-hidden="true">☀</span><span class="label">Light theme</span><span class="visually-hidden">Switch to light theme</span></span>
+          </button>
+        </li>
+        <li class="menu-cta"><a class="btn btn-primary" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Download app</a><a class="btn btn-ghost" href={`${SITE.appUrl}/login`}>Log in</a></li>
+      </ul>
+    </nav>
+    <div class="header-cta">
+      <a class="btn btn-ghost" href={`${SITE.appUrl}/login`}>Log in</a>
+      <a class="btn btn-primary" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Download app</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .site-header { position: sticky; inset-block-start: 0; z-index: 50; padding-block: 12px; background: color-mix(in oklab, var(--canvas) 92%, transparent); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .header-inner { display: flex; align-items: center; gap: 16px; }
+  .header-inner > * { flex-shrink: 0; white-space: nowrap; }
+  .site-logo { margin-inline-end: auto; display: flex; align-items: center; gap: 6px; text-decoration: none; }
+  .site-logo .mark img { block-size: 52px; inline-size: 52px; margin-block: -6px; }
+  .site-logo .word { block-size: 23px; inline-size: auto; }
+  /* Logo branch: system dark (unless pinned light) or pinned dark. */
+  .logo-dark { display: none !important; }
+  @media (prefers-color-scheme: dark) { :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .logo-light { display: none !important; } :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .logo-dark { display: block !important; } }
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .logo-light { display: none !important; }
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .logo-dark { display: block !important; }
+
+  .menu-button { anchor-name: --menu-button; display: inline-flex; align-items: center; gap: 10px; min-block-size: 44px; padding: 8px 16px; border-radius: 999px; border: 2px solid var(--text); background: transparent; color: var(--text); font: inherit; font-weight: 700; cursor: pointer; }
+  .burger, .burger::before, .burger::after { display: block; inline-size: 18px; block-size: 2px; background: currentColor; border-radius: 2px; position: relative; }
+  .burger::before, .burger::after { content: ""; position: absolute; }
+  .burger::before { inset-block-start: -6px; } .burger::after { inset-block-start: 6px; }
+
+  .site-menu {
+    position: fixed; inset: auto;
+    inset-block-start: 4.5rem; inset-block-start: anchor(--menu-button bottom);
+    inset-inline-end: 1rem; inline-size: min(86dvw, 22rem); max-block-size: calc(100dvh - 6rem);
+    margin-block-start: 0.5rem; overflow: auto; list-style: none; padding: 12px;
+    border: 1px solid var(--line); border-radius: var(--radius-m); background: var(--canvas); color: var(--text);
+  }
+  .site-menu li a:not(.btn) { display: block; padding: 12px 14px; border-radius: 12px; text-decoration: none; font-weight: 600; }
+  .site-menu li a:not(.btn):hover { background: var(--surface); }
+  .site-menu a[aria-current="page"] { color: var(--accent-line); font-weight: 800; }
+  .menu-cta { padding-top: 8px; display: grid; gap: 8px; } .menu-cta .btn { inline-size: 100%; }
+  .header-cta { display: none; }
+
+  .site-header.is-wide .menu-button { display: none; }
+  .site-header.is-wide .site-menu { position: static; display: flex; align-items: center; gap: 2px; inline-size: auto; max-block-size: none; overflow: visible; margin: 0; padding: 0; border: 0; background: transparent; }
+  .site-header.is-wide .site-menu::backdrop { display: none; }
+  .site-header.is-wide .site-menu li a:not(.btn) { padding: 8px 12px; font-size: 15px; }
+  .site-header.is-wide .site-menu a[aria-current="page"] { color: var(--accent-line); font-weight: 800; }
+  .site-header.is-wide .menu-cta { display: none; }
+  .site-header.is-wide .header-cta { display: flex; gap: 8px; }
+  .header-cta .btn { min-block-size: 44px; padding: 8px 18px; font-size: 15px; }
+  .header-cta .btn-ghost::before { content: none; }
+  .is-measuring * { transition: none !important; }
+
+  /* Theme toggle (modern-web-guidance dark-mode-toggle): both options in markup, inactive one hidden by CSS. */
+  .theme-toggle { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; padding: 8px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+  .theme-toggle:hover { border-color: var(--control); }
+  .theme-toggle > span { display: inline-flex; gap: 8px; align-items: center; }
+  .theme-toggle [aria-hidden="true"] { font-size: 18px; line-height: 1; }
+  .site-header.is-wide .theme-toggle .label { display: none; }
+  .site-menu .theme-li { padding: 6px 6px 0; }
+  .site-header:not(.is-wide) .theme-toggle { inline-size: 100%; justify-content: flex-start; }
+  .to-light { display: none !important; }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .to-dark { display: none !important; }
+    :global(:root:not(:has(> head > meta[name="color-scheme"][content="light"]))) .to-light { display: inline-flex !important; }
+  }
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .to-dark { display: none !important; }
+  :global(:root:has(> head > meta[name="color-scheme"][content="dark"])) .to-light { display: inline-flex !important; }
+
+</style>
+
+<script>
+  // modern-web-guidance navbar: collapse only when the inline row doesn't fit; popover attribute only when collapsed.
+  const header = document.querySelector<HTMLElement>(".site-header")!;
+  const inner = header.querySelector<HTMLElement>(".header-inner")!;
+  const menu = header.querySelector<HTMLElement>("#site-menu")!;
+  let lastWidth = 0;
+  function layout() {
+    const width = inner.clientWidth;
+    const wasWide = header.classList.contains("is-wide");
+    if (!wasWide && width <= lastWidth) { lastWidth = width; return; }
+    lastWidth = width;
+    const wasOpen = menu.matches(":popover-open");
+    header.classList.add("is-measuring", "is-wide");
+    menu.removeAttribute("popover");
+    const fits = inner.scrollWidth <= inner.clientWidth;
+    if (!fits) {
+      header.classList.remove("is-wide");
+      menu.setAttribute("popover", "auto");
+      if (wasOpen) menu.showPopover();
+    }
+    requestAnimationFrame(() => header.classList.remove("is-measuring"));
+  }
+  new ResizeObserver(layout).observe(header);
+
+  // Two-state theme toggle: flip the rendered scheme; store only when it differs from the system preference.
+  const meta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]')!;
+  const systemDark = matchMedia("(prefers-color-scheme: dark)");
+  const rendered = () => (meta.content === "dark" || (meta.content !== "light" && systemDark.matches) ? "dark" : "light");
+  const apply = (value: string | null) => (meta.content = value ?? "light dark");
+  header.querySelector(".theme-toggle")!.addEventListener("click", () => {
+    const target = rendered() === "dark" ? "light" : "dark";
+    const system = systemDark.matches ? "dark" : "light";
+    try {
+      if (target === system) localStorage.removeItem("color-scheme");
+      else localStorage.setItem("color-scheme", target);
+    } catch {}
+    apply(target === system ? null : target);
+  });
+  addEventListener("storage", (e) => { if (e.key === "color-scheme") apply(e.newValue); });
+  document.fonts?.ready.then(layout);
+</script>

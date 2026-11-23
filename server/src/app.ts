@@ -1,0 +1,45 @@
+import { randomUUID } from "node:crypto";
+import { Hono } from "hono";
+import { secureHeaders } from "hono/secure-headers";
+import { origins } from "./env.js";
+import { AppError, log, onError } from "./lib/http.js";
+import { auth, currentUser, type Env } from "./routes/auth.js";
+
+// shortcut: per-instance memory rate limit, resets on restart; use a shared store before real traffic.
+const hits = new Map<string, number[]>();
+const rateLimit = (perMinute: number) => async (c: any, next: () => Promise<void>) => {
+  const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local";
+  const now = Date.now();
+  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (recent.length >= perMinute) throw new AppError(429, "rate_limited", "Too many attempts. Wait a minute and try again.");
+  hits.set(ip, [...recent, now]);
+  await next();
+};
+
+export const app = new Hono<Env>().basePath("/api")
+  .use(async (c, next) => {
+    const started = Date.now();
+    c.set("requestId", randomUUID());
+    c.header("x-request-id", c.get("requestId"));
+    await next();
+    log({ requestId: c.get("requestId"), method: c.req.method, route: c.req.path, status: c.res.status, ms: Date.now() - started });
+  })
+  .use(secureHeaders())
+  .use(async (c, next) => {
+    // Origin check on state-changing requests (server-guide §4).
+    const origin = c.req.header("origin");
+    if (c.req.method !== "GET" && (!origin || !origins.includes(origin))) throw new AppError(403, "bad_origin", "This request came from the wrong place.");
+    await next();
+  })
+  .use("/auth/*", rateLimit(10))
+  .get("/health", (c) => c.json({ ok: true }))
+  .get("/me", async (c) => {
+    const user = await currentUser(c);
+    if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");
+    return c.json({ id: user.id, displayName: user.display_name, wallets: user.wallets, createdAt: user.created_at });
+  })
+  .route("/auth", auth)
+  .notFound((c) => c.json({ error: { code: "not_found", message: "Not found.", requestId: c.get("requestId") } }, 404))
+  .onError(onError);
+
+export type AppType = typeof app;

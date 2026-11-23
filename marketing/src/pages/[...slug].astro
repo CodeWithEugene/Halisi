@@ -1,0 +1,101 @@
+---
+// Renders every Markdown page in marketing/content (single source of truth for copy). Home is index.astro.
+import Base from "../layouts/Base.astro";
+import { SITE } from "../site";
+
+type Page = { frontmatter: Record<string, any>; Content: any; getHeadings: () => { depth: number; slug: string; text: string }[] };
+
+export function getStaticPaths() {
+  const modules = import.meta.glob<Page>("../../content/**/*.md", { eager: true });
+  return Object.values(modules)
+    .filter((m) => m.frontmatter.slug && m.frontmatter.slug !== "/")
+    .map((m) => ({ params: { slug: m.frontmatter.slug.replace(/^\/|\/$/g, "") }, props: { page: m } }));
+}
+
+const { page } = Astro.props as { page: Page };
+const fm = page.frontmatter;
+const path = "/" + Astro.params.slug;
+const lang = path === "/sw" || path.startsWith("/sw/") ? "sw" : "en";
+const isArticle = path.startsWith("/learn/");
+const crumbs = path.split("/").filter(Boolean).map((seg, i, all) => ({ name: seg.replace(/-/g, " "), href: "/" + all.slice(0, i + 1).join("/") }));
+
+const ld: Record<string, unknown>[] = [
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ name: "Home", href: "/" }, ...crumbs].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: new URL(c.href, SITE.url).href })) },
+];
+if (isArticle) ld.push({ "@context": "https://schema.org", "@type": "Article", headline: fm.title?.split(" · ")[0], description: fm.description, author: { "@type": "Person", name: fm.author ?? SITE.builder }, datePublished: fm.datePublished ?? "2026-11-24", dateModified: fm.dateModified ?? fm.datePublished ?? "2026-11-24", publisher: { "@type": "Organization", name: SITE.name } });
+
+const alt = fm.hreflang ? { en: fm.hreflang.en, sw: fm.hreflang.sw } : undefined;
+const toc = page.getHeadings().filter((h) => h.depth === 2);
+---
+<Base title={fm.title} description={fm.description ?? SITE.tagline} lang={lang} alternate={alt} jsonLd={ld}>
+  <div class="page wrap">
+    <nav class="crumbs small" aria-label="Breadcrumb">
+      <ol><li><a href="/">Home</a></li>{crumbs.map((c, i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</li>)}</ol>
+    </nav>
+    {fm.status && <p class="draft small" role="note">{fm.status}</p>}
+    <div class="layout">
+      <div class="main">
+        <article class="prose md">
+          <page.Content />
+        </article>
+        {isArticle && <p class="small muted byline">By {fm.author ?? SITE.builder} · Updated {fm.dateModified ?? fm.datePublished ?? "24 Nov 2026"}</p>}
+      </div>
+      <aside class="side">
+        {toc.length > 1 && (
+          <nav class="toc card" aria-label="On this page">
+            <p class="toc-title">On this page</p>
+            <ol>{toc.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol>
+          </nav>
+        )}
+        <div class="cta card">
+          <p class="cta-title">Own your first slice at the real price.</p>
+          <div class="cta-btns"><a class="btn btn-primary" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Get the Android app</a><a class="btn btn-ghost" href={SITE.appUrl}>Open in your browser</a></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</Base>
+
+<script>
+  // Turn every Markdown code block into a copyable block (same contract as CodeBlock.astro).
+  document.querySelectorAll<HTMLPreElement>(".md pre").forEach((pre, i) => {
+    const code = pre.querySelector("code") ?? pre;
+    code.id ||= `code-${i}`;
+    const wrap = document.createElement("div");
+    wrap.className = "codeblock";
+    pre.replaceWith(wrap);
+    wrap.innerHTML = `<span class="copy"><button type="button" class="copy-button" command="--copy" commandfor="${code.id}" aria-label="Copy code block ${i + 1}">Copy</button><span class="tip" role="status"></span></span>`;
+    pre.tabIndex = 0;
+    wrap.appendChild(pre);
+  });
+</script>
+
+<style>
+  .page { padding-block: 32px 96px; }
+  .crumbs ol { list-style: none; display: flex; flex-wrap: wrap; gap: 8px; padding: 0; margin: 0 0 24px; color: var(--muted); text-transform: capitalize; }
+  .crumbs li + li::before { content: "/"; margin-inline-end: 8px; }
+  .draft { background: var(--surface); border: 1px dashed var(--control); border-radius: var(--radius-s); padding: 10px 14px; display: inline-block; }
+  .md :global(h1) { font-size: clamp(36px, 6vw, 60px); margin-block: 8px 24px; max-width: 20ch; }
+  .md :global(blockquote) { margin: 0 0 32px; border: 1px solid var(--line); background: var(--surface); padding: 20px 24px; border-radius: var(--radius-m); font-size: 18px; }
+  .md :global(blockquote p:last-child) { margin-bottom: 0; }
+  .md :global(table) { margin-block: 16px 28px; }
+  /* phones: wide markdown tables scroll sideways inside themselves instead of widening the page */
+  @media (max-width: 600px) { .md :global(table) { display: block; overflow-x: auto; min-width: 0; } }
+  .md :global(.table-wrap), .md :global(table) { border: 1px solid var(--line); border-radius: var(--radius-s); }
+  .md :global(pre) { margin: 0; padding: 20px 72px 20px 20px; border-radius: var(--radius-m); overflow-x: auto; font-size: 14px; line-height: 1.6; }
+  .md :global(.codeblock pre) { background: transparent !important; }
+  .md :global(hr) { border: 0; border-top: 1px solid var(--line); margin-block: 40px; }
+  .md :global(a) { font-weight: 700; }
+  .byline { margin-top: 24px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(32px, 4vw, 64px); }
+  @media (min-width: 880px) { .layout { grid-template-columns: minmax(0, 1fr) clamp(260px, 24vw, 320px); } }
+  .side { display: grid; gap: 16px; align-content: start; }
+  /* Sticky just under the sticky site header (~72px tall). */
+  @media (min-width: 880px) { .side { position: sticky; inset-block-start: 88px; align-self: start; max-block-size: calc(100dvh - 104px); overflow: auto; } }
+  .toc-title, .cta-title { font-weight: 800; margin-bottom: 10px; }
+  .toc ol { list-style: none; padding: 0; margin: 0; display: grid; gap: 2px; }
+  .toc a { display: block; padding: 6px 10px; border-radius: 10px; text-decoration: none; font-size: 15px; color: var(--muted); }
+  .toc a:hover { background: var(--canvas); color: var(--text); }
+  .cta-title { font-size: 20px; line-height: 1.25; }
+  .cta-btns { display: grid; gap: 10px; }
+</style>

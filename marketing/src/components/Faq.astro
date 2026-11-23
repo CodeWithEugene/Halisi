@@ -1,0 +1,19 @@
+---
+// Native <details> accordion (modern-web-guidance: accordion). Exclusive via a shared name; content stays find-in-page searchable.
+interface Props { items: { q: string; a: string }[]; name?: string; withSchema?: boolean }
+const { items, name = "faq", withSchema = true } = Astro.props;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: items.map((i) => ({ "@type": "Question", name: i.q, acceptedAnswer: { "@type": "Answer", text: i.a.replace(/<[^>]+>/g, "") } })),
+};
+---
+<div class="faq">
+  {items.map((i, n) => (
+    <details name={name} open={n === 0}>
+      <summary>{i.q}</summary>
+      <div class="faq-body"><p set:html={i.a} /></div>
+    </details>
+  ))}
+</div>
+{withSchema && <script type="application/ld+json" set:html={JSON.stringify(schema)} />}

@@ -1,0 +1,13 @@
+---
+// Copyable code/prompt block (modern-web-guidance: copy-button). The copy logic lives once in Base.astro.
+interface Props { code: string; label?: string; id: string }
+const { code, label, id } = Astro.props;
+---
+<div class="codeblock">
+  {label && <span class="label">{label}</span>}
+  <span class="copy">
+    <button type="button" class="copy-button" command="--copy" commandfor={id} aria-label={`Copy ${label ?? "code"}`}>Copy</button>
+    <span class="tip" role="status"></span>
+  </span>
+  <pre tabindex="0"><code id={id}>{code.trim()}</code></pre>
+</div>

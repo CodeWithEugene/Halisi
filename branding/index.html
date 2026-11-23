@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halisi Brand Board</title>
+<meta name="description" content="Halisi brand proposal: colours, type, logo and the palette applied to real screens.">
+<link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
+<style>
+  @font-face { font-family: Manrope; src: url("fonts/Manrope[wght].ttf") format("truetype"); font-weight: 200 800; font-display: swap; }
+  :root {
+    --indigo:#3D2BE0; --lime:#C8F23A; --ink:#121218; --paper:#FFFFFF;
+    --canvas:#FFFFFF; --surface:#F5F5F8; --line:#E6E6EE; --text:#121218; --muted:#5B5B6B;
+    --gain:#15803D; --loss:#C62828; --warn:#B45309;
+    color-scheme: light dark;
+  }
+  :root[data-theme="dark"] { --canvas:#121218; --surface:#1E1E28; --line:#2C2C38; --text:#FFFFFF; --muted:#A1A1B0; --gain:#4ADE80; --loss:#FF6B6B; --warn:#FBBF24; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --canvas:#121218; --surface:#1E1E28; --line:#2C2C38; --text:#FFFFFF; --muted:#A1A1B0; --gain:#4ADE80; --loss:#FF6B6B; --warn:#FBBF24; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--canvas); color: var(--text); font: 500 16px/1.5 Manrope, system-ui, sans-serif; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 32px 16px 96px; }
+  header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+  header img { height: 40px; }
+  h1 { font-size: clamp(32px, 6vw, 56px); font-weight: 800; line-height: 1.1; letter-spacing: -0.02em; margin: 40px 0 8px; }
+  h1 mark { background: var(--lime); color: var(--ink); padding: 0 .15em; border-radius: 8px; }
+  h2 { font-size: 22px; font-weight: 700; margin: 56px 0 16px; }
+  p.lead { color: var(--muted); max-width: 60ch; }
+  .grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+  .sw { border-radius: 20px; padding: 20px; min-height: 180px; display: flex; flex-direction: column; justify-content: space-between; border: 1px solid var(--line); }
+  .sw b { font-size: 20px; } .sw code { font: 600 15px/1.4 ui-monospace, monospace; }
+  .card { background: var(--surface); border-radius: 20px; padding: 24px; border: 1px solid var(--line); }
+  .logos { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  .logos .card { display: grid; place-items: center; min-height: 180px; }
+  .logos img { max-width: 100%; max-height: 72px; }
+  .dark { background: #121218; border-color: #2C2C38; } .indigo { background: var(--indigo); border-color: var(--indigo); }
+  iframe { width: 100%; height: 520px; border: 0; border-radius: 20px; background: var(--surface); }
+  .type .d { font-size: clamp(36px, 7vw, 56px); font-weight: 800; letter-spacing: -0.02em; line-height: 1.1; }
+  .type .n { font-variant-numeric: tabular-nums; font-weight: 800; font-size: 32px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, Menlo, monospace; }
+  /* Applied example: a phone screen + a receipt */
+  .demo { display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start; }
+  .phone { width: 340px; max-width: 100%; border-radius: 36px; overflow: hidden; border: 1px solid var(--line); background: var(--canvas); }
+  .band { background: var(--indigo); color: #fff; padding: 24px 20px 64px; }
+  .band small { opacity: .85; } .bal { font-size: 36px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .sheet { background: var(--canvas); margin-top: -40px; border-radius: 28px 28px 0 0; padding: 20px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; }
+  .proof { background: var(--lime); color: var(--ink); }
+  .ok { color: var(--gain); } .bad { color: var(--loss); }
+  .btn { display: block; width: 100%; text-align: center; padding: 16px; border-radius: 999px; font-weight: 700; border: 0; font: inherit; font-weight: 700; }
+  .btn-primary { background: var(--indigo); color: #fff; } .btn-lime { background: var(--lime); color: var(--ink); }
+  .receipt { width: 340px; max-width: 100%; background: var(--surface); border-radius: 20px; padding: 20px; border: 1px solid var(--line); }
+  .receipt .mono { font-size: 13px; }
+  .receipt .line { display: flex; justify-content: space-between; padding: 6px 0; }
+  .tabs { display: flex; justify-content: space-around; padding: 12px; border-top: 1px solid var(--line); }
+  .tabs span { width: 40px; height: 40px; border-radius: 999px; display: grid; place-items: center; font-weight: 800; }
+  .tabs .on { background: var(--lime); color: var(--ink); }
+  button.theme { font: inherit; font-weight: 700; padding: 10px 18px; min-height: 44px; border-radius: 999px; border: 2px solid var(--text); background: transparent; color: var(--text); cursor: pointer; }
+  button.theme:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  @media (forced-colors: active) { .sw, .card, .phone, .receipt { border: 1px solid CanvasText; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="logo/halisi-lockup.svg" alt="Halisi" id="lockup">
+    <button class="theme" id="theme" type="button">Dark mode</button>
+  </header>
+
+  <h1>The real price, <mark>proven.</mark></h1>
+  <p class="lead">Approved brand (23 Nov 2026): three flat colours, one typeface, one motif (the proof mark). The full rules are in <code>brand-guide.md</code>.</p>
+
+  <h2>Colour</h2>
+  <div class="grid">
+    <div class="sw" style="background:#3D2BE0;color:#fff"><b>Halisi Indigo</b><div><code>#3D2BE0</code><br>Trust · surfaces · primary buttons<br>White on it 8.0:1</div></div>
+    <div class="sw" style="background:#C8F23A;color:#121218"><b>Proof Lime</b><div><code>#C8F23A</code><br>The one true thing on screen · ≤10%<br>Ink on it 14.4:1</div></div>
+    <div class="sw" style="background:#121218;color:#fff"><b>Receipt Ink</b><div><code>#121218</code><br>Text · icons · dark canvas<br>On white 18.7:1</div></div>
+    <div class="sw" style="background:#fff;color:#121218"><b>Paper</b><div><code>#FFFFFF</code><br>Light canvas · text on Indigo/Ink</div></div>
+  </div>
+  <p class="lead">Functional only (data states, never decoration): <span class="ok">▲ gain</span> · <span class="bad">▼ loss</span> · <span style="color:var(--warn)">● warn</span>. These switch to brighter values in dark mode.</p>
+
+  <h2>Logo</h2>
+  <div class="logos">
+    <div class="card"><img src="logo/halisi-mark.svg" alt="Halisi mark" style="max-height:120px"></div>
+    <div class="card" style="background:#fff;border-color:#E6E6EE"><img src="logo/halisi-wordmark.svg" alt="Halisi wordmark on light"></div>
+    <div class="card dark"><img src="logo/halisi-wordmark-on-dark.svg" alt="Halisi wordmark on dark"></div>
+    <div class="card indigo"><img src="logo/halisi-wordmark-on-dark.svg" alt="Halisi wordmark on indigo"></div>
+    <div class="card" style="background:#fff;border-color:#E6E6EE"><img src="logo/halisi-lockup.svg" alt="Halisi lockup"></div>
+    <div class="card dark" style="gap:16px;grid-auto-flow:column"><img src="logo/halisi-mark.svg" alt="Mark at 48 px" style="height:48px"><img src="logo/halisi-mark.svg" alt="Mark at 32 px" style="height:32px"><img src="logo/halisi-mark.svg" alt="Mark at 16 px" style="height:16px"></div>
+  </div>
+
+  <h2>Animated 3D logo</h2>
+  <iframe src="logo/halisi-logo-3d.html" title="Halisi animated 3D logo"></iframe>
+
+  <h2>Type: Manrope</h2>
+  <div class="card type">
+    <div class="d">Own Apple from Nairobi.</div>
+    <p>Body text sits at 16 px Medium. Sentences stay short, and numbers come first.</p>
+    <div class="n">$1,250.00 · +2.41% · KSh 161,250</div>
+    <p class="mono">Receipt · tx 4fQ9…x7Lm · ref 351.11 · fill 351.24 · slip +3.7 bps</p>
+  </div>
+
+  <h2>Applied</h2>
+  <div class="demo">
+    <div class="phone" aria-label="Example home screen">
+      <div class="band"><small>Karibu, Wanjiru</small><div class="bal">$1,250.00</div><small>Portfolio · <span class="chip proof">✓ Real price</span></small></div>
+      <div class="sheet">
+        <div class="row"><b>Apple</b><span>$351.24 <span class="ok">▲ 1.2%</span></span></div>
+        <div class="row"><b>S&amp;P 500 ETF</b><span>$691.67 <span class="ok">▲ 0.4%</span></span></div>
+        <div class="row"><b>Tesla</b><span>$368.33 <span class="bad">▼ 0.8%</span></span></div>
+        <p></p>
+        <button class="btn btn-primary" type="button">Buy with Face ID</button>
+      </div>
+      <div class="tabs"><span class="on">⌂</span><span>◎</span><span>✦</span><span>☰</span></div>
+    </div>
+    <div class="receipt" aria-label="Example receipt">
+      <span class="chip proof">✓ Halisi Receipt</span>
+      <h3 style="margin:12px 0 4px">You bought 0.0284 Apple</h3>
+      <p style="margin:0;color:var(--muted)">AAPLC on Base · $10.00</p>
+      <div class="mono" style="margin-top:12px">
+        <div class="line"><span>Reference</span><span>$351.11</span></div>
+        <div class="line"><span>Your fill</span><span>$351.24</span></div>
+        <div class="line"><span>Slippage</span><span>+3.7 bps</span></div>
+        <div class="line"><span>Fee</span><span>$0.02</span></div>
+        <div class="line"><span>Route</span><span>best price</span></div>
+        <div class="line"><span>vs priciest listing</span><span class="ok">−$0.61</span></div>
+      </div>
+      <p></p>
+      <button class="btn btn-lime" type="button">Share receipt</button>
+    </div>
+  </div>
+</div>
+<script>
+  const btn = document.getElementById("theme"), lock = document.getElementById("lockup");
+  const isDark = () => document.documentElement.dataset.theme === "dark" ||
+    (!document.documentElement.dataset.theme && matchMedia("(prefers-color-scheme: dark)").matches);
+  const sync = () => { lock.src = isDark() ? "logo/halisi-lockup-on-dark.svg" : "logo/halisi-lockup.svg"; btn.textContent = isDark() ? "Light mode" : "Dark mode"; };
+  btn.onclick = () => { document.documentElement.dataset.theme = isDark() ? "light" : "dark"; sync(); };
+  sync();
+</script>
+</body>
+</html>

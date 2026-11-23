@@ -1,0 +1,277 @@
+---
+import Base from "../layouts/Base.astro";
+import Faq from "../components/Faq.astro";
+import PhoneHome from "../components/PhoneHome.astro";
+import { SITE } from "../site";
+
+const faq = [
+  { q: "Can I buy U.S. stocks from Kenya?", a: "Yes. Halisi lets you buy <em>tokenized</em> U.S. stocks and ETFs, such as Apple, Tesla, NVIDIA and the S&P 500, from as little as $1. A tokenized stock is a digital token that tracks the real share price. It trades 24/7, settles in seconds and sits in a wallet that only your fingerprint can sign for. You fund the wallet with USDC, a digital dollar, and before every order Halisi's Real-Price Check compares the listings so you can see you are paying close to the real share price. New here? Start in practice mode with $1,000 of pretend money and real prices." },
+  { q: "Is a tokenized stock the same as a share?", a: "No. A tokenized stock is a token that follows a share's price. An issuer such as Robinhood, Coinbase or Backed (xStocks) holds or hedges the real share and issues tokens against it. You don't get shareholder votes, and the token isn't covered by Kenyan investor-protection rules. Because each issuer runs its own listing, the same stock can trade at different prices in different places. That is why Halisi checks the real price before you buy. <a href=\"/learn/what-is-a-tokenized-stock\">Learn more</a>." },
+  { q: "Can Halisi take my money?", a: "No. Your wallet is self-custody. It opens only with a passkey stored on your phone and unlocked by your fingerprint or face. True Markets co-signs a trade only after you have approved it yourself, so neither side can move your money alone. Halisi never holds a key to your wallet, never sees your passkey and cannot withdraw your funds. Every trade also gives you a Halisi Receipt you can check for yourself. <a href=\"/security\">How security works</a>." },
+  { q: "Do I need a U.S. bank account?", a: "No. You fund your wallet with USDC, a digital dollar that holds its value at about $1. You can receive it on Solana from an exchange you already use, or send a family member abroad a link so they can fund your wallet directly. The app also has step-by-step guides for turning M-Pesa shillings into USDC through a local exchange. <a href=\"/add-money\">Ways to add money</a>." },
+  { q: "What does it cost?", a: "Halisi charges no fee while it is a prototype, and practice mode is always free. When you trade you pay only True Markets' trading fee, which the preview shows before you approve. Network (gas) fees are sponsored, and there are no deposit, withdrawal or inactivity fees from Halisi. Your receipt records the price you paid and the fee you were charged. <a href=\"/pricing\">Fees and limits</a>." },
+  { q: "Is Halisi licensed?", a: "Not yet. Halisi is a prototype built for the True Markets Call for Builders, and it is not a licensed investment service. A Kenyan launch needs a licence under the Virtual Asset Service Providers Act 2025 and approval under Capital Markets Authority rules. Getting those is our next step. Until then, use Halisi to learn and practise, and never invest money you can't afford to lose. <a href=\"/legal/risk\">Read the risk disclosure</a>." },
+];
+
+const app = { "@context": "https://schema.org", "@type": "MobileApplication", name: "Halisi", operatingSystem: "Android", applicationCategory: "FinanceApplication", offers: { "@type": "Offer", price: "0", priceCurrency: "USD" }, url: SITE.url };
+---
+<Base
+  title="Buy U.S. Stocks from Kenya at the Real Price · Halisi"
+  description="Own Apple, Tesla and the S&P 500 from $1 with a wallet only your fingerprint can unlock, and a receipt proving the price you paid."
+  alternate={{ en: "/", sw: "/sw" }}
+  jsonLd={[app]}
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="wrap center">
+      <a class="chip chip-soft pill-note" href="/learn/tokenized-stock-price-gaps"><span class="chip chip-proof">New</span> This week's price-gap report →</a>
+      <h1><span class="line">Own U.S. stocks from <span class="hl">anywhere</span>.</span> <span class="line">At the real price.</span></h1>
+      <p class="lead center">Buy Apple, Tesla, NVIDIA and the S&amp;P 500 from $1. Your wallet opens only with your fingerprint, and every trade comes with a receipt that proves the price you paid.</p>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Get the Android app</a>
+        <a class="btn btn-ghost" href={SITE.appUrl}>Open in your browser</a>
+      </div>
+      <p class="small muted hero-note">Free to try. Practice with $1,000 of pretend money first.</p>
+      <figure class="hero-film">
+        <video id="hero-video" muted loop playsinline preload="metadata" poster="/media/halisi-hero-poster.jpg"
+          aria-label="Halisi product film: own Apple from Nairobi, see three listings of the same stock checked for the real price, approve with your fingerprint, and get a receipt that proves the price.">
+          <source src="/media/halisi-hero.webm" type="video/webm" />
+          <source src="/media/halisi-hero.mp4" type="video/mp4" />
+        </video>
+        <button class="film-toggle" type="button" aria-pressed="false" aria-label="Pause the film"><span class="pause" aria-hidden="true">❚❚</span><span class="play" aria-hidden="true">▶</span></button>
+      </figure>
+    </div>
+  </section>
+
+  <!-- ANSWER + STATS -->
+  <section class="tight">
+    <div class="wrap">
+      <div class="answer answer-plain center"><strong>Can I buy U.S. stocks from Kenya?</strong>Yes. Halisi lets you buy tokenized U.S. stocks and ETFs, digital tokens that track the real share price, from $1. They trade 24/7, settle in seconds and sit in a wallet that only you can sign for. You fund it with USDC, a digital dollar. Halisi never holds your money.</div>
+      <ul class="stats" aria-label="Halisi at a glance">
+        <li><b>$1</b><span>minimum to start</span></li>
+        <li><b>24/7</b><span>trading, even on weekends</span></li>
+        <li><b>1 tap</b><span>fingerprint to approve</span></li>
+        <li><b>0</b><span>passwords or seed phrases</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROBLEM (our data) -->
+  <section class="band">
+    <div class="wrap grid-2">
+      <div>
+        <p class="eyebrow">Measured 16–23 Nov 2026</p>
+        <h2>The same stock. <span class="hl">Different</span> prices.</h2>
+        <p class="lead">Tokenized Apple traded 6.5% apart between two blockchains in the same hour. Amazon gapped 6.7%. Most apps never tell you which one you got.</p>
+        <a class="btn btn-lime" href="/learn/tokenized-stock-price-gaps">See the price-gap data</a>
+      </div>
+      <div class="table-wrap dark-table">
+        <table>
+          <caption class="visually-hidden">Worst hourly price gap between tokenized listings of the same stock, 16–23 Nov 2026</caption>
+          <thead><tr><th scope="col">Stock</th><th scope="col" class="num">Avg gap</th><th scope="col" class="num">Worst gap</th></tr></thead>
+          <tbody>
+            <tr><td>Amazon</td><td class="num">2.67%</td><td class="num">6.72%</td></tr>
+            <tr><td>Apple</td><td class="num">0.46%</td><td class="num">6.49%</td></tr>
+            <tr><td>Microsoft</td><td class="num">1.18%</td><td class="num">2.82%</td></tr>
+            <tr><td>S&amp;P 500 ETF</td><td class="num">0.57%</td><td class="num">1.80%</td></tr>
+            <tr><td>Tesla</td><td class="num">0.49%</td><td class="num">1.31%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURE ROWS -->
+  <section>
+    <div class="wrap features">
+      <div class="grid-2 feature">
+        <div>
+          <p class="eyebrow">Before you buy</p>
+          <h2>Real-Price Check</h2>
+          <p class="lead">One card per company. Halisi compares Apple on Robinhood Chain, Base and Solana, flags when they disagree, and warns you when the U.S. market is closed.</p>
+          <a class="arrow-link" href="/real-price">How the check works <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="card check fill-indigo">
+          <div class="check-head"><b>Apple</b><span class="chip chip-proof">✓ Real price</span></div>
+          <div class="lrow"><span>Base · AAPLC</span><span>$351.11</span><span class="chosen">✓ chosen</span></div>
+          <div class="lrow"><span>Solana · AAPLX</span><span>$352.55</span><span class="muted">+0.39%</span></div>
+          <p class="small muted">Closest to the real price, deepest order book.</p>
+        </div>
+      </div>
+
+      <div class="grid-2 feature flip">
+        <div>
+          <p class="eyebrow">After you buy</p>
+          <h2>A receipt for every trade</h2>
+          <p class="lead">Reference price, your fill, the fee, where your order went and why, and an on-chain link anyone can verify. Share it like a payment confirmation.</p>
+        </div>
+        <div class="card receipt fill-lime">
+          <span class="chip chip-ink">✓ Halisi Receipt</span>
+          <h3>You bought 0.0284 Apple</h3>
+          <dl class="mono">
+            <div><dt>Reference</dt><dd>$351.11</dd></div>
+            <div><dt>Your fill</dt><dd>$351.24</dd></div>
+            <div><dt>Slippage</dt><dd>+3.7 bps</dd></div>
+            <div><dt>Fee</dt><dd>$0.02</dd></div>
+            <div><dt>Route</dt><dd>best price</dd></div>
+            <div><dt>vs priciest listing</dt><dd>−$0.61 saved</dd></div>
+          </dl>
+        </div>
+      </div>
+
+      <div class="grid-3 trio alt-fill">
+        <article class="card"><h3>Your fingerprint is the only key</h3><p class="muted">A passkey on your phone approves every transaction, co-signed by True Markets. Nobody can move your money alone: not even us.</p><a class="btn btn-lime" href="/security">Security</a></article>
+        <article class="card"><h3>Mshauri plans. You decide.</h3><p class="muted">Tell our AI guide your goal in English or Kiswahili. It suggests a simple plan as order cards. You approve each one.</p><a class="btn btn-primary" href="/mshauri">Meet Mshauri</a></article>
+        <article class="card"><h3>Money in, your way</h3><p class="muted">Receive USDC on Solana, or send family abroad a link to fund you directly. M-Pesa guides included.</p><a class="btn btn-lime" href="/add-money">Add money</a></article>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS (indigo band) -->
+  <section class="band">
+    <div class="wrap">
+      <p class="eyebrow center">How it works</p>
+      <h2 class="center">Start in <span class="hl">four</span> steps</h2>
+      <ol class="steps">
+        <li><b>Create your wallet</b><span>with your fingerprint. 10 seconds.</span></li>
+        <li><b>Practise</b><span>with $1,000 of pretend money, priced by real quotes.</span></li>
+        <li><b>Add money</b><span>by sending USDC to your own wallet.</span></li>
+        <li><b>Buy from $1</b><span>and get your receipt.</span></li>
+      </ol>
+      <div class="btn-row steps-cta"><a class="btn btn-ghost" href="/how-it-works">Full walkthrough</a></div>
+    </div>
+  </section>
+
+  <!-- FAQ: one question per row, the first open, opening one closes the others (native exclusive <details>) -->
+  <section>
+    <div class="wrap">
+      <div class="faq-head center">
+        <p class="eyebrow">FAQ</p>
+        <h2>Questions</h2>
+        <p class="lead center">Straight answers about owning U.S. stocks from Kenya with Halisi: what you own, how it is protected and what it costs. Still curious? Read the <a class="arrow-link" href="/faq">full FAQ <span aria-hidden="true">→</span></a></p>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <!-- FINAL CTA: a banner after the BRIX "CTA Banner V8" layout, in flat brand colours -->
+  <section class="cta-section">
+    <div class="wrap">
+      <div class="cta-frame">
+        <div class="cta-banner on-indigo">
+          <div class="cta-copy">
+            <p class="eyebrow">Free to try · practise with $1,000</p>
+            <h2>Own your first <span class="hl">slice</span> today.</h2>
+            <p class="lead">Create a wallet with your fingerprint, practise with real prices, then buy Apple, Tesla or the S&amp;P 500 from $1.</p>
+            <div class="btn-row"><a class="btn btn-lime" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Get the Android app</a><a class="btn btn-ghost" href={SITE.appUrl}>Open in your browser</a></div>
+          </div>
+          <div class="cta-phone" aria-hidden="true"><PhoneHome /></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const video = document.getElementById("hero-video") as HTMLVideoElement;
+  const toggle = document.querySelector<HTMLButtonElement>(".film-toggle")!;
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  const setPaused = (paused: boolean) => {
+    toggle.setAttribute("aria-pressed", String(paused));
+    toggle.setAttribute("aria-label", paused ? "Play the film" : "Pause the film");
+    if (paused) video.pause(); else video.play().catch(() => setPaused(true));
+  };
+  setPaused(reduce.matches || "a11yMotion" in document.documentElement.dataset);
+  toggle.addEventListener("click", () => setPaused(!video.paused));
+</script>
+
+<style>
+  .hero { padding-block: clamp(40px, 7vw, 88px) 0; }
+  .hero h1 { max-width: 24ch; margin-inline: auto; margin-top: 20px; }
+  .hero h1 .line { display: block; }
+  .hero .lead { margin-bottom: 28px; }
+  .pill-note { font-size: 14px; text-decoration: none; padding: 4px 14px 4px 4px; }
+  .pill-note .chip { padding: 3px 10px; font-size: 12px; }
+  .hero-note { margin-top: 20px; }
+  .hero-film { position: relative; margin: 48px 0 0; }
+  .hero-film video { display: block; inline-size: 100%; aspect-ratio: 16 / 9; block-size: auto; border-radius: var(--radius-l); background: var(--indigo); object-fit: cover; }
+  .film-toggle { position: absolute; inset-block-end: 16px; inset-inline-end: 16px; min-inline-size: 48px; min-block-size: 48px; border-radius: 999px; border: 2px solid #fff; background: var(--ink); color: #fff; font: inherit; font-weight: 800; cursor: pointer; display: grid; place-items: center; }
+  .film-toggle:focus-visible { outline: 3px solid var(--lime); outline-offset: 3px; }
+  .film-toggle .play { display: none; }
+  .film-toggle[aria-pressed="true"] .play { display: inline; }
+  .film-toggle[aria-pressed="true"] .pause { display: none; }
+  .mono { font-family: ui-monospace, "JetBrains Mono", Menlo, monospace; }
+
+  .tight { padding-block: clamp(48px, 7vw, 88px); }
+  .answer-plain { background: none; border: 0; padding: 0; border-radius: 0; max-width: 72ch; font-size: clamp(18px, 2vw, 22px); }
+  .answer-plain strong:first-child { font-size: clamp(24px, 3vw, 32px); margin-bottom: 12px; }
+  .stats { list-style: none; padding: 0; margin: 32px 0 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+  .stats li { border-radius: var(--radius-m); padding: 28px; display: grid; gap: 6px; background: var(--indigo); color: #fff; }
+  .stats li:nth-child(even) { background: var(--lime); color: var(--ink); }
+  .stats b { font-size: clamp(40px, 5vw, 60px); font-weight: 800; letter-spacing: -0.03em; line-height: 1; }
+  .stats span { font-weight: 600; opacity: 0.9; }
+
+  /* Price-gap table on the Indigo band: white text, light rules, a Lime-tinted header row. */
+  .dark-table { border-color: rgb(255 255 255 / 0.3); }
+  .dark-table th { background: var(--lime); color: var(--ink); }
+  .dark-table td, .dark-table th { border-color: rgb(255 255 255 / 0.22); }
+  .dark-table td { color: #fff; }
+
+  .features { display: grid; gap: clamp(40px, 5vw, 64px); }
+  .feature.flip > :first-child { order: 2; }
+  @media (max-width: 900px) { .feature.flip > :first-child { order: 0; } }
+  .feature a:not(.btn) { font-weight: 800; }
+  .check { display: grid; gap: 4px; }
+  .check-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; font-size: 20px; }
+  .lrow { display: grid; grid-template-columns: 1.4fr 1fr auto; gap: 12px; padding: 14px 0; border-top: 1px solid var(--line); }
+  .chosen { font-weight: 800; background: var(--lime); color: var(--ink); padding: 0 10px; border-radius: 999px; }
+  .receipt h3 { margin-top: 14px; }
+  .receipt dl { margin: 0; display: grid; }
+  .receipt dl div { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px dashed var(--line); font-size: 15px; }
+  .receipt dd { margin: 0; font-weight: 700; }
+  .trio .card { display: grid; align-content: start; gap: 4px; }
+  .trio .btn { justify-self: end; margin-top: 12px; }
+  /* hover fill must differ from the card behind it */
+  .trio .btn { --fill: var(--ink); --fill-fg: #fff; }
+
+  /* Alternating brand fills (Indigo / Lime). Flat colour, text pairs from the brand guide (8.0:1 and 14.4:1). */
+  .fill-indigo, .alt-fill > .card:nth-child(odd) { background: var(--indigo); color: #fff; border-color: var(--indigo); }
+  .fill-lime, .alt-fill > .card:nth-child(even) { background: var(--lime); color: var(--ink); border-color: var(--lime); }
+  .fill-indigo .muted, .alt-fill > .card:nth-child(odd) .muted { color: rgb(255 255 255 / 0.88); }
+  .fill-lime .muted, .alt-fill > .card:nth-child(even) .muted { color: rgb(18 18 24 / 0.82); }
+  .alt-fill > .card a:not(.btn) { color: inherit; }
+  .fill-indigo .lrow { border-top-color: rgb(255 255 255 / 0.22); }
+  .fill-lime dl div { border-top-color: rgb(18 18 24 / 0.25); }
+  .chip-ink { background: var(--ink); color: var(--lime); }
+
+  .steps { list-style: none; counter-reset: s; padding: 0; margin: 32px 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); }
+  .steps li { counter-increment: s; background: var(--lime); color: var(--ink); border: 0; border-radius: var(--radius-m); padding: 24px; display: grid; gap: 6px; align-content: start; }
+  .steps li::before { content: counter(s); inline-size: 40px; block-size: 40px; border-radius: 12px; background: var(--indigo); color: #fff; display: grid; place-items: center; font-weight: 800; margin-bottom: 8px; }
+  .steps b { font-size: 20px; }
+  .steps span { color: rgb(18 18 24 / 0.82); }
+  .steps-cta { justify-content: center; }
+  .faq-head { max-width: 760px; margin: 0 auto 32px; }
+  .faq-head h2 { margin-bottom: 12px; }
+  .faq-head .lead a { color: var(--text); font-weight: 800; }
+
+  /* CTA banner: soft outer frame, flat Indigo panel with the proof-square texture, phone bleeding off the bottom */
+  .cta-section { padding-block: clamp(32px, 5vw, 64px); }
+  .cta-frame { background: var(--surface); border: 1px solid var(--line); border-radius: 40px; padding: clamp(12px, 2vw, 24px); }
+  .cta-banner {
+    position: relative; overflow: hidden; border-radius: 28px; color: #fff;
+    background-color: var(--indigo);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect x='24' y='24' width='8' height='8' rx='2' fill='white' fill-opacity='.16'/%3E%3C/svg%3E");
+    display: grid; gap: 32px; align-items: end;
+    padding: clamp(32px, 5vw, 72px) clamp(24px, 5vw, 80px) 0;
+  }
+  @media (min-width: 900px) { .cta-banner { grid-template-columns: 1.15fr 0.85fr; padding-block-end: 0; } }
+  .cta-copy { align-self: center; padding-block-end: clamp(32px, 5vw, 72px); }
+  .cta-copy .eyebrow { color: var(--lime); }
+  .cta-copy .lead { color: rgb(255 255 255 / 0.88); margin-bottom: 28px; }
+  .cta-phone { justify-self: center; margin-block-end: -2px; inline-size: min(100%, 360px); }
+  .cta-phone :global(.phone) { border-bottom: 0; border-radius: 44px 44px 0 0; border-color: var(--ink); }
+  @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+    .cta-phone { transition: translate .4s ease-out; }
+    .cta-banner:hover .cta-phone { translate: 0 -10px; }
+  }
+</style>

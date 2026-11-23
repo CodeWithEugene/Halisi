@@ -1,0 +1,28 @@
+---
+// Shared body for the site's 404 and 500 pages (UI/states.md §1).
+interface Props { tag: string; title: string; body: string; retry?: boolean }
+const { tag, title, body, retry = false } = Astro.props;
+const links = [["Home", "/"], ["How it works", "/how-it-works"], ["FAQ", "/faq"], ["Learn", "/learn"]];
+---
+<section class="err-band band">
+  <div class="wrap center err-inner">
+    <p class="err-tag">{tag}</p>
+    <h1>{title}</h1>
+    <p class="lead">{body}</p>
+    <div class="btn-row">
+      {retry ? <a class="btn btn-lime" href="">Try again</a> : <a class="btn btn-lime" href="/">Go to the homepage</a>}
+      <a class="btn btn-ghost" href={`mailto:eugenegabriel.ke@gmail.com?subject=${encodeURIComponent(`Halisi site: ${title}`)}`}>Tell us</a>
+    </div>
+    <nav aria-label="Popular pages"><ul class="err-links">{links.map(([l, h]) => <li><a href={h}>{l}</a></li>)}</ul></nav>
+  </div>
+</section>
+
+<style>
+  .err-band { padding-block: clamp(64px, 12vw, 140px); }
+  .err-inner { display: grid; gap: 20px; justify-items: center; }
+  .err-tag { background: var(--lime); color: var(--ink); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 4px 14px; border-radius: 999px; }
+  .err-band h1 { color: #fff; max-width: 18ch; }
+  .err-band .lead { color: rgb(255 255 255 / .9); max-width: 52ch; }
+  .err-links { list-style: none; padding: 0; margin: 8px 0 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 24px; }
+  .err-links a { color: #fff; font-weight: 700; }
+</style>

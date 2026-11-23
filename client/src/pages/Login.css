@@ -1,0 +1,51 @@
+/* Split screen: brand panel left, sign-in card right. Phones: a short brand band on top, the card below. */
+.login { min-block-size: 100dvh; display: grid; }
+@media (min-width: 900px) { .login { grid-template-columns: 1fr 1fr; } }
+
+/* Curved inner edge: right corners on desktop, bottom corners when the panel sits on top. */
+.login-brand { border-end-start-radius: 40px; border-end-end-radius: 40px; color: #fff; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 28px; }
+.brand-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: start; }
+.brand-logo > img { block-size: 28px; inline-size: auto; }
+.brand-logo picture img { display: block; background: #fff; border-radius: 16px; padding: 4px; } /* the Indigo mark needs a light tile on Indigo */
+.brand-logo:focus-visible { outline-color: var(--lime); }
+.brand-copy { display: grid; gap: 12px; max-inline-size: 34ch; }
+.brand-copy h2 { white-space: nowrap; }
+.brand-copy h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; }
+.brand-copy p { font-size: clamp(17px, 1.6vw, 20px); color: rgb(255 255 255 / .9); }
+.proof-card { margin: 0; background: var(--lime); color: var(--ink); border-radius: var(--radius-m); padding: 20px 22px; max-inline-size: 380px; }
+.proof-card figcaption { font-weight: 800; margin-bottom: 10px; }
+.proof-card dl { margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.proof-card dl div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed rgb(18 18 24 / .35); padding-top: 6px; }
+.proof-card dt { font-weight: 600; } .proof-card dd { margin: 0; font-weight: 700; text-align: end; }
+.brand-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-weight: 600; }
+.brand-points li::before { content: "✓"; display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: 10px; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 14px; font-weight: 800; }
+@media (min-width: 900px) {
+  .login-brand { position: sticky; top: 0; block-size: 100dvh; overflow: auto; border-radius: 0 56px 56px 0; }
+  .brand-copy { margin-block-start: auto; } .brand-points { margin-block-end: auto; } /* logo at the top, the rest centred */
+}
+@media (max-width: 899px) { .proof-card, .brand-points { display: none; } .brand-copy h2 { font-size: 34px; } }
+
+.login-main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 32px) 16px clamp(24px, 5vw, 64px); }
+.login-top { align-self: stretch; display: flex; justify-content: flex-end; }
+.login-card { margin-block: auto; }
+.login-card {
+  inline-size: min(460px, 100%); background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-l);
+  padding: clamp(20px, 4vw, 36px); display: grid; gap: 20px;
+}
+.tabs { display: grid; grid-template-columns: 1fr 1fr; background: var(--surface); border-radius: 999px; padding: 4px; }
+.tabs button { font: inherit; font-weight: 800; font-size: 15px; min-block-size: 44px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--indigo); color: #fff; }
+.panel, .panel form { display: grid; gap: 16px; }
+.panel h1 { font-size: clamp(26px, 3vw, 32px); }
+.field { display: grid; gap: 6px; font-weight: 700; }
+.field input {
+  font: inherit; font-size: 16px; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+.disclosures { border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; margin: 0; display: grid; gap: 10px; }
+.disclosures legend { font-weight: 800; padding: 0 6px; }
+.disclosures ul { margin: 0; padding-inline-start: 18px; display: grid; gap: 4px; font-size: 14px; }
+.check { display: flex; align-items: center; gap: 10px; font-weight: 700; min-block-size: 44px; cursor: pointer; }
+.check input { inline-size: 22px; block-size: 22px; accent-color: var(--indigo); }
+.switch { text-align: center; font-size: 15px; }
+.link { font: inherit; font-weight: 800; color: var(--accent-line); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.fine { font-size: 13px; color: var(--muted); text-align: center; border-top: 1px solid var(--line); padding-top: 16px; }

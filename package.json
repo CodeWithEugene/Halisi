@@ -1,0 +1,16 @@
+{
+  "name": "halisi",
+  "private": true,
+  "workspaces": [
+    "server",
+    "client"
+  ],
+  "scripts": {
+    "dev:server": "npm run dev -w server",
+    "dev:web": "npm run dev -w client",
+    "test": "npm test -w server"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

@@ -1,0 +1,10 @@
+.idea
+.env
+.env.*
+!.env.example
+secrets/
+.data/
+node_modules/
+dist/
+.vercel/
+.claude

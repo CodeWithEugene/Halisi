@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halisi animated logo</title>
+<meta name="description" content="Halisi 3D animated logo: two listings, locked level by the proof mark.">
+<style>
+  :root { --indigo:#3D2BE0; --lime:#C8F23A; --ink:#121218; --paper:#FFFFFF; color-scheme: light dark; }
+  :root { --bg: var(--paper); --fg: var(--ink); }
+  :root[data-theme="dark"] { --bg: var(--ink); --fg: var(--paper); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: var(--ink); --fg: var(--paper); } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100dvh; display: grid; place-items: center; background: var(--bg); color: var(--fg);
+         font: 500 15px/1.4 system-ui, sans-serif; }
+  .stage { display: flex; align-items: center; gap: clamp(8px, 2vw, 24px); padding: 16px; flex-wrap: wrap; justify-content: center; }
+  canvas { width: min(70vw, 420px); aspect-ratio: 1; display: block; }
+  .word { height: clamp(56px, 12vw, 120px); opacity: 0; translate: 0 8px; transition: opacity .6s, translate .6s; }
+  .word.on { opacity: 1; translate: 0 0; }
+  .word img { height: 100%; display: none; }
+  :root:not([data-theme="dark"]) .word .light, :root[data-theme="dark"] .word .dark { display: block; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme]) .word .light { display: none; } :root:not([data-theme]) .word .dark { display: block; } }
+  .controls { position: fixed; inset: auto 16px 16px auto; display: flex; gap: 8px; }
+  button { font: inherit; padding: 10px 16px; min-height: 44px; border-radius: 999px; border: 2px solid var(--fg);
+           background: var(--bg); color: var(--fg); cursor: pointer; }
+  button:focus-visible { outline: 3px solid var(--indigo); outline-offset: 2px; }
+  @media (forced-colors: active) { button { border-color: ButtonText; } }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js" } }</script>
+</head>
+<body>
+<main class="stage">
+  <canvas id="c" role="img" aria-label="Halisi logo: an indigo tile with two white pillars locked level by a lime square"></canvas>
+  <div class="word" id="word" aria-hidden="true">
+    <img class="light" src="halisi-wordmark.svg" alt="">
+    <img class="dark" src="halisi-wordmark-on-dark.svg" alt="">
+  </div>
+</main>
+<div class="controls">
+  <button id="pause" type="button">Pause</button>
+  <button id="replay" type="button">Replay</button>
+  <button id="theme" type="button">Dark</button>
+  <button id="rec" type="button">Record 6s</button>
+</div>
+<script type="module">
+import * as THREE from "three";
+
+const C = { indigo: 0x3D2BE0, lime: 0xC8F23A, white: 0xFFFFFF };
+const canvas = document.getElementById("c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100);
+camera.position.set(0, 0, 18);
+
+// Flat, stepped (toon) shading keeps the brand's "no gradients" rule while still reading as 3D.
+const bands = new THREE.DataTexture(new Uint8Array([70, 150, 255]), 3, 1, THREE.RedFormat);
+bands.minFilter = bands.magFilter = THREE.NearestFilter; bands.needsUpdate = true;
+const mat = (color) => new THREE.MeshToonMaterial({ color, gradientMap: bands });
+scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+const sun = new THREE.DirectionalLight(0xffffff, 2.6); sun.position.set(-4, 5, 7); scene.add(sun);
+
+const U = 1 / 64; // 512-unit logo grid → 8 world units
+function rounded(w, h, r) {
+  const s = new THREE.Shape(), x = -w / 2, y = -h / 2;
+  s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+  s.lineTo(x + w, y + h - r); s.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  s.lineTo(x + r, y + h); s.quadraticCurveTo(x, y + h, x, y + h - r);
+  s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y); return s;
+}
+const block = (w, h, r, depth, color) => {
+  const g = new THREE.ExtrudeGeometry(rounded(w * U, h * U, r * U), { depth, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3, curveSegments: 12 });
+  g.translate(0, 0, -depth / 2); return new THREE.Mesh(g, mat(color));
+};
+
+const logo = new THREE.Group(); scene.add(logo);
+const tile = block(512, 512, 112, 1.1, C.indigo); logo.add(tile);
+const left = block(76, 264, 22, 1.3, C.white), right = block(76, 264, 22, 1.3, C.white);
+const proof = block(92, 92, 10, 1.1, C.lime);
+left.position.x = (134 + 38 - 256) * U; right.position.x = (302 + 38 - 256) * U;
+logo.add(left, right, proof);
+
+// Timeline: tile tilts in → pillars rise out of step (prices disagree) → the proof mark drops in → pillars lock level.
+const ease = { out: (t) => 1 - (1 - t) ** 3, back: (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2 };
+const seg = (t, a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+let start = performance.now(), paused = false, pausedAt = 0;
+const word = document.getElementById("word");
+
+function pose(t) {
+  const a = ease.back(seg(t, 0, 0.9));
+  logo.scale.setScalar(0.6 + 0.4 * a);
+  tile.rotation.x = 0; logo.rotation.x = (1 - a) * -1.1;
+  const rise = ease.out(seg(t, 0.6, 1.4)), settle = ease.back(seg(t, 1.9, 2.6));
+  const mismatch = 0.55 * (1 - settle);
+  left.position.set(left.position.x, -mismatch, (rise - 1) * 1.6 + 0.75);
+  right.position.set(right.position.x, mismatch, (rise - 1) * 1.6 + 0.75);
+  const drop = ease.out(seg(t, 1.4, 1.9));
+  proof.position.set(0, 0, 0.65 + (1 - drop) * 5);
+  proof.rotation.z = (1 - drop) * 1.6;
+  proof.visible = t > 1.35;
+  const idle = Math.max(0, t - 2.6), k = Math.min(1, idle);
+  logo.rotation.y = -0.55 * Math.min(1, t / 2.6) + Math.sin(idle * 0.7) * 0.3 * k;
+  logo.rotation.x += 0.32 * Math.min(1, t / 2.6) + Math.sin(idle * 0.5) * 0.06 * k;
+  word.classList.toggle("on", t > 2.2);
+}
+
+function resize() {
+  const s = canvas.clientWidth; renderer.setSize(s, s, false);
+}
+function frame(now) {
+  resize();
+  const t = reduce.matches ? 3 : ((paused ? pausedAt : now) - start) / 1000;
+  pose(reduce.matches ? 2.6 : t);
+  renderer.render(scene, camera);
+  if (!reduce.matches) requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+reduce.addEventListener("change", () => requestAnimationFrame(frame));
+
+const pauseBtn = document.getElementById("pause");
+pauseBtn.onclick = () => {
+  paused = !paused;
+  if (paused) pausedAt = performance.now(); else start += performance.now() - pausedAt;
+  pauseBtn.textContent = paused ? "Play" : "Pause";
+};
+document.getElementById("replay").onclick = () => { start = performance.now(); paused = false; pauseBtn.textContent = "Pause"; if (reduce.matches) requestAnimationFrame(frame); };
+const themeBtn = document.getElementById("theme");
+themeBtn.onclick = () => {
+  const dark = document.documentElement.dataset.theme !== "dark";
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  themeBtn.textContent = dark ? "Light" : "Dark";
+};
+// Record the intro as a transparent WebM for videos and decks.
+document.getElementById("rec").onclick = () => {
+  const rec = new MediaRecorder(canvas.captureStream(60), { mimeType: "video/webm;codecs=vp9" });
+  const chunks = []; rec.ondataavailable = (e) => chunks.push(e.data);
+  rec.onstop = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(chunks, { type: "video/webm" })); a.download = "halisi-logo.webm"; a.click(); };
+  start = performance.now(); paused = false; rec.start(); setTimeout(() => rec.stop(), 6000);
+};
+</script>
+</body>
+</html>

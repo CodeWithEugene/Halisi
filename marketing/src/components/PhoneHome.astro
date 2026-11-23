@@ -1,0 +1,44 @@
+---
+// A faithful HTML mock of the app's Home screen (UI/screens.md S07), built from brand tokens, no images.
+---
+<div class="phone" role="img" aria-label="Halisi app home screen: portfolio $1,250.00, Real price verified, Apple, S&P 500 ETF and Tesla holdings">
+  <div class="status"><span>9:41</span><span>●●● ▮</span></div>
+  <div class="hb">
+    <div class="hello"><span class="av">W</span><span>Karibu, Wanjiru</span><span class="mode">Live</span></div>
+    <div class="total">$1,250.00</div>
+    <div class="delta"><span class="chip chip-proof">✓ Real price</span><span class="up-on">▲ 1.2% today</span></div>
+    <div class="qa">
+      <span><i>＋</i>Buy</span><span><i>↓</i>Fund</span><span><i>✦</i>Mshauri</span><span><i>≡</i>Receipts</span>
+    </div>
+  </div>
+  <div class="sheet">
+    <p class="sh">Your holdings</p>
+    <div class="row"><b>Apple</b><span>$351.24 <em class="g">▲1.2%</em></span></div>
+    <div class="row"><b>S&amp;P 500 ETF</b><span>$691.67 <em class="g">▲0.4%</em></span></div>
+    <div class="row"><b>Tesla</b><span>$368.33 <em class="r">▼0.8%</em></span></div>
+    <div class="tabs"><span>⌂</span><span>◎</span><span class="on">✦</span><span>◔</span><span>☺</span></div>
+  </div>
+</div>
+
+<style>
+  .phone { inline-size: min(100%, 340px); border-radius: 44px; border: 10px solid var(--ink); background: #fff; color: #121218; overflow: hidden; font-size: 15px; margin-inline: auto; }
+  .status { display: flex; justify-content: space-between; padding: 10px 22px 0; background: var(--indigo); color: #fff; font-size: 12px; font-weight: 700; }
+  .hb { background: var(--indigo); color: #fff; padding: 14px 20px 56px; }
+  .hello { display: flex; align-items: center; gap: 10px; font-weight: 600; }
+  .av { inline-size: 32px; block-size: 32px; border-radius: 999px; background: var(--lime); color: var(--ink); display: grid; place-items: center; font-weight: 800; }
+  .mode { margin-inline-start: auto; font-size: 12px; font-weight: 800; background: var(--lime); color: var(--ink); padding: 3px 10px; border-radius: 999px; }
+  .total { font-size: 38px; font-weight: 800; margin-top: 14px; letter-spacing: -0.02em; }
+  .delta { display: flex; gap: 10px; align-items: center; font-size: 13px; font-weight: 700; }
+  .delta .chip { padding: 3px 10px; font-size: 12px; }
+  .up-on { color: #fff; }
+  .qa { display: flex; justify-content: space-between; margin-top: 18px; }
+  .qa span { display: grid; justify-items: center; gap: 6px; font-size: 12px; font-weight: 700; }
+  .qa i { font-style: normal; inline-size: 48px; block-size: 48px; border-radius: 999px; background: #fff; color: var(--indigo); display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+  .sheet { background: #fff; margin-top: -36px; border-radius: 28px 28px 0 0; padding: 18px 20px 0; position: relative; }
+  .sh { font-weight: 800; margin: 0 0 4px; }
+  .row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #e6e6ee; }
+  .row em { font-style: normal; font-weight: 700; }
+  .g { color: #15803d; } .r { color: #c62828; }
+  .tabs { display: flex; justify-content: space-around; align-items: center; padding: 14px 0 18px; font-size: 18px; color: #5b5b6b; }
+  .tabs .on { inline-size: 52px; block-size: 52px; border-radius: 999px; background: var(--lime); color: var(--ink); display: grid; place-items: center; margin-top: -26px; border: 4px solid #fff; }
+</style>

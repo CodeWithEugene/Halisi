@@ -1,0 +1,85 @@
+---
+import "../styles/global.css";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import AssistDock from "../components/AssistDock.astro";
+import { SITE, orgJsonLd } from "../site";
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: "en" | "sw";
+  alternate?: { en?: string; sw?: string };
+  jsonLd?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, lang = "en", alternate, jsonLd = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", SITE.url).href;
+const ld = [orgJsonLd, { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url }, ...jsonLd];
+---
+<!doctype html>
+<html lang={lang}>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="color-scheme" content="light dark" />
+  <script is:inline>try{document.querySelector('meta[name="color-scheme"]').content=localStorage.getItem("color-scheme")??"light dark"}catch{}</script>
+  <script is:inline>try{const p=JSON.parse(localStorage.getItem("a11y")||"{}");for(const k in p)if(p[k])document.documentElement.dataset["a11y"+k[0].toUpperCase()+k.slice(1)]=p[k]}catch{}</script>
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  {noindex && <meta name="robots" content="noindex" />}
+  {alternate?.en && <link rel="alternate" hreflang="en" href={new URL(alternate.en, SITE.url).href} />}
+  {alternate?.sw && <link rel="alternate" hreflang="sw" href={new URL(alternate.sw, SITE.url).href} />}
+  {alternate?.en && <link rel="alternate" hreflang="x-default" href={new URL(alternate.en, SITE.url).href} />}
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/Manrope.ttf" as="font" type="font/ttf" crossorigin />
+  <meta name="theme-color" content="#3D2BE0" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content={SITE.name} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:image" content={`${SITE.url}/brand/halisi-lockup.svg`} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="sitemap" href="/sitemap-index.xml" />
+  {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
+</head>
+<body>
+  <a class="skip visually-hidden" href="#main">Skip to content</a>
+  <Header />
+  <main id="main"><slot /></main>
+  <Footer />
+  <AssistDock />
+  <script>
+    // Copy buttons (modern-web-guidance: copy-button): invoker commands with a click fallback, one live region per button.
+    const timers = new WeakMap<Element, number>();
+    function report(button: HTMLElement, ok: boolean) {
+      const tip = button.nextElementSibling as HTMLElement;
+      clearTimeout(timers.get(button));
+      button.removeAttribute("data-copied"); button.removeAttribute("data-failed");
+      tip.textContent = "";
+      void button.offsetWidth;
+      button.setAttribute(ok ? "data-copied" : "data-failed", "");
+      requestAnimationFrame(() => (tip.textContent = ok ? "Copied" : "Copy failed"));
+      timers.set(button, window.setTimeout(() => {
+        button.removeAttribute("data-copied"); button.removeAttribute("data-failed"); tip.textContent = "";
+      }, 2000));
+    }
+    async function copy(button: HTMLElement, target: HTMLElement) {
+      const text = target.innerText.trim();
+      if (!text) return;
+      try { await navigator.clipboard.writeText(text); report(button, true); } catch { report(button, false); }
+    }
+    if ("CommandEvent" in window) {
+      document.addEventListener("command", (e: any) => { if (e.command === "--copy") copy(e.source, e.target); }, true);
+    } else {
+      document.addEventListener("click", (e) => {
+        const button = (e.target as HTMLElement).closest<HTMLElement>('button[command="--copy"]');
+        const target = button && document.getElementById(button.getAttribute("commandfor") || "");
+        if (button && target) copy(button, target);
+      });
+    }
+  </script>
+</body>
+</html>
