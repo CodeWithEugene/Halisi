@@ -37,6 +37,8 @@ export const app = new Hono<Env>().basePath("/api")
   })
   .use("/auth/*", rateLimit(10))
   .get("/health", (c) => c.json({ ok: true }))
+  // Country from the visitor's IP (Vercel sets this header); null locally. The Android app's fallback when there's no SIM.
+  .get("/geo", (c) => c.json({ country: c.req.header("x-vercel-ip-country")?.toUpperCase() || null }))
   .get("/me", async (c) => {
     const user = await currentUser(c);
     if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");

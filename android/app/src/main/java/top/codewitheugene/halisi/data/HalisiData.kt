@@ -43,10 +43,10 @@ data class Holding(
     val pnl: BigDecimal get() = value - cost
 }
 
-enum class ActivityKind { BUY, SELL, DEPOSIT }
+enum class ActivityKind { BUY, SELL, DEPOSIT, FAMILY, WITHDRAWAL, PLAN }
 data class Activity(
     val id: String, val kind: ActivityKind, val title: String, val usd: BigDecimal,
-    val time: Instant, val status: String, val receiptId: String?, val mode: Mode,
+    val time: Instant, val status: String, val receiptId: String?, val mode: Mode, val planId: String? = null,
 )
 
 data class Account(

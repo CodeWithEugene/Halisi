@@ -85,6 +85,13 @@ private val TABS = listOf(
 /** Clears the back stack to [route] (used after sign-in, sign-out and "Done" on a receipt). */
 fun NavHostController.reset(route: String) = navigate(route) { popUpTo(0) { inclusive = true }; launchSingleTop = true }
 
+/** Opens a tab from anywhere. Home pops back to the one Home entry; other tabs sit directly above Home. */
+fun NavHostController.tab(route: String) {
+    if (route == "home") { if (!popBackStack("home", inclusive = false)) reset("home"); return }
+    if (!popBackStack("home", inclusive = false)) reset("home")
+    navigate(route) { launchSingleTop = true }
+}
+
 @Composable
 fun HalisiNav() {
     val nav = rememberNavController()
@@ -133,7 +140,7 @@ fun HalisiNav() {
                 composable("state/{kind}") { SystemState(nav, it.arguments!!.getString("kind")!!) }
             }
         }
-        if (TABS.any { it.route == current }) TabBar(current!!) { nav.navigate(it) { popUpTo("home") { saveState = true }; launchSingleTop = true; restoreState = true } }
+        if (TABS.any { it.route == current }) TabBar(current!!) { nav.tab(it) }
     }
 }
 

@@ -31,6 +31,13 @@ function mockTm(createStatuses: number[]) {
 }
 const passkey = { challenge: "c", credential_id: "i", client_data: "d", attestation: "a" };
 
+describe("geo", () => {
+  it("returns the IP country header, or null", async () => {
+    expect(await (await app.request("/api/geo", { headers: { "x-vercel-ip-country": "ke" } })).json()).toEqual({ country: "KE" });
+    expect(await (await app.request("/api/geo")).json()).toEqual({ country: null });
+  });
+});
+
 describe("errors", () => {
   it("401 with code and requestId when signed out", async () => {
     const res = await app.request("/api/me");

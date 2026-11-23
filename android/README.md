@@ -16,7 +16,7 @@ Native Kotlin + Jetpack Compose (Material 3) app. Package `top.codewitheugene.ha
 ./gradlew installDebug
 ```
 
-Emulators report a U.S. mobile network, which S03 treats as a restricted country. Debug builds accept an override:
+S03 detects the country from the SIM, then the mobile network, then the server's `GET /api/geo` (the visitor's IP country from Vercel), then the phone's region; "Change" picks another. U.S. and U.K. are restricted. Emulators report a U.S. SIM, so either use "Change" or, in debug builds, start with an override:
 
 ```bash
 adb shell am start -S -n top.codewitheugene.halisi/.MainActivity --es country KE
@@ -42,7 +42,9 @@ S32 (public receipt `/r/:id`) is web-only; the Android receipt's Share button se
 
 Real: passkey sign-up and sign-in against `server/src/routes/auth.ts`, `/api/me`, session cookie, the Real-Price Check maths, market hours, every error code from `UI/states.md` §2.2.
 
-**Fake (`FakeHalisiData`, labelled "Sample data" on screen)**: markets and prices (S07–S09), quotes and trades (S11–S17), receipts (S15), portfolio and activity (S18–S20), the deposit watcher (S22's "Demo: pretend 25 USDC arrived", S25) and Mshauri plans (S26–S27). Listing prices come from `docs/evidence/divergence-2026-11-23.txt`. Trades are demo only, with $1,000 of pretend USDC; live trading is refused. Swap in a Retrofit implementation of `HalisiData` when the server routes exist.
+**Fake (`FakeHalisiData`, labelled "Sample data" on screen)**: markets and prices (S07–S09), quotes and trades (S11–S17), receipts (S15), portfolio and activity (S18–S20), the deposit watcher (S22's "Demo: pretend 25 USDC arrived", S25) and Mshauri plans (S26–S27). Listing prices come from `docs/evidence/divergence-2026-11-23.txt`. Trades are demo only, with $1,000 of pretend USDC; live trading is refused. Demo mode starts with three weeks of sample history (deposits, a family-link transfer, buys, sells, a withdrawal and an approved Mshauri plan) whose activity, receipts, holdings and cash all agree. Swap in a Retrofit implementation of `HalisiData` when the server routes exist.
+
+Images: company logos and the demo avatar photo are bundled; sources and licences are in `licenses/IMAGES.md`.
 
 "Try the demo without a wallet" signs in locally with no passkey and no server account (for phones without passkeys, and for demos while the API is down). It has no wallet address, so the Receive screen shows no QR.
 

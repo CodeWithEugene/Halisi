@@ -107,7 +107,12 @@
   <string name="receipts_empty">Risiti zako zitaonekana hapa baada ya biashara yako ya kwanza.</string>
   <string name="bought_x">Ulinunua %1$s</string>
   <string name="sold_x">Uliuza %1$s</string>
-  <string name="deposit_x">%1$s</string>
+  <string name="deposit_x">Amana kutoka %1$s</string>
+  <string name="family_x">%1$s amekutumia pesa (kiungo cha familia)</string>
+  <string name="withdraw_x">Ulitoa kwenda %1$s</string>
+  <string name="plan_x">Uliidhinisha mpango wa Mshauri: %1$s</string>
+  <string name="f_withdrawals">Kutoa</string>
+  <string name="f_plans">Mipango ya Mshauri</string>
   <string name="market_open_line">Soko la Marekani liko wazi · linafungwa baada ya %1$s (%2$s EAT)</string>
   <string name="market_closed_line">Soko la Marekani linafunguliwa baada ya %1$s (%2$s EAT)</string>
   <string name="search_hint">Tafuta jina au alama</string>
@@ -239,7 +244,7 @@
   <string name="mpesa_soon">Inakuja hivi karibuni: M-Pesa moja kwa moja.</string>
   <string name="deposit_title">Amana imefika</string>
   <string name="deposit_received">Amana imepokelewa: USDC %1$s</string>
-  <string name="now_live">Sasa uko Halisi.</string>
+  <string name="now_live">Imeongezwa kwenye salio lako la majaribio.</string>
   <string name="demo_deposit_note">Onyesho tu: hakuna pesa iliyohama, na biashara halisi imezimwa kwenye mfano huu.</string>
   <string name="mshauri_sub">Mwongozo wako wa AI</string>
   <string name="mshauri_intro">Mimi ninapanga, wewe unaamua. Siwezi kufanya biashara kwa niaba yako.</string>
@@ -307,4 +312,8 @@
   <string name="st_server">Angalia mtandao wako na ujaribu tena.</string>
   <string name="st_404_t">Ukurasa huu haupo</string>
   <string name="st_404">Kiungo huenda ni cha zamani au kimeandikwa vibaya.</string>
+  <string name="country_detecting">Tunatafuta ulipo…</string>
+  <string name="country_label">Nchi yako</string>
+  <string name="change">Badilisha</string>
+  <string name="country_search">Tafuta nchi</string>
 </resources>

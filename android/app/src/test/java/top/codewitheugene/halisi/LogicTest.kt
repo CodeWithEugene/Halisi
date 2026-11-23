@@ -7,6 +7,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
+import top.codewitheugene.halisi.data.ActivityKind
 import top.codewitheugene.halisi.data.ApiException
 import top.codewitheugene.halisi.data.FakeHalisiData
 import top.codewitheugene.halisi.data.Passkeys
@@ -120,7 +121,7 @@ class FakeDataTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-23T16:00:00Z"), ZoneOffset.UTC)
 
     @Test fun `a demo buy spends demo money and writes a receipt`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0)
+        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
         val q = d.quote("AAPL", Side.BUY, BigDecimal("10.00"))
         val r = d.execute(q)
         assertEquals(BigDecimal("990.00"), d.account.value.demoCash)
@@ -131,17 +132,29 @@ class FakeDataTest {
         assertTrue(sell.shares < r.shares)
     }
 
+    @Test fun `seeded demo history agrees with the balance`() = runTest {
+        val a = FakeHalisiData(clock, latencyMs = 0).account.value
+        val signed = a.activity.fold(BigDecimal.ZERO) { sum, x -> when (x.kind) {
+            ActivityKind.DEPOSIT, ActivityKind.FAMILY, ActivityKind.SELL -> sum + x.usd
+            ActivityKind.WITHDRAWAL, ActivityKind.BUY -> sum - x.usd
+            ActivityKind.PLAN -> sum } }
+        assertEquals(a.demoCash, signed)
+        assertEquals(ActivityKind.entries.toSet(), a.activity.map { it.kind }.toSet())
+        assertTrue(a.activity.filter { it.kind == ActivityKind.BUY || it.kind == ActivityKind.SELL }.all { it.receiptId in a.receipts })
+        assertEquals(setOf("SPY", "AAPL", "QQQ", "NVDA", "TSLA", "COIN", "AMZN"), a.holdings.map { it.ticker }.toSet())
+    }
+
     @Test fun `stale quotes and short balances are refused`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0)
+        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
         val q = d.quote("SPY", Side.BUY, BigDecimal("10.00"))
-        val late = FakeHalisiData(Clock.offset(clock, java.time.Duration.ofMinutes(5)), latencyMs = 0)
+        val late = FakeHalisiData(Clock.offset(clock, java.time.Duration.ofMinutes(5)), latencyMs = 0, seed = false)
         try { late.execute(q); fail() } catch (e: ApiException) { assertEquals("quote_stale", e.code) }
         val sell = d.quote("SPY", Side.SELL, BigDecimal("5.00"))
         assertEquals(listOf("insufficient_shares"), sell.issues)
     }
 
     @Test fun `Mshauri never suggests a stock whose prices differ`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0)
+        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
         val stocks = d.stocks().associateBy { it.ticker }
         assertEquals(Badge.DIFFER, stocks.getValue("SNDK").check.badge) // 4% average gap that week
         val p = d.plan("Nataka kuanza na \$10")

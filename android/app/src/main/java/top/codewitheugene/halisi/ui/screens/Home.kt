@@ -2,6 +2,7 @@
 package top.codewitheugene.halisi.ui.screens
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
@@ -27,6 +28,7 @@ import top.codewitheugene.halisi.data.Mode
 import top.codewitheugene.halisi.data.Receipt
 import top.codewitheugene.halisi.lib.Format
 import top.codewitheugene.halisi.lib.Side
+import top.codewitheugene.halisi.ui.tab
 import top.codewitheugene.halisi.ui.components.*
 import top.codewitheugene.halisi.ui.theme.*
 
@@ -43,9 +45,7 @@ fun Home(nav: NavHostController) {
 
     BandScreen(bandHeight = 220.dp, band = {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(CircleShape).background(Paper), contentAlignment = Alignment.Center) {
-                Text((name?.firstOrNull() ?: 'H').uppercase(), color = Indigo, fontWeight = FontWeight.ExtraBold)
-            }
+            Avatar(session?.demo == true, name, 40.dp)
             Spacer(Modifier.width(10.dp))
             Text(if (name != null) stringResource(R.string.karibu_name, name) else stringResource(R.string.karibu), color = Paper,
                 style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
@@ -59,15 +59,15 @@ fun Home(nav: NavHostController) {
         }
         Spacer(Modifier.height(16.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            QuickAction(Icons.Filled.ShoppingCart, stringResource(R.string.qa_buy), { nav.navigate("markets") })
+            QuickAction(Icons.Filled.ShoppingCart, stringResource(R.string.qa_buy), { nav.tab("markets") })
             QuickAction(Icons.Filled.AccountBalanceWallet, stringResource(R.string.qa_fund), { nav.navigate("fund") })
-            QuickAction(Icons.Filled.AutoAwesome, stringResource(R.string.tab_mshauri), { nav.navigate("mshauri") })
+            QuickAction(Icons.Filled.AutoAwesome, stringResource(R.string.tab_mshauri), { nav.tab("mshauri") })
             QuickAction(Icons.Filled.ReceiptLong, stringResource(R.string.qa_receipts), { nav.navigate("activity") })
         }
     }) {
         val pad = Modifier.padding(horizontal = Gutter)
         if (account.mode == Mode.DEMO) item { Box(pad) { Banner(BannerKind.WARN, stringResource(R.string.demo_banner), stringResource(R.string.go_live)) { nav.navigate("fund") } } }
-        item { Box(pad) { SectionTitle(stringResource(R.string.your_holdings), stringResource(R.string.see_all)) { nav.navigate("portfolio") } } }
+        item { Box(pad) { SectionTitle(stringResource(R.string.your_holdings), stringResource(R.string.see_all)) { nav.tab("portfolio") } } }
         val mine = account.holdings.filter { it.mode == account.mode }
         when {
             load is Load.Loading -> item { Box(pad) { Skeleton(3) } }
@@ -78,7 +78,7 @@ fun Home(nav: NavHostController) {
                 item(h.ticker) { Box(pad) { StockRow(s, { nav.navigate("holding/${h.ticker}") }, Format.usd(h.shares.multiply(s.price).setScale(2, java.math.RoundingMode.HALF_EVEN))) } }
             }
         }
-        item { Box(pad) { SectionTitle(stringResource(R.string.real_price_watch), stringResource(R.string.tab_markets)) { nav.navigate("markets") } } }
+        item { Box(pad) { SectionTitle(stringResource(R.string.real_price_watch), stringResource(R.string.tab_markets)) { nav.tab("markets") } } }
         if (stocks != null) stocks.filter { it.tags.contains(top.codewitheugene.halisi.data.Tag.KENYA) }.take(4).forEach { s ->
             item("w" + s.ticker) { Box(pad) { StockRow(s, { nav.navigate("stock/${s.ticker}") }) } }
         }
@@ -88,6 +88,16 @@ fun Home(nav: NavHostController) {
         receipts.forEach { r -> item("r" + r.id) { Box(pad) { ReceiptRow(r) { nav.navigate("receipt/${r.id}") } } } }
         item { Box(pad) { MarketStatusLine() } }
         if (app.data.isFake) item { Box(pad) { SampleDataNote() } }
+    }
+}
+
+/** Demo sessions show a stock photo (licenses/IMAGES.md); real accounts show their initial. */
+@Composable
+fun Avatar(demo: Boolean, name: String?, size: androidx.compose.ui.unit.Dp) {
+    if (demo) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(R.drawable.demo_avatar), null,
+        Modifier.size(size).clip(CircleShape).border(2.dp, Paper, CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+    else Box(Modifier.size(size).clip(CircleShape).background(Paper), contentAlignment = Alignment.Center) {
+        Text((name?.firstOrNull() ?: 'H').uppercase(), color = Indigo, fontWeight = FontWeight.ExtraBold)
     }
 }
 
