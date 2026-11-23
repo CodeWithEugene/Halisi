@@ -48,10 +48,25 @@ private val RAW = listOf(
     Raw("SPCX", "SpaceX", 0.72, 1.95, emptySet(), t("SPCXC", BASE, 140.850813839838), t("SPCXX", SOLANA, 143.5945660397368)),
 )
 
-class FakeHalisiData(private val clock: Clock = Clock.systemUTC(), private val latencyMs: Long = 350) : HalisiData {
+/** [seed] fills demo mode with three weeks of history (deposits, trades, a withdrawal, a Mshauri plan). */
+private val WHY = mapOf(
+    "SPY" to ("The whole U.S. market in one: 500 companies." to "Soko lote la Marekani kwa moja: kampuni 500."),
+    "QQQ" to ("100 big tech-heavy companies for growth." to "Kampuni 100 kubwa za teknolojia kwa ukuaji."),
+    "AAPL" to ("One company you know, kept small." to "Kampuni moja unayoijua, kwa kiasi kidogo."),
+)
+private val RISKS = listOf(
+    "Prices can fall. You can lose money." to "Bei zinaweza kushuka. Unaweza kupoteza pesa.",
+    "Tokenized stocks track a share; they aren't the share itself." to "Hisa za kidijitali hufuata bei ya hisa; si hisa yenyewe.",
+    "Weekend prices can drift from Monday's open." to "Bei za wikendi zinaweza kutofautiana na za Jumatatu soko likifunguliwa.",
+)
+private const val SEED_PLAN = "demo-plan"
+
+class FakeHalisiData(private val clock: Clock = Clock.systemUTC(), private val latencyMs: Long = 350, seed: Boolean = true) : HalisiData {
     override val isFake = true
+    /** Set by the app: true while the UI is in Kiswahili, so sample text matches the language. */
+    var swahili: () -> Boolean = { false }
     private val mc = MathContext(12, RoundingMode.HALF_EVEN)
-    private val acct = MutableStateFlow(Account())
+    private val acct = MutableStateFlow(if (seed) Account(demoCash = BigDecimal.ZERO) else Account())
     override val account: StateFlow<Account> = acct
     private val watch = MutableStateFlow(setOf("AAPL", "SPY"))
     override val watchlist: StateFlow<Set<String>> = watch
@@ -141,6 +156,54 @@ class FakeHalisiData(private val clock: Clock = Clock.systemUTC(), private val l
         )
     }
 
+    private fun cashMove(kind: ActivityKind, title: String, usd: BigDecimal, daysAgo: Double, mode: Mode = acct.value.mode) {
+        val sign = if (kind == ActivityKind.WITHDRAWAL) BigDecimal.ONE.negate() else BigDecimal.ONE
+        val act = Activity("${kind.name.take(2)}-" + UUID.randomUUID().toString().take(6).uppercase(), kind, title, usd, ago(daysAgo),
+            if (kind == ActivityKind.WITHDRAWAL) "sent" else "received", null, mode)
+        acct.update { a -> if (mode == Mode.LIVE) a.copy(liveCash = a.liveCash + usd.multiply(sign), activity = listOf(act) + a.activity)
+            else a.copy(demoCash = a.demoCash + usd.multiply(sign), activity = listOf(act) + a.activity) }
+    }
+
+    private fun ago(days: Double) = clock.instant().minusSeconds((days * 86_400).toLong())
+
+    /** A past demo fill at [factor] × today's price, so the history shows gains and losses. */
+    private fun pastFill(ticker: String, side: Side, usd: String, daysAgo: Double, factor: Double) {
+        val s = build(RAW.first { it.ticker == ticker })
+        val k = BigDecimal(factor)
+        val snapshot = s.listings.map { it.copy(price = it.price.multiply(k, mc).setScale(2, RoundingMode.HALF_EVEN)) }
+        val check = RealPrice.check(snapshot, true, side)
+        val fill = check.chosen.listing.price
+        val amount = BigDecimal(usd)
+        val shares = amount.divide(fill, 8, RoundingMode.DOWN)
+        val r = Receipt("HL-" + UUID.nameUUIDFromBytes("$ticker$daysAgo".toByteArray()).toString().take(8).uppercase(), s.ticker, s.name, side, amount, shares,
+            fill, check.chosen.deviationPct * 100, fee, check.chosen.listing, snapshot,
+            (check.priciest - fill).multiply(shares, mc).setScale(2, RoundingMode.HALF_EVEN).max(BigDecimal.ZERO), ago(daysAgo), null, Mode.DEMO)
+        acct.update { a -> applyFill(a, r) }
+    }
+
+    init {
+        if (seed) {
+            cashMove(ActivityKind.DEPOSIT, "Halisi", BigDecimal("1000.00"), 21.0)
+            pastFill("SPY", Side.BUY, "25.00", 20.2, 0.962)
+            pastFill("AAPL", Side.BUY, "20.00", 19.1, 0.948)
+            cashMove(ActivityKind.FAMILY, "Wanjiku", BigDecimal("50.00"), 17.3)
+            val plan = seededPlan()
+            planList.value = listOf(plan)
+            acct.update { it.copy(activity = listOf(Activity("PL-DEMO1", ActivityKind.PLAN, plan.goal, BigDecimal("20.00"), ago(16.0), "approved", null, Mode.DEMO, plan.id)) + it.activity) }
+            pastFill("SPY", Side.BUY, "12.00", 15.99, 0.971)
+            pastFill("QQQ", Side.BUY, "5.00", 15.98, 0.975)
+            pastFill("AAPL", Side.BUY, "3.00", 15.97, 0.958)
+            pastFill("NVDA", Side.BUY, "15.00", 13.2, 1.064)
+            pastFill("AAPL", Side.SELL, "8.00", 11.1, 1.012)
+            cashMove(ActivityKind.DEPOSIT, "M-Pesa", BigDecimal("30.00"), 9.4)
+            pastFill("TSLA", Side.BUY, "10.00", 7.2, 0.931)
+            cashMove(ActivityKind.WITHDRAWAL, "Solana", BigDecimal("20.00"), 5.1)
+            pastFill("COIN", Side.BUY, "10.00", 3.3, 1.041)
+            pastFill("NVDA", Side.SELL, "5.00", 2.2, 1.018)
+            pastFill("AMZN", Side.BUY, "12.00", 1.1, 0.987)
+        }
+    }
+
     override fun receipt(id: String) = acct.value.receipts[id]
 
     override suspend fun plan(goal: String): Plan {
@@ -150,29 +213,38 @@ class FakeHalisiData(private val clock: Clock = Clock.systemUTC(), private val l
         val amount = Regex("""\$?\s?(\d{1,4})""").find(text)?.groupValues?.get(1)?.toBigDecimal()?.min(tradeCap) ?: BigDecimal("10")
         val sw = Regex("""(?i)\b(nataka|kuanza|kwa|na)\b""").containsMatchIn(text)
         val stocks = RAW.map(::build).associateBy { it.ticker }
-        val split = listOf(Triple("SPY", 60, "The whole U.S. market in one: 500 companies."), Triple("QQQ", 25, "100 big tech-heavy companies for growth."), Triple("AAPL", 15, "One company you know, kept small."))
+        val split = listOf("SPY" to 60, "QQQ" to 25, "AAPL" to 15)
             .filter { stocks.getValue(it.first).check.badge != Badge.DIFFER } // Mshauri never suggests a 🔴 stock
-        val orders = split.map { (tk, pct, _) ->
+        val orders = split.map { (tk, pct) ->
             PlanOrder(tk, amount.multiply(BigDecimal(pct)).divide(BigDecimal(100), 2, RoundingMode.DOWN).max(minimum), stocks.getValue(tk).check.badge)
         }
-        val p = Plan(
-            id = UUID.randomUUID().toString().take(8), goal = text,
-            summary = if (sw) "Anza na ${Format.usd(amount)} kwenye fedha pana, kisha ongeza kidogo kila mwezi." else "Start with ${Format.usd(amount)} in broad funds, then add a little each month.",
-            horizon = if (sw) "Miaka 3 au zaidi" else "3 years or more", risk = if (sw) "Wastani" else "Medium",
-            allocations = split.map { Allocation(it.first, it.second, it.third) },
-            risks = listOf("Prices can fall. You can lose money.", "Tokenized stocks track a share; they aren't the share itself.", "Weekend prices can drift from Monday's open."),
-            orders = orders, expiresAt = clock.instant().plus(Duration.ofMinutes(10)),
-        )
+        val p = planOf(UUID.randomUUID().toString().take(8), text, amount, sw || swahili(), split, orders, clock.instant().plus(Duration.ofMinutes(10)), null)
         planList.update { listOf(p) + it }
         return p
     }
 
-    override fun planById(id: String) = planList.value.firstOrNull { it.id == id }
+    override fun planById(id: String) = if (id == SEED_PLAN) seededPlan() else planList.value.firstOrNull { it.id == id }
+
+    private fun planOf(id: String, goal: String, amount: BigDecimal, sw: Boolean, split: List<Pair<String, Int>>, orders: List<PlanOrder>, expiresAt: java.time.Instant, approvedAt: java.time.Instant?) = Plan(
+        id = id, goal = goal,
+        summary = if (sw) "Anza na ${Format.usd(amount)} kwenye fedha pana, kisha ongeza kidogo kila mwezi." else "Start with ${Format.usd(amount)} in broad funds, then add a little each month.",
+        horizon = if (sw) "Miaka 3 au zaidi" else "3 years or more", risk = if (sw) "Wastani" else "Medium",
+        allocations = split.map { (tk, pct) -> WHY.getValue(tk).let { Allocation(tk, pct, if (sw) it.second else it.first) } },
+        risks = RISKS.map { if (sw) it.second else it.first }, orders = orders, expiresAt = expiresAt, approvedAt = approvedAt,
+    )
+
+    /** The sample plan approved 16 days ago, in the UI's current language. */
+    private fun seededPlan(): Plan {
+        val sw = swahili()
+        return planOf(SEED_PLAN, if (sw) "Nianze na \$20 kwa muda mrefu" else "Start with \$20 for the long run", BigDecimal("20.00"), sw,
+            listOf("SPY" to 60, "QQQ" to 25, "AAPL" to 15),
+            listOf(PlanOrder("SPY", BigDecimal("12.00"), Badge.CHECK), PlanOrder("QQQ", BigDecimal("5.00"), Badge.REAL), PlanOrder("AAPL", BigDecimal("3.00"), Badge.REAL)),
+            ago(16.0), ago(16.0))
+    }
 
     override suspend fun simulateDeposit(usdc: BigDecimal) {
         delay(latencyMs)
-        val act = Activity("DP-" + UUID.randomUUID().toString().take(6).uppercase(), ActivityKind.DEPOSIT, "USDC deposit (demo)", usdc, clock.instant(), "received", null, Mode.LIVE)
-        acct.update { it.copy(liveCash = it.liveCash + usdc, activity = listOf(act) + it.activity) }
+        cashMove(ActivityKind.DEPOSIT, "USDC", usdc, 0.0)
     }
 }
 

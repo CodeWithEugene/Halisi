@@ -42,7 +42,7 @@ class AppState(app: Application) {
     private val jar = PrefsCookieJar(app.getSharedPreferences("halisi_cookies", Context.MODE_PRIVATE))
     private val auth = authApi(BuildConfig.API_BASE, apkKeyOrigin(app), jar)
     val passkeys = Passkeys(auth)
-    val data: HalisiData = FakeHalisiData()
+    val data: HalisiData = FakeHalisiData().also { it.swahili = { (language.value ?: java.util.Locale.getDefault().language) == "sw" } }
 
     val theme = MutableStateFlow(runCatching { ThemeChoice.valueOf(prefs.getString("theme", "")!!) }.getOrDefault(ThemeChoice.SYSTEM))
     /** null = follow the phone's language. */
@@ -53,6 +53,16 @@ class AppState(app: Application) {
         set(v) = prefs.edit().putBoolean("welcomed", v).apply()
 
     var countryOverride: String? = null
+    private val appCtx: Context = app
+
+    /** Where the person is: SIM country, then mobile network, then the server's view of their IP, then the phone's region. */
+    suspend fun detectCountry(): String {
+        countryOverride?.let { return it }
+        val tm = appCtx.getSystemService(android.telephony.TelephonyManager::class.java)
+        listOf(tm?.simCountryIso, tm?.networkCountryIso).firstOrNull { !it.isNullOrBlank() }?.let { return it.uppercase() }
+        runCatching { api { auth.geo() }.country }.getOrNull()?.let { return it.uppercase() }
+        return java.util.Locale.getDefault().country.uppercase()
+    }
 
     /** The trade being previewed (S12 → S15). */
     val quote = MutableStateFlow<Quote?>(null)

@@ -107,7 +107,12 @@
   <string name="receipts_empty">Your receipts will appear here after your first trade.</string>
   <string name="bought_x">Bought %1$s</string>
   <string name="sold_x">Sold %1$s</string>
-  <string name="deposit_x">%1$s</string>
+  <string name="deposit_x">Deposit from %1$s</string>
+  <string name="family_x">%1$s sent you money (family link)</string>
+  <string name="withdraw_x">Withdrew to %1$s</string>
+  <string name="plan_x">Approved Mshauri plan: %1$s</string>
+  <string name="f_withdrawals">Withdrawals</string>
+  <string name="f_plans">Mshauri plans</string>
   <string name="market_open_line">U.S. market is open · closes in %1$s (%2$s EAT)</string>
   <string name="market_closed_line">U.S. market opens in %1$s (%2$s EAT)</string>
   <string name="search_hint">Search name or ticker</string>
@@ -239,7 +244,7 @@
   <string name="mpesa_soon">Coming soon: direct M-Pesa.</string>
   <string name="deposit_title">Deposit arrived</string>
   <string name="deposit_received">Deposit received: %1$s USDC</string>
-  <string name="now_live">You\'re now Live.</string>
+  <string name="now_live">Added to your demo balance.</string>
   <string name="demo_deposit_note">Demo only: no money moved, and live trading stays off in this prototype.</string>
   <string name="mshauri_sub">Your AI guide</string>
   <string name="mshauri_intro">I plan, you decide. I can\'t trade for you.</string>
@@ -307,4 +312,14 @@
   <string name="st_server">Check your connection and try again.</string>
   <string name="st_404_t">This page isn\'t here</string>
   <string name="st_404">The link may be old or mistyped.</string>
+  <string name="country_detecting">Finding where you are…</string>
+  <string name="country_label">Your country</string>
+  <string name="change">Change</string>
+  <string name="country_search">Search countries</string>
+  <string name="plan_approved">You approved this plan on %1$s.</string>
+  <string name="order_bought">Bought</string>
+  <string name="st_settled">settled</string>
+  <string name="st_received">received</string>
+  <string name="st_sent">sent</string>
+  <string name="st_approved">approved</string>
 </resources>

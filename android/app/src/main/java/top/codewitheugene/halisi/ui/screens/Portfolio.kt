@@ -12,6 +12,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.ArrowDownward
 import androidx.compose.material.icons.filled.ArrowUpward
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.NorthEast
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -33,6 +36,7 @@ import top.codewitheugene.halisi.lib.Format
 import top.codewitheugene.halisi.lib.Side
 import top.codewitheugene.halisi.ui.components.*
 import top.codewitheugene.halisi.ui.reset
+import top.codewitheugene.halisi.ui.tab
 import top.codewitheugene.halisi.ui.theme.*
 import java.math.BigDecimal
 import java.math.RoundingMode
@@ -183,7 +187,13 @@ fun HoldingDetail(nav: NavHostController, ticker: String) {
     }
 }
 
-private enum class ActFilter { ALL, BUYS, SELLS, DEPOSITS, DEMO }
+@Composable
+private fun statusText(s: String) = when (s) {
+    "settled" -> stringResource(R.string.st_settled); "received" -> stringResource(R.string.st_received)
+    "sent" -> stringResource(R.string.st_sent); "approved" -> stringResource(R.string.st_approved); else -> s
+}
+
+private enum class ActFilter { ALL, BUYS, SELLS, DEPOSITS, WITHDRAWALS, PLANS }
 
 @Composable
 fun ActivityScreen(nav: NavHostController) {
@@ -193,29 +203,37 @@ fun ActivityScreen(nav: NavHostController) {
     // shortcut: the fake list is in memory, so no cursor paging; the real API pages by cursor with LazyColumn's end-of-list trigger.
     val rows = account.activity.filter {
         when (f) { ActFilter.ALL -> true; ActFilter.BUYS -> it.kind == ActivityKind.BUY; ActFilter.SELLS -> it.kind == ActivityKind.SELL
-            ActFilter.DEPOSITS -> it.kind == ActivityKind.DEPOSIT; ActFilter.DEMO -> it.mode == Mode.DEMO }
+            ActFilter.DEPOSITS -> it.kind == ActivityKind.DEPOSIT || it.kind == ActivityKind.FAMILY
+            ActFilter.WITHDRAWALS -> it.kind == ActivityKind.WITHDRAWAL; ActFilter.PLANS -> it.kind == ActivityKind.PLAN }
     }
     FlowScreen(stringResource(R.string.activity), { nav.popBackStack() }) {
         item {
             FilterChips(listOf(ActFilter.ALL to stringResource(R.string.f_all), ActFilter.BUYS to stringResource(R.string.f_buys), ActFilter.SELLS to stringResource(R.string.f_sells),
-                ActFilter.DEPOSITS to stringResource(R.string.f_deposits), ActFilter.DEMO to stringResource(R.string.mode_demo)), f) { f = it }
+                ActFilter.DEPOSITS to stringResource(R.string.f_deposits), ActFilter.WITHDRAWALS to stringResource(R.string.f_withdrawals),
+                ActFilter.PLANS to stringResource(R.string.f_plans)), f) { f = it }
             Spacer(Modifier.height(8.dp))
         }
-        if (rows.isEmpty()) item { EmptyState(stringResource(R.string.activity_empty), stringResource(R.string.tab_markets)) { nav.navigate("markets") } }
+        if (rows.isEmpty()) item { EmptyState(stringResource(R.string.activity_empty), stringResource(R.string.tab_markets)) { nav.tab("markets") } }
         rows.forEach { a ->
             item(a.id) {
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Card20).clickable(role = Role.Button) { a.receiptId?.let { nav.navigate("receipt/$it") } }.padding(vertical = 8.dp),
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Card20).clickable(role = Role.Button, enabled = a.receiptId != null || a.planId != null) {
+                    a.receiptId?.let { nav.navigate("receipt/$it") } ?: a.planId?.let { nav.navigate("plan/$it") } }.padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(when (a.kind) { ActivityKind.BUY -> Icons.Filled.ArrowDownward; ActivityKind.SELL -> Icons.Filled.ArrowUpward; ActivityKind.DEPOSIT -> Icons.Filled.AccountBalanceWallet },
+                    Icon(when (a.kind) { ActivityKind.BUY -> Icons.Filled.ArrowDownward; ActivityKind.SELL -> Icons.Filled.ArrowUpward
+                        ActivityKind.DEPOSIT -> Icons.Filled.AccountBalanceWallet; ActivityKind.FAMILY -> Icons.Filled.People
+                        ActivityKind.WITHDRAWAL -> Icons.Filled.NorthEast; ActivityKind.PLAN -> Icons.Filled.AutoAwesome },
                         null, tint = tokens.text, modifier = Modifier.clip(Card20).background(tokens.surface).padding(10.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text(stringResource(when (a.kind) { ActivityKind.BUY -> R.string.bought_x; ActivityKind.SELL -> R.string.sold_x; ActivityKind.DEPOSIT -> R.string.deposit_x }, a.title),
+                        Text(stringResource(when (a.kind) { ActivityKind.BUY -> R.string.bought_x; ActivityKind.SELL -> R.string.sold_x; ActivityKind.DEPOSIT -> R.string.deposit_x
+                            ActivityKind.FAMILY -> R.string.family_x; ActivityKind.WITHDRAWAL -> R.string.withdraw_x; ActivityKind.PLAN -> R.string.plan_x }, a.planId?.let { app.data.planById(it)?.goal } ?: a.title),
                             style = MaterialTheme.typography.titleMedium, color = tokens.text)
-                        Text(Format.timeEat(a.time) + " · " + a.status + (if (a.mode == Mode.DEMO) " · " + stringResource(R.string.mode_demo) else ""),
+                        Text(Format.timeEat(a.time) + " · " + statusText(a.status) + (if (a.mode == Mode.DEMO) " · " + stringResource(R.string.mode_demo) else ""),
                             style = MaterialTheme.typography.bodySmall, color = tokens.textMuted)
                     }
-                    Text(Format.usd(a.usd), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TNUM), color = tokens.text)
+                    val sign = when (a.kind) { ActivityKind.SELL, ActivityKind.DEPOSIT, ActivityKind.FAMILY -> "+"; ActivityKind.PLAN -> ""; else -> "−" }
+                    Text(sign + Format.usd(a.usd), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TNUM),
+                        color = if (sign == "+") tokens.gain else tokens.text)
                 }
             }
         }

@@ -29,6 +29,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 @Serializable data class Wallet(val address: String, @SerialName("chain_family") val chainFamily: String)
+@Serializable data class Geo(val country: String? = null)
 @Serializable data class Me(val id: String, val displayName: String? = null, val wallets: List<Wallet> = emptyList())
 
 interface AuthApi {
@@ -38,6 +39,7 @@ interface AuthApi {
     @POST("auth/login/verify") suspend fun loginVerify(@Body body: JsonObject): JsonObject
     @POST("auth/logout") suspend fun logout(@Body body: JsonObject): JsonObject
     @GET("me") suspend fun me(): Me
+    @GET("geo") suspend fun geo(): Geo
 }
 
 val json = Json { ignoreUnknownKeys = true; explicitNulls = false }

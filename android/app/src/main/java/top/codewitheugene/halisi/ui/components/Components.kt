@@ -86,14 +86,14 @@ fun BandScreen(
         item {
             Column(
                 Modifier.fillMaxWidth().background(Indigo).statusBarsPadding().heightIn(min = bandHeight)
-                    .padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 52.dp),
+                    .padding(start = Gutter, end = Gutter, top = 12.dp, bottom = 36.dp),
                 content = band,
             )
         }
         item {
-            // Zero layout height: the rounded sheet edge is drawn 40 dp up, over the band.
-            Box(Modifier.fillMaxWidth().layout { m, c -> val p = m.measure(c); layout(p.width, 0) { p.place(0, -p.height) } }.height(40.dp)
-                .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp)).background(tokens.canvas))
+            // Zero layout height: the rounded sheet edge is drawn over the band's bottom, only as tall as its corners.
+            Box(Modifier.fillMaxWidth().layout { m, c -> val p = m.measure(c); layout(p.width, 0) { p.place(0, -p.height) } }.height(24.dp)
+                .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)).background(tokens.canvas))
         }
         content()
     }
@@ -201,8 +201,35 @@ fun QuickAction(icon: ImageVector, label: String, onClick: () -> Unit, lime: Boo
 }
 
 /** Initial disc standing in for a company logo (no third-party logos bundled). */
+/** Company logos as trading apps show them (licenses/IMAGES.md); tickers without one fall back to initials. */
+private val LOGOS = mapOf(
+    "SPY" to R.drawable.logo_spy,
+    "AAPL" to R.drawable.logo_aapl,
+    "NVDA" to R.drawable.logo_nvda,
+    "TSLA" to R.drawable.logo_tsla,
+    "QQQ" to R.drawable.logo_qqq,
+    "MSFT" to R.drawable.logo_msft,
+    "AMZN" to R.drawable.logo_amzn,
+    "GOOGL" to R.drawable.logo_googl,
+    "META" to R.drawable.logo_meta,
+    "COIN" to R.drawable.logo_coin,
+    "PLTR" to R.drawable.logo_pltr,
+    "MU" to R.drawable.logo_mu,
+    "SNDK" to R.drawable.logo_sndk,
+    "MSTR" to R.drawable.logo_mstr,
+    "GME" to R.drawable.logo_gme,
+    "CRCL" to R.drawable.logo_crcl,
+    "SPCX" to R.drawable.logo_spcx,
+)
+
 @Composable
 fun TickerDisc(ticker: String, size: Dp = 44.dp) {
+    val logo = LOGOS[ticker]
+    if (logo != null) {
+        androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(logo), null,
+            Modifier.size(size).clip(CircleShape).border(1.dp, tokens.line, CircleShape))
+        return
+    }
     Box(Modifier.size(size).clip(CircleShape).background(tokens.surface).border(1.dp, tokens.line, CircleShape), contentAlignment = Alignment.Center) {
         Text(ticker.take(2), style = MaterialTheme.typography.labelMedium, color = tokens.text, fontWeight = FontWeight.ExtraBold)
     }
