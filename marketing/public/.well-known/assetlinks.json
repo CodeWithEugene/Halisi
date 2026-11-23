@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls", "delegate_permission/common.get_login_creds"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "top.codewitheugene.halisi",
+      "sha256_cert_fingerprints": ["96:6F:52:C6:EB:60:92:6A:E2:D0:5C:2A:53:41:0A:B0:7D:6C:8D:39:B2:3D:FE:AB:92:EC:FD:53:7E:E5:04:B0"]
+    }
+  }
+]

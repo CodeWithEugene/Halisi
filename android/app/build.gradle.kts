@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -18,8 +20,22 @@ android {
         buildConfigField("String", "API_BASE", "\"https://halisi.codewitheugene.top/api/\"")
         buildConfigField("String", "RP_ID", "\"halisi.codewitheugene.top\"")
     }
+    // Release key lives in the gitignored secrets/ folder; without it, release builds come out unsigned.
+    val releaseProps = rootProject.file("../secrets/android-release.properties")
+    signingConfigs {
+        if (releaseProps.exists()) create("release") {
+            val p = Properties().apply { releaseProps.inputStream().use(::load) }
+            storeFile = rootProject.file(p.getProperty("storeFile"))
+            storePassword = p.getProperty("storePassword")
+            keyAlias = p.getProperty("keyAlias")
+            keyPassword = p.getProperty("keyPassword")
+        }
+    }
     buildTypes {
-        release { isMinifyEnabled = false }
+        release {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
