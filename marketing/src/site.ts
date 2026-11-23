@@ -27,7 +27,7 @@ export const NAV = [
 
 export const FOOTER = [
   { title: "Product", links: [["How it works", "/how-it-works"], ["Real-Price Check", "/real-price"], ["Mshauri AI", "/mshauri"], ["Add money", "/add-money"], ["Fees and limits", "/pricing"], ["Get Halisi", "/download"]] },
-  { title: "Build", links: [["Developers", "/developers"], ["API reference", "/developers/api"], ["AI agents and MCP", "/agents"], ["llms.txt", "/llms.txt"]] },
+  { title: "Build", links: [["Developers", "/developers"], ["API reference", "/developers#endpoints"], ["AI agents and MCP", "/agents"], ["llms.txt", "/llms.txt"]] },
   { title: "Learn", links: [["What is a tokenized stock?", "/learn/what-is-a-tokenized-stock"], ["Buy U.S. stocks from Kenya", "/learn/buy-us-stocks-from-kenya"], ["Price-gap report", "/learn/tokenized-stock-price-gaps"], ["FAQ", "/faq"]] },
   { title: "Company", links: [["About", "/about"], ["Security", "/security"], ["Privacy policy", "/legal/privacy"], ["Risk disclosure", "/legal/risk"], ["Kiswahili", "/sw"]] },
 ] as const;

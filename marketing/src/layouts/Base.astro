@@ -3,6 +3,7 @@ import "../styles/global.css";
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
 import AssistDock from "../components/AssistDock.astro";
+import { existsSync } from "node:fs";
 import { SITE, orgJsonLd } from "../site";
 
 interface Props {
@@ -15,6 +16,11 @@ interface Props {
 }
 const { title, description, lang = "en", alternate, jsonLd = [], noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, "") || "/", SITE.url).href;
+// Per-page social card from scripts/og/build.py; falls back to the home card.
+const path = Astro.url.pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/";
+const ogName = path === "/" ? "home" : path.slice(1).replaceAll("/", "--");
+const ogImage = new URL(`/og/${existsSync(`public/og/${ogName}.png`) ? ogName : "home"}.png`, SITE.url).href;
+const ogAlt = `${title.split(" · ")[0]}: Halisi, tokenized U.S. stocks at the real price`;
 const ld = [orgJsonLd, { "@context": "https://schema.org", "@type": "WebSite", name: SITE.name, url: SITE.url }, ...jsonLd];
 ---
 <!doctype html>
@@ -40,8 +46,17 @@ const ld = [orgJsonLd, { "@context": "https://schema.org", "@type": "WebSite", n
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:image" content={`${SITE.url}/brand/halisi-lockup.svg`} />
+  <meta property="og:locale" content={lang === "sw" ? "sw_KE" : "en_KE"} />
+  <meta property="og:image" content={ogImage} />
+  <meta property="og:image:type" content="image/png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={ogImage} />
+  <meta name="twitter:image:alt" content={ogAlt} />
   <link rel="sitemap" href="/sitemap-index.xml" />
   {ld.map((item) => <script type="application/ld+json" set:html={JSON.stringify(item)} />)}
 </head>

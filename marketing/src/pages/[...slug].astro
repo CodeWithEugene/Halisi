@@ -3,7 +3,7 @@
 import Base from "../layouts/Base.astro";
 import { SITE } from "../site";
 
-type Page = { frontmatter: Record<string, any>; Content: any; getHeadings: () => { depth: number; slug: string; text: string }[] };
+type Page = { frontmatter: Record<string, any>; Content: any; rawContent: () => string; getHeadings: () => { depth: number; slug: string; text: string }[] };
 
 export function getStaticPaths() {
   const modules = import.meta.glob<Page>("../../content/**/*.md", { eager: true });
@@ -17,20 +17,36 @@ const fm = page.frontmatter;
 const path = "/" + Astro.params.slug;
 const lang = path === "/sw" || path.startsWith("/sw/") ? "sw" : "en";
 const isArticle = path.startsWith("/learn/");
-const crumbs = path.split("/").filter(Boolean).map((seg, i, all) => ({ name: seg.replace(/-/g, " "), href: "/" + all.slice(0, i + 1).join("/") }));
+// Breadcrumbs: only pages that exist get a link (and a place in BreadcrumbList); the last one uses the page's title.
+const slugs = new Set(Object.values(import.meta.glob<Page>("../../content/**/*.md", { eager: true })).map((m) => m.frontmatter.slug));
+const segs = path.split("/").filter(Boolean);
+const crumbs = segs.map((seg, i) => {
+  const href = "/" + segs.slice(0, i + 1).join("/");
+  const last = i === segs.length - 1;
+  return { name: last ? fm.title.split(" · ")[0] : seg.replace(/-/g, " "), href: last || slugs.has(href) ? href : undefined, last };
+});
+
+// FAQPage from the page's own Q&A: a bold question ("**…?**") followed by its answer, on the same line or the next.
+const plain = (md: string) => md.replace(/\[([^\]]+)\]\([^)]+\)/g, "$1").replace(/[*_`>]/g, "").replace(/\s+/g, " ").trim();
+const faqs: { q: string; a: string }[] = [];
+for (const block of page.rawContent().split(/\n(?=\*\*[^*\n]+\?\*\*)/)) {
+  const m = /^\*\*([^*\n]+\?)\*\*\s*([\s\S]*?)(?=\n\s*\n|\n#|$)/.exec(block);
+  if (m && plain(m[2])) faqs.push({ q: plain(m[1]), a: plain(m[2]) });
+}
 
 const ld: Record<string, unknown>[] = [
-  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ name: "Home", href: "/" }, ...crumbs].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: new URL(c.href, SITE.url).href })) },
+  { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{ name: "Home", href: "/" }, ...crumbs.filter((c) => c.href)].map((c, i) => ({ "@type": "ListItem", position: i + 1, name: c.name, item: new URL(c.href, SITE.url).href })) },
 ];
 if (isArticle) ld.push({ "@context": "https://schema.org", "@type": "Article", headline: fm.title?.split(" · ")[0], description: fm.description, author: { "@type": "Person", name: fm.author ?? SITE.builder }, datePublished: fm.datePublished ?? "2026-11-24", dateModified: fm.dateModified ?? fm.datePublished ?? "2026-11-24", publisher: { "@type": "Organization", name: SITE.name } });
 
+if (faqs.length >= 2) ld.push({ "@context": "https://schema.org", "@type": "FAQPage", inLanguage: lang, mainEntity: faqs.map(({ q, a }) => ({ "@type": "Question", name: q, acceptedAnswer: { "@type": "Answer", text: a } })) });
 const alt = fm.hreflang ? { en: fm.hreflang.en, sw: fm.hreflang.sw } : undefined;
 const toc = page.getHeadings().filter((h) => h.depth === 2);
 ---
 <Base title={fm.title} description={fm.description ?? SITE.tagline} lang={lang} alternate={alt} jsonLd={ld}>
   <div class="page wrap">
     <nav class="crumbs small" aria-label="Breadcrumb">
-      <ol><li><a href="/">Home</a></li>{crumbs.map((c, i) => <li>{i === crumbs.length - 1 ? <span aria-current="page">{c.name}</span> : <a href={c.href}>{c.name}</a>}</li>)}</ol>
+      <ol><li><a href="/">Home</a></li>{crumbs.map((c) => <li>{c.last ? <span aria-current="page">{c.name}</span> : c.href ? <a href={c.href}>{c.name}</a> : <span>{c.name}</span>}</li>)}</ol>
     </nav>
     {fm.status && <p class="draft small" role="note">{fm.status}</p>}
     <div class="layout">

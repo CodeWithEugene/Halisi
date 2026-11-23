@@ -1,6 +1,7 @@
 ---
 slug: /legal/risk
 title: Risk Disclosure · Halisi
+description: "The risks of buying tokenized U.S. stocks with Halisi: prices can fall, tokens are not shares, and a prototype is not a licensed service."
 status: 'DRAFT: must be reviewed by a qualified lawyer before any production launch'
 ---
 

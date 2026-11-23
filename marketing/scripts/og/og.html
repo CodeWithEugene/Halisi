@@ -1,0 +1,65 @@
+<!doctype html>
+<!-- Social preview card, 1200 x 630. Rendered to PNG per page by scripts/og/build.py (?t=title&e=eyebrow&h=word to highlight). -->
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<style>
+  @font-face { font-family: Manrope; src: url("../../public/fonts/Manrope.ttf") format("truetype"); font-weight: 200 800; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    font-family: Manrope, sans-serif; background: #3d2be0; color: #fff;
+    display: grid; grid-template-columns: 1fr 400px; gap: 56px; padding: 64px 72px 60px;
+  }
+  .left { display: flex; flex-direction: column; min-width: 0; }
+  .logo { height: 52px; width: auto; align-self: flex-start; }
+  .eyebrow { margin-top: auto; color: #c8f23a; font-weight: 800; font-size: 22px; letter-spacing: .1em; text-transform: uppercase; }
+  h1 { margin-top: 14px; font-weight: 800; font-size: var(--size, 66px); line-height: 1.04; letter-spacing: -0.03em; }
+  .hl { background: linear-gradient(#c8f23a, #c8f23a) center 58% / 100% 80% no-repeat; color: #121218; padding: 0 .12em; border-radius: .16em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  .sub { margin-top: 22px; font-size: 25px; font-weight: 600; color: rgb(255 255 255 / .9); }
+  .url { margin-top: 30px; align-self: flex-start; font-weight: 800; font-size: 22px; background: #fff; color: #3d2be0; padding: 9px 20px; border-radius: 999px; }
+
+  .receipt { align-self: center; background: #c8f23a; color: #121218; border-radius: 28px; padding: 30px 30px 26px; }
+  .stamp { display: inline-block; background: #121218; color: #c8f23a; font-weight: 800; font-size: 18px; padding: 6px 14px; border-radius: 999px; }
+  .bought { margin-top: 18px; font-weight: 800; font-size: 32px; line-height: 1.1; letter-spacing: -0.02em; }
+  .where { margin-top: 6px; font-weight: 600; font-size: 18px; opacity: .8; }
+  dl { margin-top: 20px; display: grid; gap: 10px; font-family: Menlo, ui-monospace, monospace; font-size: 17px; }
+  dl div { display: flex; justify-content: space-between; gap: 12px; border-top: 2px dashed rgb(18 18 24 / .3); padding-top: 10px; }
+  dt { font-weight: 600; } dd { margin: 0; font-weight: 800; text-align: right; }
+</style>
+</head>
+<body>
+  <div class="left">
+    <img class="logo" src="../../public/brand/halisi-lockup-on-indigo.svg" alt="" />
+    <p class="eyebrow" id="e"></p>
+    <h1 id="t"></h1>
+    <p class="sub">From $1 · Passkey wallet · A receipt for every trade</p>
+    <p class="url">halisi.codewitheugene.top</p>
+  </div>
+  <div class="receipt">
+    <span class="stamp">✓ Halisi Receipt</span>
+    <p class="bought">You bought 0.0284 Apple</p>
+    <p class="where">AAPLC on Base · $10.00</p>
+    <dl>
+      <div><dt>Real price</dt><dd>✓ checked</dd></div>
+      <div><dt>Listings compared</dt><dd>3</dd></div>
+      <div><dt>Signed by</dt><dd>your passkey</dd></div>
+    </dl>
+  </div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    const title = q.get("t") || "Own U.S. stocks from anywhere. At the real price.";
+    const word = q.get("h") || "";
+    const t = document.getElementById("t");
+    // Highlight one word with the brand's lime marker (text only, never HTML from the query).
+    const i = word ? title.toLowerCase().indexOf(word.toLowerCase()) : -1;
+    if (i >= 0) {
+      const span = document.createElement("span"); span.className = "hl"; span.textContent = title.slice(i, i + word.length);
+      t.append(title.slice(0, i), span, title.slice(i + word.length));
+    } else t.textContent = title;
+    if (title.length > 60) t.style.setProperty("--size", "52px");
+    else if (title.length > 40) t.style.setProperty("--size", "58px");
+    document.getElementById("e").textContent = q.get("e") || "Tokenized U.S. stocks for Kenya";
+  </script>
+</body>
+</html>

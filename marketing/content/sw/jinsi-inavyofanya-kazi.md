@@ -1,6 +1,7 @@
 ---
 slug: /sw/jinsi-inavyofanya-kazi
 title: Jinsi Halisi Inavyofanya Kazi · Halisi
+description: "Hatua nne za kumiliki hisa za Marekani ukiwa Kenya: unda pochi kwa alama ya kidole, ongeza USDC, kagua bei halisi, kisha nunua."
 hreflang:
   en: /how-it-works
   sw: /sw/jinsi-inavyofanya-kazi

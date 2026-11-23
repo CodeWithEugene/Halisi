@@ -8,8 +8,6 @@ hreflang:
 status: 'DRAFT: review by a fluent Kiswahili speaker before publishing'
 ---
 
-# Ukurasa wa mwanzo
-
 # Miliki hisa za Marekani ukiwa **popote**. Kwa bei halisi.
 
 Nunua Apple, Tesla, NVIDIA na S&P 500 kuanzia **$1**. Pochi yako inafunguliwa na alama ya kidole chako tu, na kila biashara inakuja na risiti inayothibitisha bei uliyolipa.

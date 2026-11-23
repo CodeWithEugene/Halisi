@@ -1,6 +1,6 @@
 ---
 slug: /learn/buy-us-stocks-from-kenya
-title: "How to Buy U.S. Stocks from Kenya in 2026: All Your Options · Halisi"
+title: "How to Buy U.S. Stocks from Kenya in 2026 · Halisi"
 description: "Local apps, global brokers, crypto exchanges or tokenized stocks? Compare minimums, fees, custody and risks for buying U.S. stocks from Kenya."
 primaryQuery: how to buy US stocks in Kenya
 author: Eugene Mutembei

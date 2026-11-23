@@ -1,6 +1,6 @@
 ---
 slug: /agents
-title: "Halisi for AI Agents: MCP Server, System Prompts and Onboarding Prompts · Halisi"
+title: "Halisi for AI Agents: MCP Server and Prompts · Halisi"
 description: "Connect Claude, ChatGPT or Cursor to Halisi's real-price data with our MCP server, and copy ready-made system and onboarding prompts. Agents propose; humans approve."
 primaryQuery: tokenized stocks MCP server
 schema: [WebPage, BreadcrumbList, FAQPage]

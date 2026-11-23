@@ -1,6 +1,6 @@
 ---
 slug: /developers
-title: 'Halisi Developer API: Real-Price Data, Receipts and Order Proposals · Halisi'
+title: 'Halisi Developer API: Real-Price Data and Receipts · Halisi'
 description: 'Build on Halisi: free real-price and price-gap data, verifiable trade receipts, user-approved order proposals, webhooks and embeddable widgets.'
 primaryQuery: tokenized stock price API
 schema:
@@ -28,7 +28,7 @@ subpages:
 >
 > Public data endpoints need no key. User data and proposals need an API key the user creates. **No API key can ever move funds.** Every trade is approved on the user's device.
 
-**[Get started](#quickstart-2-minutes-no-key)** · [API reference →](/developers/api) · [For AI agents →](/agents)
+**[Get started](#quickstart-2-minutes-no-key)** · [API reference →](#endpoints) · [For AI agents →](/agents)
 
 ## What you can build
 - **A price-gap tracker or newsletter:** pull weekly gap data and real-price badges.
@@ -41,7 +41,7 @@ subpages:
 ```
 https://halisi.codewitheugene.top/api/v1
 ```
-Versioned in the path. Breaking changes come only with `/v2`, and are announced in the [changelog](/developers/changelog) at least 30 days ahead. Machine-readable spec: [`/api/v1/openapi.json`](https://halisi.codewitheugene.top/api/v1/openapi.json) (OpenAPI 3.1).
+Versioned in the path. Breaking changes come only with `/v2`, and are announced in the changelog at least 30 days ahead. Machine-readable spec: [`/api/v1/openapi.json`](https://halisi.codewitheugene.top/api/v1/openapi.json) (OpenAPI 3.1).
 
 ## Quickstart (2 minutes, no key)
 ```bash
@@ -130,7 +130,7 @@ Events:
 - `receipt.created`;
 - `deposit.received`.
 
-Each delivery is a JSON POST signed with `Halisi-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "t.body">` using your endpoint's secret. Reject requests older than 5 minutes. Failed deliveries are retried with backoff for 24 h. [Full guide →](/developers/webhooks)
+Each delivery is a JSON POST signed with `Halisi-Signature: t=<unix>,v1=<hex HMAC-SHA256 of "t.body">` using your endpoint's secret. Reject requests older than 5 minutes. Failed deliveries are retried with backoff for 24 h.
 
 ## Errors
 The same shape everywhere:
@@ -163,7 +163,7 @@ Include `request_id` when you contact us.
 <script src="https://halisi.codewitheugene.top/widget.js" defer></script>
 <halisi-price ticker="AAPL"></halisi-price>
 ```
-It is a tiny web component (< 4 KB, no cookies) showing the consensus price and badge, and it links to the stock on Halisi. [Widget options →](/developers/widgets)
+It is a tiny web component (< 4 KB, no cookies) showing the consensus price and badge, and it links to the stock on Halisi.
 
 ## Rules for builders
 - Never ask users for their passkey, seed phrase or Halisi session. You only ever need an API key they created.
@@ -177,4 +177,4 @@ It is a tiny web component (< 4 KB, no cookies) showing the consensus price and 
 - Call/WhatsApp [+254 746 152 008](tel:+254746152008).
 - Source and issues: the Halisi GitHub repository.
 
-> **Availability (prototype):** public endpoints ship first, with the app. API keys, proposals, webhooks and the widget are in **beta**; check the [changelog](/developers/changelog).
+> **Availability (prototype):** public endpoints ship first, with the app. API keys, proposals, webhooks and the widget are in **beta**; check the changelog in this section.

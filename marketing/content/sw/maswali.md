@@ -1,6 +1,7 @@
 ---
 slug: /sw/maswali
 title: Maswali Yanayoulizwa Mara kwa Mara · Halisi
+description: "Majibu ya maswali kuhusu Halisi: hisa za tokeni ni nini, usalama wa pesa zako, ada, na jinsi ya kuanza ukiwa Kenya."
 hreflang:
   en: /faq
   sw: /sw/maswali

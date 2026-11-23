@@ -1,6 +1,7 @@
 ---
 slug: /legal/terms
 title: Terms of Use · Halisi
+description: "The terms for using Halisi, a prototype app for tokenized U.S. stocks: your wallet, your responsibilities, our limits and how to contact us."
 status: 'DRAFT: must be reviewed by a qualified lawyer before any production launch'
 ---
 
