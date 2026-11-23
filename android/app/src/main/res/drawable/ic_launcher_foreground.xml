@@ -1,0 +1,8 @@
+<!-- From branding/logo/android/ic_launcher_foreground.svg (art inside the 66 dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="512" android:viewportHeight="512">
+  <group android:translateX="108" android:translateY="108" android:scaleX="0.578" android:scaleY="0.578">
+    <path android:fillColor="#C8F23A" android:pathData="M200,210h112v92h-112z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M156,124h32a22,22 0 0 1 22,22v220a22,22 0 0 1 -22,22h-32a22,22 0 0 1 -22,-22v-220a22,22 0 0 1 22,-22z"/>
+    <path android:fillColor="#FFFFFF" android:pathData="M324,124h32a22,22 0 0 1 22,22v220a22,22 0 0 1 -22,22h-32a22,22 0 0 1 -22,-22v-220a22,22 0 0 1 22,-22z"/>
+  </group>
+</vector>
