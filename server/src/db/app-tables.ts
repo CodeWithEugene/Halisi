@@ -1,9 +1,11 @@
-// Tables for trading, practice, receipts and Mshauri. Kept beside client.ts so the DB driver swap stays separate.
+// Tables for trading, demo, receipts and Mshauri. Kept beside client.ts so the DB driver swap stays separate.
 // Money columns are numeric, read back as strings.
 import { db, ready } from "./client.js";
 
 export const appReady = ready.then(() => db.exec(`
-  alter table users add column if not exists mode text not null default 'practice';
+  alter table users add column if not exists mode text not null default 'demo';
+  alter table users alter column mode set default 'demo';
+  update users set mode = 'demo' where mode = 'practice'; -- renamed 23 Nov ("practice" is now "demo")
   create table if not exists previews (
     id uuid primary key,
     user_id uuid not null references users(id) on delete cascade,
@@ -45,7 +47,8 @@ export const appReady = ready.then(() => db.exec(`
     final_at timestamptz
   );
   create index if not exists orders_user on orders(user_id, created_at desc);
-  create table if not exists practice_ledger (
+  update orders set mode = 'demo' where mode = 'practice';
+  create table if not exists demo_ledger (
     id bigserial primary key,
     user_id uuid not null references users(id) on delete cascade,
     order_id uuid references orders(id),

@@ -74,18 +74,18 @@ describe("markets", () => {
   });
 });
 
-describe("practice trade (preview → passkey → ledger → receipt)", () => {
+describe("demo trade (preview → passkey → ledger → receipt)", () => {
   it("buys, shows the receipt publicly, updates portfolio and activity", async () => {
     const u = await makeUser();
     const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "10" })).json();
-    expect(p).toMatchObject({ mode: "practice", ticker: "AAPL", side: "buy", listing: { symbol: "AAPLX" } });
+    expect(p).toMatchObject({ mode: "demo", ticker: "AAPL", side: "buy", listing: { symbol: "AAPLX" } });
     expect(gw.calls.find((c) => c.path === "/v1/gateway/quotes")!.body).toEqual({ asset_id: expect.any(String), qty: "10.00", qty_unit: "quote", side: "buy" });
-    expect(gw.calls.some((c) => c.path === "/v1/gateway/orders")).toBe(false); // practice never creates a True Markets order
+    expect(gw.calls.some((c) => c.path === "/v1/gateway/orders")).toBe(false); // demo never creates a True Markets order
 
-    const done = await u.post("/trade/practice", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) });
+    const done = await u.post("/trade/demo", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) });
     expect(done.status).toBe(201);
     const { receipt } = await done.json();
-    expect(receipt).toMatchObject({ mode: "practice", side: "buy", ticker: "AAPL", txUrl: null });
+    expect(receipt).toMatchObject({ mode: "demo", side: "buy", ticker: "AAPL", txUrl: null });
 
     const pub = await (await app.request(`/api/receipts/${receipt.publicId}`)).json();
     expect(pub.amountUsd).toBe(receipt.amountUsd);
@@ -98,7 +98,7 @@ describe("practice trade (preview → passkey → ledger → receipt)", () => {
     expect(act.items[0]).toMatchObject({ kind: "buy", ticker: "AAPL", publicId: receipt.publicId });
 
     // The same preview can't be booked twice.
-    const again = await u.post("/trade/practice", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) });
+    const again = await u.post("/trade/demo", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) });
     expect((await again.json()).error.code).toBe("already_submitted");
   });
   it("falls back to the next-closest listing when True Markets won't quote the closest", async () => {
@@ -110,34 +110,34 @@ describe("practice trade (preview → passkey → ledger → receipt)", () => {
     expect(p.estimated).toBe(false);
     gw.quoteDenied = ["NVDAX", "NVDA", "NVDAC"];
     const est = await (await u.post("/trade/preview", { ticker: "NVDA", side: "buy", amountUsd: "10" })).json();
-    expect(est.estimated).toBe(true); // practice only; live would refuse
+    expect(est.estimated).toBe(true); // demo only; live would refuse
   });
-  it("prices practice from a quote-only create-order when /quotes is refused (unfunded wallet, nothing executed)", async () => {
+  it("prices demo from a quote-only create-order when /quotes is refused (unfunded wallet, nothing executed)", async () => {
     const u = await makeUser();
     gw.quoteDenied = ["AAPLX", "AAPLC"];
     gw.orderQuoteOnly = true;
     const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "10" })).json();
     expect(p).toMatchObject({ estimated: false, qty: "0.0285", fee: "0.00", issues: [] });
     expect(gw.calls.find((c) => c.path === "/v1/gateway/orders")!.body).toMatchObject({ qty: "10.00", qty_unit: "quote", type: "market" });
-    const { receipt } = await (await u.post("/trade/practice", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) })).json();
+    const { receipt } = await (await u.post("/trade/demo", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) })).json();
     expect(receipt.qty).toBe("0.0285");
     expect(gw.calls.some((c) => c.path.endsWith("/execute"))).toBe(false);
   });
   it("rejects another user's passkey, over-cap amounts and selling what you don't hold", async () => {
     const u = await makeUser(), other = await makeUser();
     const p = await (await u.post("/trade/preview", { ticker: "SPY", side: "buy", amountUsd: "5" })).json();
-    const bad = await u.post("/trade/practice", { previewId: p.previewId, response: other.pk.assert(p.approve.challenge) });
+    const bad = await u.post("/trade/demo", { previewId: p.previewId, response: other.pk.assert(p.approve.challenge) });
     expect((await bad.json()).error.code).toBe("verification_failed");
     expect((await (await u.post("/trade/preview", { ticker: "SPY", side: "buy", amountUsd: "500" })).json()).error.code).toBe("over_cap");
     expect((await (await u.post("/trade/preview", { ticker: "SPY", side: "sell", qty: "1" })).json()).error.code).toBe("insufficient_balance");
   });
-  it("sells part of a practice holding", async () => {
+  it("sells part of a demo holding", async () => {
     const u = await makeUser();
     const b = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "20" })).json();
-    await u.post("/trade/practice", { previewId: b.previewId, response: u.pk.assert(b.approve.challenge) });
+    await u.post("/trade/demo", { previewId: b.previewId, response: u.pk.assert(b.approve.challenge) });
     const s = await (await u.post("/trade/preview", { ticker: "AAPL", side: "sell", amountUsd: "5" })).json();
     expect(s.side).toBe("sell");
-    const { receipt } = await (await u.post("/trade/practice", { previewId: s.previewId, response: u.pk.assert(s.approve.challenge) })).json();
+    const { receipt } = await (await u.post("/trade/demo", { previewId: s.previewId, response: u.pk.assert(s.approve.challenge) })).json();
     expect(receipt.side).toBe("sell");
     const port = await (await u.get("/portfolio")).json();
     expect(Number(port.holdings[0].qty)).toBeGreaterThan(0);

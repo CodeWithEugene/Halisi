@@ -12,7 +12,7 @@ const Env = z.object({
   DATA_DIR: z.string().default(".data/pglite"), // relative to the repo root
   NODE_ENV: z.string().default("development"),
   ANTHROPIC_API_KEY: z.string().optional(), // Mshauri is offline without it
-  PRACTICE_START_USD: z.string().regex(/^\d+(\.\d+)?$/).default("1000"),
+  DEMO_START_USD: z.string().regex(/^\d+(\.\d+)?$/).default("1000"),
   TRADE_CAP_USD: z.string().regex(/^\d+(\.\d+)?$/).default("25"), // live trades
   DAILY_CAP_USD: z.string().regex(/^\d+(\.\d+)?$/).default("50"), // live trades
   AI_DAILY_PLAN_CAP: z.coerce.number().default(200), // org-wide Mshauri plans per day

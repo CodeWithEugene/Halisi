@@ -8,9 +8,9 @@ export function ReceiptCard({ r }: { r: Receipt }) {
   const { t } = useLang();
   const verb = r.side === "buy" ? t("You bought", "Ulinunua") : t("You sold", "Uliuza");
   return (
-    <article className={`receipt${r.mode === "practice" ? " is-practice" : ""}`} aria-labelledby={`rc-${r.publicId}`}>
+    <article className={`receipt${r.mode === "demo" ? " is-demo" : ""}`} aria-labelledby={`rc-${r.publicId}`}>
       <p className="proof-chip">✓ Halisi Receipt</p>
-      {r.mode === "practice" && <p className="watermark" aria-label={t("Practice receipt", "Risiti ya mazoezi")}>{t("PRACTICE", "MAZOEZI")}</p>}
+      {r.mode === "demo" && <p className="watermark" aria-label={t("Demo receipt", "Risiti ya majaribio")}>{t("DEMO", "MAJARIBIO")}</p>}
       <h2 id={`rc-${r.publicId}`}>{verb} <span className="num">{shares(r.qty)}</span> {r.name} {t("for", "kwa")} <span className="num">{money(r.amountUsd)}</span></h2>
       <dl className="mono receipt-rows">
         <div><dt>{t("Reference", "Rejea")}</dt><dd>{r.publicId}</dd></div>
@@ -24,7 +24,7 @@ export function ReceiptCard({ r }: { r: Receipt }) {
           <dd><ul>{r.listings.map((l) => <li key={l.symbol}>{l.symbol} · {l.chain} · {money(l.price)}{l.symbol === r.listing.symbol ? " ✓" : ""}</li>)}</ul>
             {Number(r.savedVsWorst) > 0 && <span>{t(`You saved ${money(r.savedVsWorst)} vs the ${r.side === "buy" ? "priciest" : "cheapest"} listing.`, `Uliokoa ${money(r.savedVsWorst)} ukilinganisha na orodha ghali zaidi.`)}</span>}</dd></div>
         <div><dt>{t("Time", "Saa")}</dt><dd>{timeEAT(r.at)}</dd></div>
-        <div><dt>{t("On-chain", "Kwenye mnyororo")}</dt><dd>{r.txUrl ? <a href={r.txUrl} target="_blank" rel="noopener noreferrer">{t("View transaction", "Tazama muamala")} ↗</a> : t("None: practice trade", "Hakuna: biashara ya mazoezi")}</dd></div>
+        <div><dt>{t("On-chain", "Kwenye mnyororo")}</dt><dd>{r.txUrl ? <a href={r.txUrl} target="_blank" rel="noopener noreferrer">{t("View transaction", "Tazama muamala")} ↗</a> : t("None: demo trade", "Hakuna: biashara ya majaribio")}</dd></div>
         <div><dt>{t("Approved", "Imeidhinishwa")}</dt><dd>{t("with your passkey", "kwa passkey yako")}</dd></div>
       </dl>
       {r.estimated && <p className="muted small">{t("Estimate: priced from market data.", "Makadirio: bei kutoka data ya soko.")}</p>}

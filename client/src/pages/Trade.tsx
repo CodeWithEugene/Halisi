@@ -10,7 +10,7 @@ import { Badge, ErrorState, FingerprintIcon, ModeChip } from "../ui";
 import { ReceiptCard } from "./Receipt";
 
 type Preview = {
-  previewId: string; mode: "practice" | "live"; ticker: string; name: string; side: "buy" | "sell"; estimated: boolean;
+  previewId: string; mode: "demo" | "live"; ticker: string; name: string; side: "buy" | "sell"; estimated: boolean;
   amountUsd: string; qty: string; fee: string; price: string; reference: string; bpsVsReference: number;
   listing: { symbol: string; chain: string; chainName: string; reason: string }; badge: BadgeT; issues: string[]; expiresAt: string;
   approve: PublicKeyCredentialRequestOptionsJSON | null;
@@ -67,10 +67,10 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
     if (!p) return;
     setStep("working"); setStage(0); setNotice(null); setError(null);
     try {
-      if (p.mode === "practice") {
+      if (p.mode === "demo") {
         const response = await approve(p.approve!);
         setStage(2);
-        const r = await api<{ receipt: Receipt }>("/trade/practice", { previewId: p.previewId, response });
+        const r = await api<{ receipt: Receipt }>("/trade/demo", { previewId: p.previewId, response });
         setStage(4); setReceipt(r.receipt);
       } else {
         const o = await api<{ orderId: string; payloads: string[] }>("/trade/orders", { previewId: p.previewId });
@@ -139,7 +139,7 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
           </div>
           <p className="muted small">
             {side === "buy"
-              ? <>{t("Available", "Inapatikana")}: <b className="num">{port.data ? money(port.data.cash) : "…"}</b> {me.mode === "practice" && t("practice USDC", "USDC ya mazoezi")}</>
+              ? <>{t("Available", "Inapatikana")}: <b className="num">{port.data ? money(port.data.cash) : "…"}</b> {me.mode === "demo" && t("demo USDC", "USDC ya majaribio")}</>
               : <>{t("You hold", "Unamiliki")}: <b className="num">{holding ? shares(holding.qty) : "0"}</b> {ticker}</>}
           </p>
           <label className="amount-field">
@@ -180,9 +180,9 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
             <div><dt>{t("Fee", "Ada")}</dt><dd className="num">{money(p.fee)}</dd></div>
             <div><dt>{t("Listing", "Orodha")}</dt><dd>{p.listing.symbol} · {p.listing.chainName}<span className="muted small block">{p.listing.reason}</span></dd></div>
             <div><dt>{t("Real-Price Check", "Ukaguzi wa bei")}</dt><dd><Badge badge={p.badge} /></dd></div>
-            <div><dt>{t("Mode", "Hali")}</dt><dd>{p.mode === "practice" ? t("Practice: no real money moves", "Mazoezi: hakuna pesa halisi inayohamishwa") : t("Live: real USDC", "Halisi: USDC halisi")}</dd></div>
+            <div><dt>{t("Mode", "Hali")}</dt><dd>{p.mode === "demo" ? t("Demo: no real money moves", "Majaribio: hakuna pesa halisi inayohamishwa") : t("Live: real USDC", "Halisi: USDC halisi")}</dd></div>
           </dl>
-          {p.estimated && <p className="notice small">{t("Estimate: True Markets didn't return a quote, so this practice price comes from market data.", "Makadirio: bei hii ya mazoezi imetoka kwenye data ya soko.")}</p>}
+          {p.estimated && <p className="notice small">{t("Estimate: True Markets didn't return a quote, so this demo price comes from market data.", "Makadirio: bei hii ya majaribio imetoka kwenye data ya soko.")}</p>}
           {p.issues.length > 0 && <ul className="notice small">{p.issues.map((i) => <li key={i}>{i}</li>)}</ul>}
           {notice && <p className="notice" role="status">{notice}</p>}
           {error && <ErrorState error={error} />}
@@ -190,7 +190,7 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
             <label className="check"><input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} /> {t("I understand the price may differ", "Ninaelewa bei inaweza kutofautiana")}</label>
           )}
           <p className="muted small" aria-live="off">{t("Price held for", "Bei imeshikiliwa kwa")} <span className="num">{Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}</span></p>
-          {step === "working" ? <Progress stage={stage} practice={p.mode === "practice"} /> : needsSlide ? (
+          {step === "working" ? <Progress stage={stage} demo={p.mode === "demo"} /> : needsSlide ? (
             <label className="slide">
               <span>{t("Slide to confirm, then approve", "Telezesha kuthibitisha, kisha idhinisha")}</span>
               <input type="range" min="0" max="100" value={slid} onChange={(e) => setSlid(Number(e.target.value))} onPointerUp={() => slid < 100 && setSlid(0)} aria-valuetext={slid === 100 ? t("Confirmed", "Imethibitishwa") : `${slid}%`} />
@@ -204,16 +204,16 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
               <button className="btn btn-ghost btn-block" type="button" onClick={() => setStep("amount")}>{t("Change amount", "Badilisha kiasi")}</button>
             </div>
           )}
-          {p.mode === "practice" && <p className="muted small">{t("Practice trade: no real money moves. You still approve with your passkey.", "Biashara ya mazoezi: hakuna pesa halisi. Bado unaidhinisha kwa passkey yako.")}</p>}
+          {p.mode === "demo" && <p className="muted small">{t("Demo trade: no real money moves. You still approve with your passkey.", "Biashara ya majaribio: hakuna pesa halisi. Bado unaidhinisha kwa passkey yako.")}</p>}
         </section>
       )}
     </div>
   );
 }
 
-function Progress({ stage, practice }: { stage: number; practice: boolean }) {
+function Progress({ stage, demo }: { stage: number; demo: boolean }) {
   const { t } = useLang();
-  const names = practice ? ["Priced", "Approved by you", "Booked", "Receipt"] : STAGES;
+  const names = demo ? ["Priced", "Approved by you", "Booked", "Receipt"] : STAGES;
   return (
     <ol className="steps" aria-live="polite">
       {names.map((n, i) => <li key={n} data-state={i < stage ? "done" : i === stage ? "now" : "todo"}>{i < stage ? "✓ " : ""}{t(n, n)}{i === stage && <span className="spinner small-spin" aria-hidden="true" />}</li>)}
@@ -225,14 +225,14 @@ function Problem({ error, onRetry }: { error: ApiError; onRetry: () => void }) {
   const { t } = useLang();
   const navigate = useNavigate();
   const revalidate = useRevalidator();
-  const toPractice = async () => { await api("/account/mode", { mode: "practice" }).catch(() => {}); revalidate.revalidate(); onRetry(); };
+  const toDemo = async () => { await api("/account/mode", { mode: "demo" }).catch(() => {}); revalidate.revalidate(); onRetry(); };
   return (
     <div className="problem" role="alert">
       <p className="notice error">{error.message}{error.requestId && <span className="ref">{t("Error code", "Nambari ya hitilafu")}: <span className="mono">{error.requestId}</span></span>}</p>
       <div className="flow-actions">
         {error.code === "insufficient_balance" ? <>
           <button className="btn btn-primary" type="button" onClick={() => navigate("/fund")}>{t("Add money", "Ongeza pesa")}</button>
-          <button className="btn btn-ghost" type="button" onClick={toPractice}>{t("Switch to practice", "Badili kwenda mazoezi")}</button>
+          <button className="btn btn-ghost" type="button" onClick={toDemo}>{t("Switch to demo", "Badili kwenda majaribio")}</button>
         </> : error.code === "country_restricted" ? (
           <Link className="btn btn-primary" to="/account/disclosures">{t("Learn more", "Jifunze zaidi")}</Link>
         ) : <>

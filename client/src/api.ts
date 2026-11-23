@@ -25,4 +25,4 @@ export async function api<T>(path: string, body?: unknown): Promise<T> {
 }
 
 export type Wallet = { address: string; chain_family: string };
-export type Me = { id: string; displayName: string | null; wallets: Wallet[]; mode: "practice" | "live"; createdAt: string };
+export type Me = { id: string; displayName: string | null; wallets: Wallet[]; mode: "demo" | "live"; createdAt: string };

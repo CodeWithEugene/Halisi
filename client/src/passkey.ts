@@ -65,7 +65,7 @@ export async function createWallet(displayName: string): Promise<PasskeyError | 
   } catch (e) { return toError(e); }
 }
 
-/** Practice approval: one passkey prompt over the server's challenge for this exact preview. Returns the assertion JSON. */
+/** Demo approval: one passkey prompt over the server's challenge for this exact preview. Returns the assertion JSON. */
 export async function approve(options: PublicKeyCredentialRequestOptionsJSON) {
   const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(options);
   const cred = (await navigator.credentials.get({ publicKey })) as PublicKeyCredential;

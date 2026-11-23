@@ -7,8 +7,8 @@ import { money, timeEAT, useApi, useLang } from "../lib";
 import { ThemeToggle } from "../ThemeToggle";
 import { CopyButton, ErrorState, Loading, ModeChip } from "../ui";
 
-type Account = { displayName: string | null; wallets: { address: string; chain_family: string }[]; mode: "practice" | "live"; createdAt: string;
-  limits: { tradeCapUsd: string; dailyCapUsd: string; practiceCapUsd: string; practiceStartUsd: string }; passkeys: { id: string; transports: string[]; createdAt: string }[] };
+type Account = { displayName: string | null; wallets: { address: string; chain_family: string }[]; mode: "demo" | "live"; createdAt: string;
+  limits: { tradeCapUsd: string; dailyCapUsd: string; demoCapUsd: string; demoStartUsd: string }; passkeys: { id: string; transports: string[]; createdAt: string }[] };
 
 export function AccountLayout() {
   const { t } = useLang();
@@ -67,12 +67,12 @@ export function AccountHome() {
 
       <section className="card" aria-labelledby="mode">
         <div className="card-head"><h2 id="mode">{t("Mode", "Hali")}</h2><ModeChip mode={d.mode} /></div>
-        <p>{d.mode === "practice"
-          ? t(`Practice: real prices, pretend money (${money(d.limits.practiceStartUsd)} to start). Up to ${money(d.limits.practiceCapUsd)} per trade.`, `Mazoezi: bei halisi, pesa za kujifanya (${money(d.limits.practiceStartUsd)} kuanza).`)
+        <p>{d.mode === "demo"
+          ? t(`Demo: real prices, pretend money (${money(d.limits.demoStartUsd)} to start). Up to ${money(d.limits.demoCapUsd)} per trade.`, `Majaribio: bei halisi, pesa za kujifanya (${money(d.limits.demoStartUsd)} kuanza).`)
           : t(`Live: real USDC in your wallet. Up to ${money(d.limits.tradeCapUsd)} per trade and ${money(d.limits.dailyCapUsd)} a day while Halisi is a prototype.`, `Halisi: USDC halisi. Hadi ${money(d.limits.tradeCapUsd)} kwa biashara na ${money(d.limits.dailyCapUsd)} kwa siku.`)}</p>
-        {d.mode === "practice"
+        {d.mode === "demo"
           ? <button type="button" className="btn btn-primary" onClick={() => act(() => api("/account/mode", { mode: "live" }), t("You're Live.", "Uko Halisi."))}>{t("Go live", "Anza halisi")}</button>
-          : <button type="button" className="btn btn-ghost" onClick={() => act(() => api("/account/mode", { mode: "practice" }), t("Back to practice.", "Umerudi mazoezini."))}>{t("Switch to practice", "Badili kwenda mazoezi")}</button>}
+          : <button type="button" className="btn btn-ghost" onClick={() => act(() => api("/account/mode", { mode: "demo" }), t("Back to demo.", "Umerudi kwenye majaribio."))}>{t("Switch to demo", "Badili kwenda majaribio")}</button>}
         {error?.code === "no_funds" && <p><Link to="/fund/receive">{t("Add USDC first →", "Ongeza USDC kwanza →")}</Link></p>}
       </section>
 
@@ -146,7 +146,7 @@ export function Help() {
   const s = useApi<{ trueMarkets: "ok" | "down"; mshauri: "ok" | "offline" }>("/status");
   useEffect(() => { document.title = "Help · Halisi"; }, []);
   const faq: [string, string][] = [
-    [t("Is the money in practice mode real?", "Je, pesa za mazoezi ni halisi?"), t("No. Prices and quotes are real True Markets data, but practice USDC is pretend and nothing is placed on-chain.", "Hapana. Bei ni halisi, lakini USDC ya mazoezi ni ya kujifanya.")],
+    [t("Is the money in demo mode real?", "Je, pesa za majaribio ni halisi?"), t("No. Prices and quotes are real True Markets data, but demo USDC is pretend and nothing is placed on-chain.", "Hapana. Bei ni halisi, lakini USDC ya majaribio ni ya kujifanya.")],
     [t("What is the Real-Price Check?", "Ukaguzi wa bei halisi ni nini?"), t("We compare every listing of the same stock across blockchains and pick the one closest to the middle price.", "Tunalinganisha kila orodha ya hisa moja na kuchagua iliyo karibu na bei ya kati.")],
     [t("How do I add real money?", "Ninaongezaje pesa halisi?"), t("Send USDC on Solana to your wallet address (Add money → Receive USDC), then switch to Live.", "Tuma USDC kwenye Solana kwenda anwani yako, kisha badili kwenda Halisi.")],
     [t("Can Halisi take my money?", "Je, Halisi inaweza kuchukua pesa zangu?"), t("No. Only your passkey can sign for your wallet, together with True Markets.", "Hapana. Ni passkey yako pekee inayoweza kuidhinisha.")],

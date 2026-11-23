@@ -1,4 +1,4 @@
-// S18 Portfolio (Live | Practice, never mixed), S19 Holding detail, S20 Activity.
+// S18 Portfolio (Live | Demo, never mixed), S19 Holding detail, S20 Activity.
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router";
 import { api, ApiError } from "../api";
@@ -8,16 +8,16 @@ import { AllocationBar, Badge, Change, Empty, ErrorState, Loading, Logo } from "
 
 function useMode() {
   const me = useMe();
-  const [mode, setMode] = useState<"practice" | "live">(me.mode);
+  const [mode, setMode] = useState<"demo" | "live">(me.mode);
   return [mode, setMode] as const;
 }
 
-function ModeTabs({ mode, setMode }: { mode: string; setMode: (m: "practice" | "live") => void }) {
+function ModeTabs({ mode, setMode }: { mode: string; setMode: (m: "demo" | "live") => void }) {
   const { t } = useLang();
   return (
     <div className="segmented on-band" role="group" aria-label={t("Which money", "Pesa ipi")}>
       <button type="button" aria-pressed={mode === "live"} onClick={() => setMode("live")}>{t("Live", "Halisi")}</button>
-      <button type="button" aria-pressed={mode === "practice"} onClick={() => setMode("practice")}>{t("Practice", "Mazoezi")}</button>
+      <button type="button" aria-pressed={mode === "demo"} onClick={() => setMode("demo")}>{t("Demo", "Majaribio")}</button>
     </div>
   );
 }
@@ -44,7 +44,7 @@ export function Portfolio() {
         <section className="card" aria-labelledby="h-title">
           <h2 id="h-title">{t("Holdings", "Mali")}</h2>
           {p.error ? <ErrorState error={p.error} onRetry={p.reload} /> : !d ? <Loading rows={4} /> : d.holdings.length === 0 ? (
-            <Empty>{mode === "live" ? <>{t("No live holdings yet.", "Hakuna mali halisi bado.")} <Link to="/fund">{t("Add USDC to start", "Ongeza USDC kuanza")}</Link></> : <>{t("No practice holdings yet.", "Hakuna mali ya mazoezi bado.")} <Link to="/markets/SPY">{t("Try $1 of the S&P 500", "Jaribu $1 ya S&P 500")}</Link></>}</Empty>
+            <Empty>{mode === "live" ? <>{t("No live holdings yet.", "Hakuna mali halisi bado.")} <Link to="/fund">{t("Add USDC to start", "Ongeza USDC kuanza")}</Link></> : <>{t("No demo holdings yet.", "Hakuna mali ya majaribio bado.")} <Link to="/markets/SPY">{t("Try $1 of the S&P 500", "Jaribu $1 ya S&P 500")}</Link></>}</Empty>
           ) : <>
             <AllocationBar items={[...d.holdings.map((h) => ({ label: h.ticker, percent: (Number(h.value) / Number(d.total)) * 100 })), { label: t("Cash", "Pesa"), percent: (Number(d.cash) / Number(d.total)) * 100 }]} />
             <ul className="rows">{d.holdings.map((h) => (
@@ -103,7 +103,7 @@ function ActivityRows({ items }: { items: ActivityT["items"] }) {
       const body = <>
         <span className="act-icon" aria-hidden="true">{i.kind === "deposit" ? "↓" : i.kind === "buy" ? "＋" : "−"}</span>
         <span><b>{i.kind === "deposit" ? t(`Deposit on ${CHAINS[i.chain] ?? i.chain}`, `Amana kwenye ${CHAINS[i.chain] ?? i.chain}`) : `${i.kind === "buy" ? t("Bought", "Ulinunua") : t("Sold", "Uliuza")} ${i.ticker}`}</b>
-          <span className="muted small block">{timeEAT(i.at)}{"mode" in i && i.mode === "practice" ? ` · ${t("practice", "mazoezi")}` : ""} · {i.status}</span></span>
+          <span className="muted small block">{timeEAT(i.at)}{"mode" in i && i.mode === "demo" ? ` · ${t("demo", "majaribio")}` : ""} · {i.status}</span></span>
         <b className="num">{i.amountUsd ? money(i.amountUsd) : "—"}</b>
       </>;
       return <li key={i.id}>{i.kind !== "deposit" && i.publicId ? <Link className="act-row" to={`/receipts/${i.publicId}`}>{body}</Link>
@@ -113,7 +113,7 @@ function ActivityRows({ items }: { items: ActivityT["items"] }) {
   );
 }
 
-const FILTERS = ["all", "buys", "sells", "deposits", "practice"] as const;
+const FILTERS = ["all", "buys", "sells", "deposits", "demo"] as const;
 export function ActivityFeed({ compact }: { compact?: boolean }) {
   const { t } = useLang();
   const [filter, setFilter] = useState<(typeof FILTERS)[number]>("all");
@@ -122,7 +122,7 @@ export function ActivityFeed({ compact }: { compact?: boolean }) {
   const [cursor, setCursor] = useState<string | null>(null);
   const [error, setError] = useState<ApiError | null>(null);
   useEffect(() => { setMore([]); setCursor(first.data?.nextCursor ?? null); }, [first.data]);
-  const labels = { all: t("All", "Zote"), buys: t("Buys", "Manunuzi"), sells: t("Sells", "Mauzo"), deposits: t("Deposits", "Amana"), practice: t("Practice", "Mazoezi") };
+  const labels = { all: t("All", "Zote"), buys: t("Buys", "Manunuzi"), sells: t("Sells", "Mauzo"), deposits: t("Deposits", "Amana"), demo: t("Demo", "Majaribio") };
   async function loadMore() {
     try { const r = await api<ActivityT>(`/activity?filter=${filter}&cursor=${encodeURIComponent(cursor!)}`); setMore((m) => [...m, ...r.items]); setCursor(r.nextCursor); }
     catch (e) { setError(e as ApiError); }

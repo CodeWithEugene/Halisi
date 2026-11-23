@@ -2,7 +2,7 @@ import "./env.js";
 import { describe, expect, it } from "vitest";
 import { guard, type RawPlan, type Universe } from "../src/ai/guard.js";
 import { D } from "../src/lib/money.js";
-import { positions } from "../src/services/practice.js";
+import { positions } from "../src/services/demo.js";
 import { computeReceipt } from "../src/services/receipts.js";
 
 const snap = [{ assetId: "a", symbol: "AAPLX", chain: "solana", price: "350" }, { assetId: "b", symbol: "AAPLC", chain: "base", price: "352" }];
@@ -22,10 +22,10 @@ describe("computeReceipt", () => {
     expect(r.slippageBps).toBe(28.6);
     expect(r.savedVsWorst).toBe("0.00"); // 349 < 350: no saving to claim
   });
-  it("practice: no tx link, plain route note, explorer_url wins when given", () => {
-    const r = computeReceipt({ ...base, mode: "practice", side: "buy", qty: "0.028", notional: "9.72", fee: "0.004", reference: "350", estimated: true });
+  it("demo: no tx link, plain route note, explorer_url wins when given", () => {
+    const r = computeReceipt({ ...base, mode: "demo", side: "buy", qty: "0.028", notional: "9.72", fee: "0.004", reference: "350", estimated: true });
     expect(r.txUrl).toBeNull();
-    expect(r.route).toMatch(/Practice: estimated/);
+    expect(r.route).toMatch(/Demo: estimated/);
     expect(r.estimated).toBe(true);
     expect(computeReceipt({ ...base, side: "buy", qty: "1", notional: "350", fee: "0", reference: "350", explorerUrl: "https://x/tx" }).txUrl).toBe("https://x/tx");
   });
@@ -61,7 +61,7 @@ describe("Mshauri guard", () => {
   });
 });
 
-describe("practice positions (average cost)", () => {
+describe("demo positions (average cost)", () => {
   it("realizes P&L on a partial sell", () => {
     const [p] = positions([
       { ticker: "AAPL", asset_id: "a", qty: "2", usdc_delta: "-700" },

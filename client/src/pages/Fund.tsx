@@ -6,7 +6,7 @@ import { useMe } from "../Layout";
 import { money, useApi, useLang } from "../lib";
 import { CopyButton, ErrorState, Loading, QR } from "../ui";
 
-type Fund = { wallets: { address: string; chain_family: string }[]; usdc: { solana: string; base: string; total: string } | null; mode: "practice" | "live" };
+type Fund = { wallets: { address: string; chain_family: string }[]; usdc: { solana: string; base: string; total: string } | null; mode: "demo" | "live" };
 const solanaOf = (w: Fund["wallets"]) => w.find((x) => x.chain_family === "solana")?.address ?? "";
 const evmOf = (w: Fund["wallets"]) => w.find((x) => x.chain_family === "evm")?.address ?? "";
 

@@ -8,8 +8,8 @@ import { db } from "../db/client.js";
 import { env } from "../env.js";
 import { AppError } from "../lib/http.js";
 import { D } from "../lib/money.js";
-import { practiceCash } from "../services/practice.js";
-import { PRACTICE_CAP_USD } from "../services/trading.js";
+import { demoCash } from "../services/demo.js";
+import { DEMO_CAP_USD } from "../services/trading.js";
 import { requireUser, type Env } from "./auth.js";
 import { curatedSnapshots } from "./markets.js";
 
@@ -28,8 +28,8 @@ export const mshauri = new Hono<Env>()
 
     const snaps = await curatedSnapshots();
     const universe: Universe = new Map(snaps.filter((s) => s.check.listings.length).map((s) => [s.ticker, { name: s.name, badge: s.check.badge }]));
-    const cash = u.mode === "practice" ? await practiceCash(u.id) : D(PRACTICE_CAP_USD); // live cash is checked again at preview
-    const cap = u.mode === "live" ? env.TRADE_CAP_USD : PRACTICE_CAP_USD;
+    const cash = u.mode === "demo" ? await demoCash(u.id) : D(DEMO_CAP_USD); // live cash is checked again at preview
+    const cap = u.mode === "live" ? env.TRADE_CAP_USD : DEMO_CAP_USD;
     const prices = snaps.filter((s) => universe.has(s.ticker)).map((s) => `${s.ticker} $${s.price} (${s.check.badge === "differ" ? "prices differ, excluded" : "ok"})`).join(", ");
     const context = `Mode: ${u.mode}. Cash available: $${cash.toFixed(2)}. Per-trade cap: $${cap}. Live prices: ${prices}.`;
 

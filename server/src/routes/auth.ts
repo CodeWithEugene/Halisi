@@ -12,7 +12,7 @@ import { env, isProd, origins } from "../env.js";
 import { createTmUser } from "../gateway/tm.js";
 import { AppError } from "../lib/http.js";
 
-export type User = { id: string; tm_user_id: string; display_name: string | null; wallets: { address: string; chain_family: string }[]; mode: "practice" | "live"; created_at: string };
+export type User = { id: string; tm_user_id: string; display_name: string | null; wallets: { address: string; chain_family: string }[]; mode: "demo" | "live"; created_at: string };
 export type Env = { Variables: { requestId: string; user: User } };
 
 const SECRET = env.SESSION_SECRET ?? randomBytes(32).toString("hex"); // dev: a fresh secret per run is fine
@@ -73,7 +73,7 @@ export async function currentUser(c: Context) {
 
 export const AssertionBody = AuthenticationBody;
 
-/** Practice approval: a WebAuthn assertion over a server-chosen challenge, signed by one of this user's passkeys. */
+/** Demo approval: a WebAuthn assertion over a server-chosen challenge, signed by one of this user's passkeys. */
 export async function verifyIntent(userId: string, challenge: string, response: z.infer<typeof AuthenticationBody>["response"]) {
   const { rows } = await db.query<{ id: string; public_key: string; counter: string; transports: string[] }>(
     "select * from credentials where id = $1 and user_id = $2", [unpad(response.id), userId]);

@@ -1,15 +1,15 @@
-// Practice balances: sums over practice_ledger plus the starting credit. Never mixed with live money.
+// Demo balances: sums over demo_ledger plus the starting credit. Never mixed with live money.
 import { db } from "../db/client.js";
 import { env } from "../env.js";
 import { Big, D } from "../lib/money.js";
 
-export async function practiceCash(userId: string) {
-  const { rows } = await db.query<{ s: string | null }>("select sum(usdc_delta) s from practice_ledger where user_id = $1", [userId]);
-  return D(env.PRACTICE_START_USD).plus(rows[0].s ?? 0);
+export async function demoCash(userId: string) {
+  const { rows } = await db.query<{ s: string | null }>("select sum(usdc_delta) s from demo_ledger where user_id = $1", [userId]);
+  return D(env.DEMO_START_USD).plus(rows[0].s ?? 0);
 }
 
-export async function practiceHolding(userId: string, ticker: string) {
-  const { rows } = await db.query<{ s: string | null }>("select sum(qty) s from practice_ledger where user_id = $1 and ticker = $2", [userId, ticker]);
+export async function demoHolding(userId: string, ticker: string) {
+  const { rows } = await db.query<{ s: string | null }>("select sum(qty) s from demo_ledger where user_id = $1 and ticker = $2", [userId, ticker]);
   return D(rows[0].s ?? 0);
 }
 
@@ -33,8 +33,8 @@ export function positions(rows: { ticker: string; asset_id: string; qty: string;
   return [...by].map(([ticker, p]) => ({ ticker, qty: p.qty.toString(), cost: p.cost.toFixed(2), realized: p.realized.toFixed(2), assetIds: [...p.assets] }));
 }
 
-export async function practicePositions(userId: string) {
+export async function demoPositions(userId: string) {
   const { rows } = await db.query<{ ticker: string; asset_id: string; qty: string; usdc_delta: string }>(
-    "select ticker, asset_id, qty::text, usdc_delta::text from practice_ledger where user_id = $1 order by id", [userId]);
+    "select ticker, asset_id, qty::text, usdc_delta::text from demo_ledger where user_id = $1 order by id", [userId]);
   return positions(rows);
 }

@@ -76,11 +76,11 @@ export type Stock = {
 };
 export type MarketStatus = { open: boolean; nextChange: string };
 export type Receipt = {
-  publicId: string; mode: "practice" | "live"; side: "buy" | "sell"; ticker: string; name: string; estimated: boolean; qty: string; amountUsd: string;
+  publicId: string; mode: "demo" | "live"; side: "buy" | "sell"; ticker: string; name: string; estimated: boolean; qty: string; amountUsd: string;
   fee: string; fill: string; reference: string; slippageBps: number; listing: { symbol: string; chain: string; chainName: string }; route: string;
   listings: { symbol: string; chain: string; price: string }[]; savedVsWorst: string; at: string; txUrl: string | null;
 };
 export type Holding = { ticker: string; name: string; icon: string | null; qty: string; price: string; value: string; cost: string | null; pnl: string | null; changePct: number; badge: Badge | null };
-export type Portfolio = { mode: "practice" | "live"; cash: string; total: string; invested: string; unrealized: string; realized: string; today: string; holdings: Holding[] };
+export type Portfolio = { mode: "demo" | "live"; cash: string; total: string; invested: string; unrealized: string; realized: string; today: string; holdings: Holding[] };
 export type Activity = { items: ({ kind: "buy" | "sell"; id: string; publicId: string | null; mode: string; ticker: string; status: string; amountUsd: string | null; qty: string | null; at: string } | { kind: "deposit"; id: string; amountUsd: string; chain: string; txHash: string; at: string; status: string })[]; nextCursor: string | null };
 export const CHAINS: Record<string, string> = { solana: "Solana", base: "Base", robinhood: "Robinhood chain" };

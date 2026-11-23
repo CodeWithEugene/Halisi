@@ -8,24 +8,24 @@ import { AppError } from "../lib/http.js";
 import { D, usd } from "../lib/money.js";
 import { catalog } from "../market/catalog.js";
 import { groupOf, snapshot } from "../market/prices.js";
-import { practiceCash, practicePositions } from "../services/practice.js";
-import { PRACTICE_CAP_USD } from "../services/trading.js";
+import { demoCash, demoPositions } from "../services/demo.js";
+import { DEMO_CAP_USD } from "../services/trading.js";
 import { requireUser, type Env, type User } from "./auth.js";
 
-const Mode = z.enum(["practice", "live"]);
+const Mode = z.enum(["demo", "live"]);
 
-async function practicePortfolio(u: User) {
-  const positions = (await practicePositions(u.id)).filter((p) => D(p.qty).gt(0) || D(p.realized).abs().gt(0));
+async function demoPortfolio(u: User) {
+  const positions = (await demoPositions(u.id)).filter((p) => D(p.qty).gt(0) || D(p.realized).abs().gt(0));
   const holdings = await Promise.all(positions.filter((p) => D(p.qty).gt(0)).map(async (p) => {
     const snap = await snapshot(await groupOf(p.ticker));
     const value = D(p.qty).times(snap.price);
     return { ticker: p.ticker, name: snap.name, icon: snap.icon, qty: p.qty, price: snap.price, value: usd(value), cost: p.cost,
       pnl: usd(value.minus(p.cost)), changePct: snap.changePct, badge: snap.check.badge };
   }));
-  const cash = await practiceCash(u.id);
+  const cash = await demoCash(u.id);
   const invested = holdings.reduce((s, h) => s.plus(h.value), D(0));
   return {
-    mode: "practice" as const, cash: usd(cash), total: usd(cash.plus(invested)), invested: usd(invested),
+    mode: "demo" as const, cash: usd(cash), total: usd(cash.plus(invested)), invested: usd(invested),
     unrealized: usd(holdings.reduce((s, h) => s.plus(h.pnl), D(0))),
     realized: usd(positions.reduce((s, p) => s.plus(p.realized), D(0))),
     today: usd(holdings.reduce((s, h) => s.plus(D(h.value).times(h.changePct).div(100 + h.changePct)), D(0))),
@@ -64,15 +64,15 @@ async function usdcByChain(u: User, requestId: string) {
 export const account = new Hono<Env>()
   .get("/portfolio", requireUser, async (c) => {
     const mode = Mode.catch(c.var.user.mode).parse(c.req.query("mode"));
-    return c.json(mode === "live" ? await livePortfolio(c.var.user, c.get("requestId")) : await practicePortfolio(c.var.user));
+    return c.json(mode === "live" ? await livePortfolio(c.var.user, c.get("requestId")) : await demoPortfolio(c.var.user));
   })
   .get("/activity", requireUser, async (c) => {
-    const filter = z.enum(["all", "buys", "sells", "deposits", "practice"]).catch("all").parse(c.req.query("filter"));
+    const filter = z.enum(["all", "buys", "sells", "deposits", "demo"]).catch("all").parse(c.req.query("filter"));
     const cursor = z.iso.datetime().optional().catch(undefined).parse(c.req.query("cursor"));
     const where = ["user_id = $1"], args: unknown[] = [c.var.user.id];
     if (filter === "buys") where.push("side = 'buy'");
     if (filter === "sells") where.push("side = 'sell'");
-    if (filter === "practice") where.push("mode = 'practice'");
+    if (filter === "demo") where.push("mode = 'demo'");
     if (cursor) { args.push(cursor); where.push(`created_at < $${args.length}`); }
     const rows = filter === "deposits" ? [] : (await db.query<{ id: string; public_id: string; mode: string; ticker: string; side: string; status: string; receipt: { amountUsd: string; qty: string } | null; created_at: string }>(
       `select id, public_id, mode, ticker, side, status, receipt, created_at from orders where ${where.join(" and ")} order by created_at desc limit 20`, args)).rows;
@@ -97,7 +97,7 @@ export const account = new Hono<Env>()
     const { rows } = await db.query<{ id: string; transports: string[]; created_at: string }>("select id, transports, created_at from credentials where user_id = $1 order by created_at", [u.id]);
     return c.json({
       displayName: u.display_name, wallets: u.wallets, mode: u.mode, createdAt: u.created_at,
-      limits: { tradeCapUsd: env.TRADE_CAP_USD, dailyCapUsd: env.DAILY_CAP_USD, practiceCapUsd: PRACTICE_CAP_USD, practiceStartUsd: env.PRACTICE_START_USD },
+      limits: { tradeCapUsd: env.TRADE_CAP_USD, dailyCapUsd: env.DAILY_CAP_USD, demoCapUsd: DEMO_CAP_USD, demoStartUsd: env.DEMO_START_USD },
       passkeys: rows.map((r) => ({ id: r.id.slice(0, 8), transports: r.transports, createdAt: r.created_at })),
     });
   })

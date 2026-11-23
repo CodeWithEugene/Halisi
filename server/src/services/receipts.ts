@@ -14,7 +14,7 @@ const ROUTES: Record<string, string> = {
 const EXPLORERS: Record<string, string> = { solana: "https://solscan.io/tx/", base: "https://basescan.org/tx/" };
 
 export type ReceiptInput = {
-  publicId: string; mode: "practice" | "live"; side: "buy" | "sell"; ticker: string; name: string;
+  publicId: string; mode: "demo" | "live"; side: "buy" | "sell"; ticker: string; name: string;
   listing: { symbol: string; chain: string }; qty: string; notional: string; fee: string; reference: string;
   snapshot: PricedListing[]; routeReason?: string | null; txHash?: string | null; explorerUrl?: string | null;
   at: string; estimated?: boolean;
@@ -32,9 +32,9 @@ export function computeReceipt(r: ReceiptInput) {
     publicId: r.publicId, mode: r.mode, side: r.side, ticker: r.ticker, name: r.name, estimated: !!r.estimated,
     qty: fmtQty(q), amountUsd: usd(notional), fee: usd(D(r.fee)), fill: price(fill), reference: price(ref), slippageBps,
     listing: { ...r.listing, chainName: chainName(r.listing.chain) },
-    route: r.mode === "practice"
-      ? r.estimated ? "Practice: estimated from live market prices for this listing; no order was placed."
-        : "Practice: priced from a real True Markets quote for this listing; no order was placed."
+    route: r.mode === "demo"
+      ? r.estimated ? "Demo: estimated from live market prices for this listing; no order was placed."
+        : "Demo: priced from a real True Markets quote for this listing; no order was placed."
       : ROUTES[r.routeReason ?? ""] ?? "Routed by True Markets.",
     listings: r.snapshot.map((l) => ({ symbol: l.symbol, chain: chainName(l.chain), price: price(D(l.price)) })),
     savedVsWorst: usd(saved.gt(0) ? saved : D(0)),

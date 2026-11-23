@@ -46,7 +46,7 @@ export function Home() {
                 <li key={w.address}><b>{w.chain_family === "solana" ? "Solana" : "EVM"}</b><span className="mono addr">{w.address}</span><CopyButton text={w.address} label={`${t("Copy", "Nakili")} ${w.chain_family} address`} /></li>
               ))}
             </ul>
-            <p><b>{t("$1,000 practice USDC added.", "USDC 1,000 za mazoezi zimeongezwa.")}</b> {t("Try everything risk-free.", "Jaribu kila kitu bila hatari.")}</p>
+            <p><b>{t("$1,000 demo USDC added.", "USDC 1,000 za majaribio zimeongezwa.")}</b> {t("Try everything risk-free.", "Jaribu kila kitu bila hatari.")}</p>
             <div className="flow-actions">
               <Link className="btn btn-primary" to="/markets">{t("Explore markets", "Gundua masoko")}</Link>
               <Link className="btn btn-ghost" to="/fund">{t("Add real money", "Ongeza pesa halisi")}</Link>
@@ -55,8 +55,8 @@ export function Home() {
           </section>
         )}
 
-        {me.mode === "practice" && (
-          <p className="banner">{t("Practice mode: prices are real, money isn't.", "Hali ya mazoezi: bei ni halisi, pesa si halisi.")} <Link to="/fund">{t("Go live with $1 →", "Anza halisi kwa $1 →")}</Link></p>
+        {me.mode === "demo" && (
+          <p className="banner">{t("Demo mode: prices are real, money isn't.", "Hali ya majaribio: bei ni halisi, pesa si halisi.")} <Link to="/fund">{t("Go live with $1 →", "Anza halisi kwa $1 →")}</Link></p>
         )}
 
         <section className="card" aria-labelledby="hold-title">
@@ -89,7 +89,7 @@ export function Home() {
             <ul className="rows">{receipts.map((i) => i.kind !== "deposit" && (
               <li key={i.id}><Link className="act-row" to={`/receipts/${i.publicId}`}>
                 <span className="act-icon" aria-hidden="true">✓</span>
-                <span><b>{i.kind === "buy" ? t("Bought", "Ulinunua") : t("Sold", "Uliuza")} {i.ticker}</b><span className="muted small block">{timeEAT(i.at)}{i.mode === "practice" ? ` · ${t("practice", "mazoezi")}` : ""}</span></span>
+                <span><b>{i.kind === "buy" ? t("Bought", "Ulinunua") : t("Sold", "Uliuza")} {i.ticker}</b><span className="muted small block">{timeEAT(i.at)}{i.mode === "demo" ? ` · ${t("demo", "majaribio")}` : ""}</span></span>
                 <b className="num">{money(i.amountUsd)}</b>
               </Link></li>
             ))}</ul>

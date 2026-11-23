@@ -54,7 +54,7 @@ export function Login() {
         <ul className="brand-points">
           <li>No passwords, no seed phrase</li>
           <li>Nobody can move your money alone, not even us</li>
-          <li>Practise free with $1,000 of pretend money</li>
+          <li>Try it free in demo mode with $1,000 of pretend money</li>
         </ul>
       </aside>
 

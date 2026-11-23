@@ -22,9 +22,9 @@ export function Change({ value }: { value: number }) {
   );
 }
 
-export function ModeChip({ mode }: { mode: "practice" | "live" }) {
+export function ModeChip({ mode }: { mode: "demo" | "live" }) {
   const { t } = useLang();
-  return <span className={`mode-chip mode-${mode}`}>{mode === "live" ? t("Live", "Halisi") : t("Practice", "Mazoezi")}</span>;
+  return <span className={`mode-chip mode-${mode}`}>{mode === "live" ? t("Live", "Halisi") : t("Demo", "Majaribio")}</span>;
 }
 
 export function Logo({ ticker, icon }: { ticker: string; icon: string | null }) {

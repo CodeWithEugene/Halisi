@@ -1,5 +1,5 @@
 // Trade flow, one code path for both modes (solution-architecture §5.2, §5.6):
-// preview (real True Markets quote) → approve with passkey → practice: book to the ledger · live: create → sign → execute → poll → receipt.
+// preview (real True Markets quote) → approve with passkey → demo: book to the ledger · live: create → sign → execute → poll → receipt.
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "../db/client.js";
 import { env } from "../env.js";
@@ -10,15 +10,15 @@ import { groupOf, snapshot } from "../market/prices.js";
 import { chainName } from "../market/realprice.js";
 import type { User } from "../routes/auth.js";
 import { computeReceipt, type Receipt } from "./receipts.js";
-import { practiceCash, practiceHolding } from "./practice.js";
+import { demoCash, demoHolding } from "./demo.js";
 
-export const PRACTICE_CAP_USD = "100";
+export const DEMO_CAP_USD = "100";
 const QUOTE_SECONDS = 110; // True Markets quotes last about 2 minutes
 const FINAL = new Set(["complete", "failed", "canceled"]);
 
 export type PreviewInput = { ticker: string; side: "buy" | "sell"; amountUsd?: string; qty?: string; planId?: string };
 type PreviewRow = {
-  id: string; user_id: string; mode: "practice" | "live"; ticker: string; asset_id: string; side: "buy" | "sell";
+  id: string; user_id: string; mode: "demo" | "live"; ticker: string; asset_id: string; side: "buy" | "sell";
   amount_usd: string | null; qty: string | null; est_qty: string; fee: string; reference_price: string;
   snapshot: { name: string; listing: { symbol: string; chain: string }; listings: { assetId: string; symbol: string; chain: string; price: string }[] };
   quote: gw.TmQuote | null; challenge: string; plan_id: string | null; expires_at: string; used_at: string | null;
@@ -43,19 +43,19 @@ async function liveUsdc(u: User, requestId: string) {
 
 /**
  * A real True Markets price for this listing and size, normalised to { qty (base), notional (USD before fee), fee, issues }.
- * /quotes answers 403 for DeFi stock listings with our org token (23 Nov), so practice falls back to create-order:
- * on an unfunded wallet it is quote-only (empty order_id, no payloads). Practice never executes anything.
+ * /quotes answers 403 for DeFi stock listings with our org token (23 Nov), so demo falls back to create-order:
+ * on an unfunded wallet it is quote-only (empty order_id, no payloads). Demo never executes anything.
  */
 async function realQuote(body: Omit<gw.OrderBody, "type">, u: User, requestId: string): Promise<gw.TmQuote> {
   try {
     return await gw.quote(body, u.tm_user_id, requestId);
   } catch (e) {
-    if (u.mode !== "practice" || !(e instanceof AppError) || e.code !== "tm_error") throw e;
+    if (u.mode !== "demo" || !(e instanceof AppError) || e.code !== "tm_error") throw e;
     const r = await gw.createOrder({ ...body, type: "market" }, u.tm_user_id, requestId);
-    if (r.order_id) log({ level: "warn", requestId, note: "practice preview created an initialized order on a funded wallet; it is never executed" });
+    if (r.order_id) log({ level: "warn", requestId, note: "demo preview created an initialized order on a funded wallet; it is never executed" });
     const qt = r.quote;
     if (!qt?.qty_out || !qt.fee) throw e;
-    const issues = (qt.issues ?? []).filter((i) => !/insufficient balance/i.test(i)); // expected in practice
+    const issues = (qt.issues ?? []).filter((i) => !/insufficient balance/i.test(i)); // expected in demo
     return body.side === "buy"
       ? { qty: qt.qty_out, notional: D(body.qty).minus(qt.fee).toFixed(8), fee: qt.fee, issues }
       : { qty: body.qty, notional: qt.qty_out, fee: qt.fee, issues };
@@ -81,16 +81,16 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     amount = q.times(chosen.price);
   }
   if (amount.lt(1)) throw new AppError(400, "amount_below_minimum", "The minimum is $1.");
-  const cap = mode === "live" ? env.TRADE_CAP_USD : PRACTICE_CAP_USD;
+  const cap = mode === "live" ? env.TRADE_CAP_USD : DEMO_CAP_USD;
   if (input.side === "buy" && amount.gt(cap)) throw new AppError(400, "over_cap", `Up to $${cap} per trade for now.`);
 
   if (input.side === "buy") {
-    const cash = mode === "live" ? await liveUsdc(u, requestId) : await practiceCash(u.id);
-    if (amount.gt(cash)) throw new AppError(409, "insufficient_balance", mode === "live" ? "Not enough USDC in your wallet. Add money first." : "Not enough practice money left for this trade.");
+    const cash = mode === "live" ? await liveUsdc(u, requestId) : await demoCash(u.id);
+    if (amount.gt(cash)) throw new AppError(409, "insufficient_balance", mode === "live" ? "Not enough USDC in your wallet. Add money first." : "Not enough demo money left for this trade.");
     if (mode === "live" && (await liveSpentToday(u.id)).plus(amount).gt(env.DAILY_CAP_USD))
       throw new AppError(400, "over_daily_cap", `Up to $${env.DAILY_CAP_USD} a day for now.`);
-  } else if (mode === "practice" && q!.gt(await practiceHolding(u.id, g.ticker))) {
-    // Practice holdings are per company (any listing); live holdings are checked per listing below.
+  } else if (mode === "demo" && q!.gt(await demoHolding(u.id, g.ticker))) {
+    // Demo holdings are per company (any listing); live holdings are checked per listing below.
     throw new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
   }
 
@@ -111,7 +111,7 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     }
   }
   if (!quote && mode === "live") throw lastError ?? new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
-  const estimated = !quote; // practice only: priced from market data, labelled "estimate"
+  const estimated = !quote; // demo only: priced from market data, labelled "estimate"
   const listing = g.listings.find((l) => l.assetId === picked.assetId)!;
   const reason = picked === chosen ? snap.check.reason
     : `${chosen.symbol} on ${chainName(chosen.chain)} was closest, but True Markets couldn't quote it for you right now. ${picked.symbol} is the next closest (${Math.abs(picked.deviationBps)} bps from the real price).`;
@@ -153,27 +153,27 @@ async function takePreview(u: User, previewId: string) {
 
 const publicId = () => randomBytes(8).toString("base64url").slice(0, 10);
 
-/** Practice: the passkey assertion is checked by the route; book the fill at the real quote. */
-export async function bookPractice(u: User, previewId: string) {
+/** Demo: the passkey assertion is checked by the route; book the fill at the real quote. */
+export async function bookDemo(u: User, previewId: string) {
   const p = await takePreview(u, previewId);
-  if (p.mode !== "practice") throw new AppError(409, "wrong_mode", "This preview is for a live trade.");
+  if (p.mode !== "demo") throw new AppError(409, "wrong_mode", "This preview is for a live trade.");
   const qty = D(p.est_qty), fee = D(p.fee);
   const notional = D(p.quote?.notional ?? (p.side === "buy" ? D(p.amount_usd!).minus(fee) : qty.times(p.reference_price)));
   // Re-check money at booking time (two tabs could race the same balance).
-  if (p.side === "buy" && notional.plus(fee).gt(await practiceCash(u.id))) throw new AppError(409, "insufficient_balance", "Not enough practice money left for this trade.");
-  if (p.side === "sell" && qty.gt(await practiceHolding(u.id, p.ticker))) throw new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
+  if (p.side === "buy" && notional.plus(fee).gt(await demoCash(u.id))) throw new AppError(409, "insufficient_balance", "Not enough demo money left for this trade.");
+  if (p.side === "sell" && qty.gt(await demoHolding(u.id, p.ticker))) throw new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
 
   const id = randomUUID(), pub = publicId(), at = new Date().toISOString();
   const receipt = computeReceipt({
-    publicId: pub, mode: "practice", side: p.side, ticker: p.ticker, name: p.snapshot.name, listing: p.snapshot.listing,
+    publicId: pub, mode: "demo", side: p.side, ticker: p.ticker, name: p.snapshot.name, listing: p.snapshot.listing,
     qty: qty.toString(), notional: notional.toString(), fee: fee.toString(), reference: p.reference_price, snapshot: p.snapshot.listings, at,
     estimated: !p.quote,
   });
   const delta = p.side === "buy" ? notional.plus(fee).neg() : notional.minus(fee);
   await db.transaction(async (tx) => {
     await tx.query(`insert into orders (id, public_id, user_id, preview_id, mode, ticker, asset_id, side, status, receipt, final_at)
-      values ($1,$2,$3,$4,'practice',$5,$6,$7,'complete',$8, now())`, [id, pub, u.id, p.id, p.ticker, p.asset_id, p.side, JSON.stringify(receipt)]);
-    await tx.query(`insert into practice_ledger (user_id, order_id, ticker, asset_id, side, qty, usdc_delta, fee) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
+      values ($1,$2,$3,$4,'demo',$5,$6,$7,'complete',$8, now())`, [id, pub, u.id, p.id, p.ticker, p.asset_id, p.side, JSON.stringify(receipt)]);
+    await tx.query(`insert into demo_ledger (user_id, order_id, ticker, asset_id, side, qty, usdc_delta, fee) values ($1,$2,$3,$4,$5,$6,$7,$8)`,
       [u.id, id, p.ticker, p.asset_id, p.side, (p.side === "buy" ? qty : qty.neg()).toString(), delta.toString(), fee.toString()]);
   });
   return { orderId: id, status: "complete", receipt };
@@ -182,7 +182,7 @@ export async function bookPractice(u: User, previewId: string) {
 /** Live: create the order now (the quote lasts ~2 min); the browser stamps each payload with the passkey. */
 export async function placeLive(u: User, previewId: string, requestId: string) {
   const p = await takePreview(u, previewId);
-  if (p.mode !== "live") throw new AppError(409, "wrong_mode", "This preview is for a practice trade.");
+  if (p.mode !== "live") throw new AppError(409, "wrong_mode", "This preview is for a demo trade.");
   const body: gw.OrderBody = p.side === "buy"
     ? { asset_id: p.asset_id, qty: D(p.amount_usd!).toFixed(2), qty_unit: "quote", side: "buy", type: "market" }
     : { asset_id: p.asset_id, qty: p.qty!, qty_unit: "base", side: "sell", type: "market" };
@@ -217,7 +217,7 @@ export async function executeLive(u: User, id: string, signatures: string[], req
   return refresh(u, id, requestId);
 }
 
-/** Reads the order from True Markets; on a final status, stores the receipt. Practice orders are already final. */
+/** Reads the order from True Markets; on a final status, stores the receipt. Demo orders are already final. */
 export async function refresh(u: User, id: string, requestId: string) {
   const o = await ownOrder(u, id);
   if (FINAL.has(o.status) || !o.tm_order_id) return { orderId: o.id, status: o.status, receipt: o.receipt, failureReason: o.failure_reason };

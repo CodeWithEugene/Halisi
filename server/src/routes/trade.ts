@@ -3,7 +3,7 @@ import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { db } from "../db/client.js";
 import { AppError } from "../lib/http.js";
-import { bookPractice, executeLive, placeLive, preview, publicReceipt, refresh } from "../services/trading.js";
+import { bookDemo, executeLive, placeLive, preview, publicReceipt, refresh } from "../services/trading.js";
 import { AssertionBody, countryGate, intentOptions, requireUser, verifyIntent, type Env } from "./auth.js";
 
 const Amount = z.string().regex(/^\d{1,9}(\.\d{1,8})?$/);
@@ -36,15 +36,15 @@ export const trade = new Hono<Env>()
   .use(async (c, next) => { countryGate(c); await next(); })
   .post("/preview", async (c) => {
     const p = await preview(c.var.user, await body(c, PreviewBody), c.get("requestId"));
-    // Practice approval is a passkey assertion over this preview's challenge; live approval signs the order payloads.
-    return c.json({ ...p, challenge: undefined, approve: p.mode === "practice" ? await intentOptions(c.var.user.id, p.challenge) : null });
+    // Demo approval is a passkey assertion over this preview's challenge; live approval signs the order payloads.
+    return c.json({ ...p, challenge: undefined, approve: p.mode === "demo" ? await intentOptions(c.var.user.id, p.challenge) : null });
   })
-  .post("/practice", async (c) => {
+  .post("/demo", async (c) => {
     const { previewId, response } = await body(c, z.object({ previewId: Id, response: AssertionBody.shape.response }));
     const { rows } = await db.query<{ challenge: string }>("select challenge from previews where id = $1 and user_id = $2", [previewId, c.var.user.id]);
     if (!rows[0]) throw new AppError(404, "not_found", "We couldn't find that preview.");
     await verifyIntent(c.var.user.id, rows[0].challenge, response);
-    return c.json(await bookPractice(c.var.user, previewId), 201);
+    return c.json(await bookDemo(c.var.user, previewId), 201);
   })
   .post("/orders", async (c) => {
     const { previewId } = await body(c, z.object({ previewId: Id }));
