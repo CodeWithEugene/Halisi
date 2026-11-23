@@ -16,7 +16,7 @@ The web app has **every feature of the Android app**: the same screens (IDs from
 │ Home    │  Karibu, Wanjiru · $1,250.00 · +1.2% today      [Buy] [Add money] [Mshauri]    │
 │ Markets ├──────────────────────────────┬────────────────────────────────────────────────┤
 │ Mshauri │  Holdings (table, 8 cols)    │  Real-price watch (badges)                     │
-│ Portf.  │  Latest receipts             │  Market status · Practice banner               │
+│ Portf.  │  Latest receipts             │  Market status · Demo banner               │
 │ Account │                              │                                                │
 └─────────┴──────────────────────────────┴────────────────────────────────────────────────┘
 ```

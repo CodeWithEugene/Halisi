@@ -27,7 +27,7 @@ export function Login() {
     setBusy(true); setError(null);
     const err = await action();
     setBusy(false);
-    if (!err) return navigate("/", { replace: true });
+    if (!err) return navigate(tab === "create" ? "/?welcome=1" : "/", { replace: true });
     if (err.code === "exists") setTab("signin");
     if (err.code === "country_restricted") return navigate("/restricted", { replace: true });
     setError(err);
@@ -54,7 +54,7 @@ export function Login() {
         <ul className="brand-points">
           <li>No passwords, no seed phrase</li>
           <li>Nobody can move your money alone, not even us</li>
-          <li>Practise free with $1,000 of pretend money</li>
+          <li>Try it free in demo mode with $1,000 of pretend money</li>
         </ul>
       </aside>
 

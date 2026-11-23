@@ -77,7 +77,7 @@ interface Signer {
   mode: "passkey" | "device";
   register(options): Promise<PasskeyAttestation | { signerPublicKey: string }>;
   stamp(payload: string): Promise<string>;      // live/paper: returns the True Markets signature entry
-  assert(challenge: string): Promise<Assertion>; // practice: user-intent proof
+  assert(challenge: string): Promise<Assertion>; // demo: user-intent proof
 }
 ```
 - **Web (`signer.web.ts`):** `@simplewebauthn/browser` for register/assert; `@turnkey/webauthn-stamper` (`rpId: "halisi.codewitheugene.top"`) for `stamp`. Device-key fallback: `@turnkey/indexed-db-stamper`.
@@ -124,4 +124,4 @@ npx eas build -p android --profile preview
 - [ ] APK built and uploaded (GitHub release + link on the marketing `/download` page).
 - [ ] Web export deployed under `/app`; `noindex` on app routes.
 - [ ] Icons and splash from `branding/logo/` (adaptive icon foreground and background).
-- [ ] Practice / Paper / Live labelled on every money screen.
+- [ ] Demo / Paper / Live labelled on every money screen.

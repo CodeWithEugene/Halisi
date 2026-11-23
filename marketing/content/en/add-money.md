@@ -25,7 +25,7 @@ There is no direct M-Pesa button yet. Today's routes include peer-to-peer market
 - **Direct M-Pesa funding is on our roadmap.** [Join the waitlist](mailto:eugenegabriel.ke@gmail.com?subject=M-Pesa%20waitlist)
 
 ## When it arrives
-Halisi shows "Deposit received" and switches your account from Practice to **Live**. You can buy immediately.
+Halisi shows "Deposit received" and switches your account from Demo to **Live**. You can buy immediately.
 
 ## Taking money out
 Send USDC from your wallet to any Solana address, approved with your fingerprint. You can always leave.

@@ -8,7 +8,7 @@ It solves the five problems in [the-problem.md](the-problem.md). It is built for
 > **Constraint (23 Nov): the team has no trading funds.** Everything that needs no money is fully real: passkey-controlled Gateway wallets, the catalog, the Real-Price Check, restrictions, deposit addresses and balances. Every trade runs in one of three **modes**, chosen automatically per user:
 > - **Live:** the wallet holds USDC → a real order, signed with the user's passkey and executed on-chain. It works for any judge who sends $1 to their own Halisi wallet.
 > - **Paper:** True Markets' UAT sandbox → test USDC via `POST /paper/deposits` → the same signed flow with no real money. Switched on by env as soon as UAT is reachable; it was down on 23 Nov.
-> - **Practice:** unfunded wallet on production → True Markets returns a **real quote-only response** for the exact listing and size (`order_id` empty, `quote.qty_out` and `fee` real, no payloads). Halisi books the fill to a clearly labelled practice balance ($1,000 virtual USDC) and issues a **Practice Receipt** built from that real quote and real market data.
+> - **Demo:** unfunded wallet on production → True Markets returns a **real quote-only response** for the exact listing and size (`order_id` empty, `quote.qty_out` and `fee` real, no payloads). Halisi books the fill to a clearly labelled demo balance ($1,000 virtual USDC) and issues a **Demo Receipt** built from that real quote and real market data.
 >
 > We also ask True Markets for hackathon test funds or UAT access (message draft in the phases doc, Phase 0).
 
@@ -55,7 +55,7 @@ It solves the five problems in [the-problem.md](the-problem.md). It is built for
 1. **"Receive USDC"**: a QR code plus the address for USDC on Solana (the cheapest route). A big "only send on Solana" warning, and a live balance watcher (`GET /v1/gateway/balances`, polled) that celebrates arrival.
 2. **"Ask family abroad to fund me"**: a shareable link and WhatsApp message with the address, network and a 3-step "how to send USDC from Coinbase/Cash App/Kraken" guide. Diaspora remittances are more than $5B a year and over 50% come from the U.S.
 3. **"From M-Pesa"**: honest guidance on M-Pesa → USDC routes, with risk notes. A **ramps button** (`POST /v1/gateway/ramps`, PAYPAL/COINBASE/APPLE_PAY/GOOGLE_PAY) appears only if our Day-1 test shows it works for our users. Licensed M-Pesa partners (e.g. Kotani Pay) are on the roadmap.
-- **Practice balance:** every new account starts with $1,000 of *practice* USDC (a ledger in Halisi's DB, always labelled "Practice"). The first real USDC deposit switches the account to **Live**. Practice holdings stay in a separate, visibly marked section and never mix with real balances. With no funds there is no treasury and no Judge Gift, so the **server never signs anything**.
+- **Demo balance:** every new account starts with $1,000 of *demo* USDC (a ledger in Halisi's DB, always labelled "Demo"). The first real USDC deposit switches the account to **Live**. Demo holdings stay in a separate, visibly marked section and never mix with real balances. With no funds there is no treasury and no Judge Gift, so the **server never signs anything**.
 
 ### Step 3: Discover and decide (stock page)
 - Price chart: candles from market data.
@@ -68,8 +68,8 @@ It solves the five problems in [the-problem.md](the-problem.md). It is built for
 
 ### Step 4: Buy (amount → preview → Face ID → done)
 1. The user enters **KSh or $** (KSh shown as a hint at a fixed reference rate; orders are in USDC). Minimum $1.
-2. **Preview**: the server prices the order. In practice mode, and for any unfunded wallet, `POST /v1/gateway/orders` returns a quote-only response that moves nothing. In live and paper modes it uses `POST /v1/gateway/quotes` with the user header, or create-order without execute. It shows estimated shares (`qty_out`), fee, the **expected price vs consensus** in basis points, and any `quote.issues`. A 🔴 badge adds an explicit "I understand" step.
-   - **Practice confirm:** Face ID still approves (a WebAuthn assertion over the order hash, verified server-side), so the UX is identical. The fill is booked at the real quote's `qty_out` and fee. Practice **sells** are priced from the listing's live market price minus the fee rate seen on the last real quote, labelled "estimate".
+2. **Preview**: the server prices the order. In demo mode, and for any unfunded wallet, `POST /v1/gateway/orders` returns a quote-only response that moves nothing. In live and paper modes it uses `POST /v1/gateway/quotes` with the user header, or create-order without execute. It shows estimated shares (`qty_out`), fee, the **expected price vs consensus** in basis points, and any `quote.issues`. A 🔴 badge adds an explicit "I understand" step.
+   - **Demo confirm:** Face ID still approves (a WebAuthn assertion over the order hash, verified server-side), so the UX is identical. The fill is booked at the real quote's `qty_out` and fee. Demo **sells** are priced from the listing's live market price minus the fee rate seen on the last real quote, labelled "estimate".
 3. **Confirm with Face ID**:
    - the server `POST /v1/gateway/orders` (`asset_id`, `qty`, `qty_unit: "quote"`, `side: "buy"`, `type: "market"`) and **stores `venue`, `route_reason`, `quote` from the create response** (only available there);
    - the browser signs each `payload` with the passkey (`@turnkey/webauthn-stamper`, challenge = payload digest);
@@ -124,7 +124,7 @@ Generated for every filled order and kept forever at `/r/{publicId}` (shareable,
 
 ## 4. The judge path (the first lines of the README and the video)
 1. Open the demo link on a phone and tap **"Try it"**: Face ID → a **real** True Markets user with real Solana + EVM wallets is created (visible in our org's dashboard).
-2. Buy $10 of Apple in **practice mode**: the price is a real True Markets quote. Read the Practice Receipt (reference price, listings snapshot, fee, route) and share it.
+2. Buy $10 of Apple in **demo mode**: the price is a real True Markets quote. Read the Demo Receipt (reference price, listings snapshot, fee, route) and share it.
 3. Ask Mshauri for a plan and approve one card with Face ID.
 4. **Go live (optional, $1):** send ≥$1 USDC on Solana to the wallet address on the Fund screen. The account flips to Live, and the same buy now signs a real payload with your passkey and executes on-chain, giving a receipt with a Solscan link.
 5. Verify the integration in the README's "Verify the Gateway integration" table (feature → endpoint → file → test).
@@ -134,7 +134,7 @@ Generated for every filled order and kept forever at `/r/{publicId}` (shareable,
 - **Direct M-Pesa integration.** It needs a licensed partner. Roadmap.
 - **Chama Circles** (group investing with M-of-N passkey approvals). This is our *next* feature, described in the pitch deck, not built in 6 days.
 - **Custody of anything.** No pooled funds, no server keys for user wallets.
-- **Hidden simulation.** Practice trades are always labelled. They are priced by real True Markets quotes and never shown as real fills. Live and paper modes use the real signed flow.
+- **Hidden simulation.** Demo trades are always labelled. They are priced by real True Markets quotes and never shown as real fills. Live and paper modes use the real signed flow.
 
 ## 6. Why this wins, against each criterion and each rival
 
@@ -144,7 +144,7 @@ Generated for every filled order and kept forever at `/r/{publicId}` (shareable,
 | Production readiness | Real passkey wallets; live signing path (mock-tested; paper/live when funded); token cache; `quote_stale`/503/429 handling; tests; EU region | Strong (248 tests) | No execute, no tests |
 | Uniqueness | Receipts proving price, user-held passkey wallets, emerging-market focus, AI-with-guardrails | Savings locks; **one server key controls all wallets** | Plain-language leverage |
 | Sponsor integration depth | Passkey users (Account API new), orders + `route_reason`, portfolio, transactions, restrictions, market data, transfers, (ramps) | Wide, server-signed | Quotes only |
-| Demo / completeness | Judge path in 60 s with no money (real wallet + real-quote practice receipts), optional $1 live path, video, deck, 100% DevSpot fields | Needs a real deposit | Broken demo |
+| Demo / completeness | Judge path in 60 s with no money (real wallet + real-quote demo receipts), optional $1 live path, video, deck, 100% DevSpot fields | Needs a real deposit | Broken demo |
 
 Our honest edge over Stow: **(1)** judges can actually try it; **(2)** we use the newest Gateway capability (passkey users, shipped 10 Nov), which also fixes Stow's central-key weakness; **(3)** we turn True Markets' headline marketing ("best execution report") into a product feature with real data; **(4)** a real market with a real story, not a niche.
 
@@ -160,7 +160,7 @@ Our honest edge over Stow: **(1)** judges can actually try it; **(2)** we use th
 |---|---|---|
 | Passkey users are new (10 Nov) and undocumented | Create a Gateway user with a `passkey` attestation from a localhost test page; confirm wallets come back | Device-key mode (`signer_public_key` from `@turnkey/indexed-db-stamper`). The story barely changes ("only your device can sign") |
 | Signing and executing can't be proven without funds | Unit and integration tests against the mock Gateway using the exact stamp formats; UAT re-checked daily; ask True Markets for test funds | Live mode ships tested-but-unproven, stated honestly in the README; judges with $1 can prove it themselves |
-| Quote-only response for unfunded wallets (spec, not yet observed) | One create-order for an unfunded user → expect `order_id: ""` + `quote.qty_out` + `issues` | Price practice fills from market data (consensus × size, fee estimate), labelled "estimate" |
+| Quote-only response for unfunded wallets (spec, not yet observed) | One create-order for an unfunded user → expect `order_id: ""` + `quote.qty_out` + `issues` | Price demo fills from market data (consensus × size, fee estimate), labelled "estimate" |
 | Ramps | One ramp create for a test user; inspect `redirect_url`; do not pay | Hide ramps |
 
 **Why I am confident:**
@@ -170,7 +170,7 @@ Our honest edge over Stow: **(1)** judges can actually try it; **(2)** we use th
 - The problem is backed by our own measurements, not just quotes.
 
 **Resolved (23 Nov):**
-- no real-money budget: Practice mode, with Paper (UAT) when it is up and Live for anyone who funds their own wallet;
+- no real-money budget: Demo mode, with Paper (UAT) when it is up and Live for anyone who funds their own wallet;
 - the Anthropic key is in `.env`;
 - Mshauri uses `claude-haiku-5-5`.
 

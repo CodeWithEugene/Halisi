@@ -49,7 +49,7 @@ Folders not yet created are planned; create them exactly where shown. The script
 - **Docs.** Update the architecture or phases doc in the same change when reality diverges. README stays the judge-facing entry point.
 
 ## True Markets Gateway: rules that keep money safe
-- **The team has no trading funds; production has no test mode.** Work in **practice mode** (unfunded wallets: create-order returns a quote-only response, booked to `practice_ledger`) and **paper mode** (UAT, when reachable). Automated tests use only the mock Gateway (`server/test/mock-gateway.ts`). Free live calls are logged to `docs/evidence/api-checks.md`. A real-money step needs `CONFIRM_REAL_MONEY=yes` **and a human's go-ahead in chat**, keeps amounts ≤ $2, and is logged to `docs/evidence/real-trades.md`.
+- **The team has no trading funds; production has no test mode.** Work in **demo mode** (unfunded wallets: create-order returns a quote-only response, booked to `demo_ledger`) and **paper mode** (UAT, when reachable). Automated tests use only the mock Gateway (`server/test/mock-gateway.ts`). Free live calls are logged to `docs/evidence/api-checks.md`. A real-money step needs `CONFIRM_REAL_MONEY=yes` **and a human's go-ahead in chat**, keeps amounts ≤ $2, and is logged to `docs/evidence/real-trades.md`.
 - **Claude:** Mshauri uses `claude-haiku-5-5` at effort `low` (the user's cost choice). Stay on this model unless the user changes it. Tests stub the SDK.
 - **Token:** mint the org token through `gateway/token.ts` only (cached, single-flight, re-minted under 5 min). Token minting is limited to 30/min per IP.
 - **User routes:** send `TM-On-Behalf-Of: <tm_user_id>`. Org-wide routes (create user, org transactions) send no header.
@@ -66,4 +66,4 @@ Folders not yet created are planned; create them exactly where shown. The script
 ## Product guardrails (also enforced in code)
 - The AI (Mshauri) proposes plans through the guard in `server/src/ai/guard.ts`. It has no tool that places orders; every order is approved and signed by the user.
 - No leverage or perps. Per-trade and daily caps come from env. Disclosures show before the first trade: prototype, not a share, no Kenyan investor protection.
-- Every trade shows its mode (`practice` / `paper` / `live`) on screen, in receipts and in share images. Practice fills are priced only from real True Markets quotes or market data, and are labelled "estimate" where we estimate.
+- Every trade shows its mode (`demo` / `paper` / `live`) on screen, in receipts and in share images. Demo fills are priced only from real True Markets quotes or market data, and are labelled "estimate" where we estimate.

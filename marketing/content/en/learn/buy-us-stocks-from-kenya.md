@@ -59,6 +59,6 @@ schema: [Article, BreadcrumbList, FAQPage]
 | Price proof per trade | No | No | No | **Yes** |
 
 ## Which should you choose?
-If you want real shares and a regulator's protection, a licensed local app or broker is safer. If you want self-custody, $1 slices and proof of price, try Halisi, starting in practice mode.
+If you want real shares and a regulator's protection, a licensed local app or broker is safer. If you want self-custody, $1 slices and proof of price, try Halisi, starting in demo mode.
 
 **Sources:** App Store listings and fee pages (Nov 2026); Nigeria SEC notice on foreign-stock apps (Apr 2021); The Star on stock perpetuals (Nov 2025).

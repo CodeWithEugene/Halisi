@@ -69,7 +69,7 @@ npm test
 npm run typecheck && npm run build
 ```
 Automated tests never touch real money; they run against a mock Gateway. Trades run in one of three modes:
-- **Practice:** unfunded wallet. Real True Markets quotes, booked to a labelled practice balance.
+- **Demo:** unfunded wallet. Real True Markets quotes, booked to a labelled demo balance.
 - **Paper:** the True Markets UAT sandbox, when it is reachable.
 - **Live:** the wallet holds USDC. Real signed orders.
 

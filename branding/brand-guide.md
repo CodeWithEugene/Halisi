@@ -52,7 +52,7 @@ Why these three:
 |---|---|---|---|
 | `gain` | #15803D (5.0:1) | #4ADE80 (10.7:1) | Price up, P&L positive, 🟢 Real-Price badge |
 | `loss` | #C62828 (5.6:1) | #FF6B6B (6.7:1) | Price down, errors, 🔴 badge |
-| `warn` | #B45309 (5.0:1) | #FBBF24 (11.2:1) | Market closed, 🟡 badge, practice-mode notices |
+| `warn` | #B45309 (5.0:1) | #FBBF24 (11.2:1) | Market closed, 🟡 badge, demo-mode notices |
 
 Gains and losses always carry a sign (+/−) and an arrow, never colour alone.
 
@@ -97,4 +97,4 @@ Regenerate every SVG with `python3 -I branding/tools/build_logo.py` (needs `font
 - Elevation: flat, with no drop shadows. Separate layers with colour (sheet on band) or a 1 px `line`.
 
 ## 6. Voice
-Plain, warm, exact. Numbers first. Short sentences. English with natural Swahili touches ("Karibu", "Mshauri", "Halisi"), never forced. We say "tokenized stock", never "share". We say "practice", never "fake". We never promise returns.
+Plain, warm, exact. Numbers first. Short sentences. English with natural Swahili touches ("Karibu", "Mshauri", "Halisi"), never forced. We say "tokenized stock", never "share". We say "demo", never "fake". We never promise returns.

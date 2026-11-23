@@ -23,7 +23,7 @@ server/src/
 ├── env.ts          zod-parsed environment (the only place that reads process.env)
 ├── gateway/        True Markets client: token.ts, client.ts, errors.ts, schemas.ts
 ├── market/         catalog.ts (assets, grouping), prices.ts, realprice.ts
-├── services/       users, trading (mode selection), practice, receipts, geo, limits
+├── services/       users, trading (mode selection), demo, receipts, geo, limits
 ├── ai/             planner.ts, prompt.ts, plan-schema.ts, guard.ts
 ├── routes/         auth, markets, trade, portfolio, fund, receipts, mshauri, admin, health
 ├── db/             schema.ts, client.ts, migrations/
@@ -63,10 +63,10 @@ export const markets = new Hono<Env>()
 - Response parsing: zod schemas with `.passthrough()` for only the fields we read.
 - Base URL from `TM_API_BASE` (production, or UAT for paper mode).
 
-## 7. Trade modes (`services/trading.ts`, `services/practice.ts`)
-`modeFor(user)` → `paper` (UAT base URL) · `live` (wallet holds USDC) · `practice` (unfunded wallet on production).
+## 7. Trade modes (`services/trading.ts`, `services/demo.ts`)
+`modeFor(user)` → `paper` (UAT base URL) · `live` (wallet holds USDC) · `demo` (unfunded wallet on production).
 - **Live/paper:** create order → persist `venue`, `route_reason`, `quote`, snapshot → return payloads → the device signs → execute → poll → receipt.
-- **Practice:** a quote-only create-order (`order_id: ""`) → the device returns a WebAuthn assertion over `sha256(previewId|amount|assetId)` → verify → `practice_ledger` row → receipt with `mode: "practice"`.
+- **Demo:** a quote-only create-order (`order_id: ""`) → the device returns a WebAuthn assertion over `sha256(previewId|amount|assetId)` → verify → `demo_ledger` row → receipt with `mode: "demo"`.
 
 ## 8. Auth
 - Registration options/verify via `@simplewebauthn/server` with `rpID = RP_ID` and expected origins `[RP_ORIGIN, android:apk-key-hash:<sha256>]`. The Android origin uses the app's signing-key hash.

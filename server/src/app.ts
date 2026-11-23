@@ -3,7 +3,11 @@ import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
 import { origins } from "./env.js";
 import { AppError, log, onError } from "./lib/http.js";
+import { account } from "./routes/account.js";
 import { auth, currentUser, type Env } from "./routes/auth.js";
+import { markets } from "./routes/markets.js";
+import { mshauri } from "./routes/mshauri.js";
+import { receipts, trade } from "./routes/trade.js";
 
 // shortcut: per-instance memory rate limit, resets on restart; use a shared store before real traffic.
 const hits = new Map<string, number[]>();
@@ -36,9 +40,15 @@ export const app = new Hono<Env>().basePath("/api")
   .get("/me", async (c) => {
     const user = await currentUser(c);
     if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");
-    return c.json({ id: user.id, displayName: user.display_name, wallets: user.wallets, createdAt: user.created_at });
+    return c.json({ id: user.id, displayName: user.display_name, wallets: user.wallets, mode: user.mode, createdAt: user.created_at });
   })
+  .use("/trade/*", rateLimit(30))
   .route("/auth", auth)
+  .route("/", markets)
+  .route("/", receipts)
+  .route("/trade", trade)
+  .route("/mshauri", mshauri)
+  .route("/", account)
   .notFound((c) => c.json({ error: { code: "not_found", message: "Not found.", requestId: c.get("requestId") } }, 404))
   .onError(onError);
 

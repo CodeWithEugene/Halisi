@@ -44,6 +44,6 @@ Not yet. Halisi is a prototype. A Kenyan launch needs a VASP/CMA licence, and th
 **What are the fees?** Halisi: $0 during the prototype. Trading fees are shown before you approve. See [Pricing](/pricing).
 **How do I withdraw?** Send USDC to any Solana address, approved with your fingerprint.
 
-## Practice mode and Mshauri
-**What is practice mode?** $1,000 of pretend USDC to learn with. Prices come from real True Markets quotes; no real money moves.
+## Demo mode and Mshauri
+**What is demo mode?** $1,000 of pretend USDC to learn with. Prices come from real True Markets quotes; no real money moves.
 **Is Mshauri financial advice?** No. It's an educational planner. You approve every trade yourself.

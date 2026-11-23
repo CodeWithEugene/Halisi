@@ -1,6 +1,6 @@
 # Solution architecture: Halisi
 
-How [my-solution.md](my-solution.md) is built. It is optimised for **six days, a small team plus coding agents, zero trading funds (practice/paper/live modes), and judges with phones**. Every choice below is the smallest that fully works. The alternatives we rejected are noted in one line each.
+How [my-solution.md](my-solution.md) is built. It is optimised for **six days, a small team plus coding agents, zero trading funds (demo/paper/live modes), and judges with phones**. Every choice below is the smallest that fully works. The alternatives we rejected are noted in one line each.
 
 ---
 
@@ -41,9 +41,9 @@ flowchart LR
 |---|---|---|---|---|
 | `live` | `TM_API_BASE` is production and the user's wallet holds USDC | Real quote | Browser signer stamps the payloads → `POST /orders/{id}/execute` | True Markets (real on-chain fill) |
 | `paper` | `TM_API_BASE` = UAT (`api.uat.truemarkets.co`), wallets topped up via `POST /v1/gateway/paper/deposits` | UAT quote | Same as live | True Markets UAT |
-| `practice` | Production and the wallet is unfunded | Real **quote-only** create-order response (`order_id: ""`, `quote.qty_out`, `fee`, `issues`) | WebAuthn assertion over the order hash (user intent); no True Markets execute | `practice_ledger` in our DB, always labelled |
+| `demo` | Production and the wallet is unfunded | Real **quote-only** create-order response (`order_id: ""`, `quote.qty_out`, `fee`, `issues`) | WebAuthn assertion over the order hash (user intent); no True Markets execute | `demo_ledger` in our DB, always labelled |
 
-`services/trading.ts` picks the mode per request (`modeFor(user)` reads env and the live balance), and the UI shows it on every screen. Practice receipts carry `mode: "practice"` and a watermark.
+`services/trading.ts` picks the mode per request (`modeFor(user)` reads env and the live balance), and the UI shows it on every screen. Demo receipts carry `mode: "demo"` and a watermark.
 - **True Markets / Turnkey:** co-signs only transactions that True Markets built for orders and transfers we placed. A leaked org key alone cannot move user funds, and neither can a leaked passkey alone.
 
 ## 2. Technology choices
@@ -90,7 +90,7 @@ Exact versions are pinned in `package-lock.json` at scaffold time. Use only stab
 │   │   ├── env.ts            zod-parsed env (fails fast)
 │   │   ├── gateway/          client.ts (fetch wrapper, retries), token.ts (cache), errors.ts, schemas.ts
 │   │   ├── market/           catalog.ts (assets + grouping), prices.ts, realprice.ts
-│   │   ├── services/         users.ts, trading.ts (mode selection), practice.ts, receipts.ts, geo.ts, limits.ts
+│   │   ├── services/         users.ts, trading.ts (mode selection), demo.ts, receipts.ts, geo.ts, limits.ts
 │   │   ├── ai/               planner.ts, prompt.ts, plan-schema.ts, guard.ts
 │   │   ├── routes/           auth.ts, markets.ts, trade.ts, portfolio.ts, fund.ts, receipts.ts, mshauri.ts, admin.ts, health.ts
 │   │   ├── db/               schema.ts, client.ts (Neon | PGlite), migrations/
@@ -112,7 +112,7 @@ Exact versions are pinned in `package-lock.json` at scaffold time. Use only stab
 | `orders` | `id`, `tm_order_id`, `user_id`, `asset_id`, `group_ticker`, `side`, `qty`, `qty_unit`, `status`, `venue`, `route_reason`, `quote` (jsonb), `price_snapshot` (jsonb: consensus + every listing at create), `reference_price`, `executed_qty`, `executed_vwap`, `fee`, `tx_hash`, `explorer_url`, `failure_reason`, `plan_item_id?`, `created_at`, `final_at` | `route_reason` and `quote` exist **only** on the create response, so persist them immediately |
 | `receipts` | `public_id` (10-char nanoid), `order_id`, `computed` (jsonb: slippage_bps, vs_best, vs_worst, …), `created_at` | Public, no PII |
 | `plans` / `plan_items` | goal, `plan` (jsonb, validated), `expires_at`, `status`; item → asset, amount, rationale, `order_id?` | Mshauri audit trail |
-| `practice_ledger` | `user_id`, `group_ticker`, `asset_id`, `side`, `qty`, `usdc_delta`, `fee`, `quote` (jsonb, the real True Markets quote), `assertion_id`, `created_at` | Practice fills; balances are sums over this table (starting credit 1000 USDC). `orders.mode` = `live`\|`paper`\|`practice` |
+| `demo_ledger` | `user_id`, `group_ticker`, `asset_id`, `side`, `qty`, `usdc_delta`, `fee`, `quote` (jsonb, the real True Markets quote), `assertion_id`, `created_at` | Demo fills; balances are sums over this table (starting credit 1000 USDC). `orders.mode` = `live`\|`paper`\|`demo` |
 | `audit_log` | `ts`, `user_id?`, `action`, `detail` (jsonb), `tm_request_id?` | Every money action and AI proposal |
 | `api_keys` | `id`, `user_id`, `name`, `prefix`, `hash` (SHA-256), `scopes[]`, `mode` (`live`\|`test`), `expires_at`, `last_used_at`, `revoked_at` | Developer API keys, created only after a passkey assertion; shown once |
 | `proposals` | `id`, `api_key_id`, `user_id`, `ticker`, `side`, `amount_usd`, `note`, `status`, `order_id?`, `idempotency_key`, `expires_at` | Developer/agent order proposals awaiting the user's passkey approval |
@@ -202,11 +202,13 @@ sequenceDiagram
   The client receives only guarded plans. The AI has **no tools that place orders**. Order cards go through the normal §5.2 flow and the user's own signature.
 - Prompt caching: a stable system prompt first (rules, schema guidance, universe list sorted deterministically); volatile prices and the goal go in the user message after the breakpoint.
 
-### 5.6 Practice trade (no funds)
+### 5.6 Demo trade (no funds)
 1. Preview: `POST /v1/gateway/orders` for the unfunded user → `order_id: ""`, `quote{qty, qty_out, fee, fee_asset, issues}` (spec: "the response is quote-only"). Store the quote with the preview.
-2. Confirm: the browser runs a WebAuthn **assertion** whose challenge is `sha256(previewId + amount + asset_id)`. The server verifies it (`@simplewebauthn/server`) and books a `practice_ledger` row at the real quote. Practice balance is checked; no True Markets call moves anything.
-3. Receipt: the same `computeReceipt`, with `reference` = consensus at preview, `fill` = notional / qty_out, `mode: "practice"`, no tx link, watermark.
-4. Practice sell: listing price from market data × qty, minus the fee rate from the most recent real quote for that listing, labelled "estimate".
+2. Confirm: the browser runs a WebAuthn **assertion** whose challenge is `sha256(previewId + amount + asset_id)`. The server verifies it (`@simplewebauthn/server`) and books a `demo_ledger` row at the real quote. Demo balance is checked; no True Markets call moves anything.
+3. Receipt: the same `computeReceipt`, with `reference` = consensus at preview, `fill` = notional / qty_out, `mode: "demo"`, no tx link, watermark.
+4. Demo sell: listing price from market data × qty, minus the fee rate from the most recent real quote for that listing, labelled "estimate".
+
+**As built (23 Nov):** preview first tries `POST /v1/gateway/quotes` (never creates an order). With our org token it returns **403 `permission_denied`** for DeFi stock listings (it quotes the CeFi listings), so demo falls back to the quote-only create-order above, then to the next-closest listing (the preview's reason says so), then to a market-data estimate labelled "estimate". Sells use the same quote path (`qty_unit: "base"`). Market data per listing comes from `/v1/defi/market/assets/candles` (the batch endpoint rejects Gateway asset ids), at most 6 requests in flight, served stale-while-revalidate; charts have their own endpoint (`GET /api/markets/:ticker/chart`) so a slow chart never delays the Real-Price Check. "Practice mode" was renamed **demo mode** on 23 Nov (user decision): mode value `demo`, table `demo_ledger`, env `DEMO_START_USD`, route `POST /api/trade/demo`.
 
 ## 6. True Markets integration layer (`server/gateway/`)
 
@@ -246,7 +248,7 @@ sequenceDiagram
 - **Region check (Phase 0):** a deploy-time smoke test calls `GET /v1/gateway/assets/availability` from the function and asserts that stocks are allowed. Do the same locally before the demo.
 - Env vars (all in `.env.example`):
   - `TM_API_BASE`, `TM_KEY_FILE` | `TM_ORG_KEY_JSON`;
-  - `PRACTICE_START_USD` (default 1000), `AI_DAILY_PLAN_CAP`;
+  - `DEMO_START_USD` (default 1000), `AI_DAILY_PLAN_CAP`;
   - `DATABASE_URL` (unset → PGlite at `.data/`);
   - `SESSION_SECRET`, `RP_ID`, `RP_ORIGIN`;
   - `SIGNER_MODE` (`passkey`|`device`);
@@ -290,5 +292,5 @@ Mounted at `/api/v1` (OpenAPI 3.1 generated from the zod route schemas with `@ho
 | Holdings | `GET /v1/gateway/balances`, `GET /v1/gateway/portfolio` | `routes/portfolio.ts` |
 | History | `GET /v1/gateway/transactions`, org `…/transactions/stats` | `routes/portfolio.ts`, `routes/admin` |
 | Transfers (send-out, stretch) | `POST /v1/gateway/transfers`, `/transfers/{id}/execute` | `services/trading.ts` |
-| Paper funding (UAT only) | `POST /v1/gateway/paper/deposits` | `services/practice.ts` (paper top-up) |
+| Paper funding (UAT only) | `POST /v1/gateway/paper/deposits` | `services/demo.ts` (paper top-up) |
 | Ramps (if verified) | `POST /v1/gateway/ramps`, `GET /ramps/{id}` | `routes/fund.ts` |

@@ -65,7 +65,7 @@ Status key: **built** = in code now · **planned** = designed, built with its fe
 | State | Code from server / True Markets | User sees |
 |---|---|---|
 | Quote went stale | `quote_stale` | "The price moved. Here's the new one." → re-preview |
-| Not enough money | `insufficient_balance` / empty `order_id` | `quote.issues` in plain words → Add money / Practice |
+| Not enough money | `insufficient_balance` / empty `order_id` | `quote.issues` in plain words → Add money / Demo |
 | Below minimum | `amount_below_minimum` | Inline under the amount field |
 | Order already sent | `already_submitted` | Go to the order's progress screen |
 | Order closed | `order_not_open` | "This order is finished." → receipt |

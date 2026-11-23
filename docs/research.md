@@ -117,7 +117,7 @@ Both submitted projects show `project_completion_rate: 90`. Neither has a pitch 
 ### Stow: the one to beat
 Savings goals and "budgets that pay you", where the app **refuses to sign** Gateway payloads that would break the user's plan.
 - **Strong**: about 19k LOC; 22 commits from 5–20 Nov; about 248 tests, including a signing guard tested against a mock Gateway; bigint money maths; token cache with single-flight minting; full error envelope handling; 503 retry on user creation; unknown-outcome handling after execute; **real mainnet trades**; Claude plus the True Markets Market Data MCP for "Ask Stow"; GSAP landing page; hosted in **Vercel `dub1` (Dublin)**, moved there after UK IPs were refused for stocks.
-- **Weak**: **judges cannot try it without Google sign-in and real USDC**; no hosted practice mode; funding is crypto deposit only (no ramps); **one server signer key controls every user's wallet**, cannot be rotated, and KMS is "later" on their roadmap; no passkeys; no perps; the AI answers questions but cannot act; narrow savings niche; web only, not a PWA.
+- **Weak**: **judges cannot try it without Google sign-in and real USDC**; no hosted demo mode; funding is crypto deposit only (no ramps); **one server signer key controls every user's wallet**, cannot be rotated, and KMS is "later" on their roadmap; no passkeys; no perps; the AI answers questions but cannot act; narrow savings niche; web only, not a PWA.
 
 ### moduwallet: weak
 Mobile-first PWA for tokenized stocks and perps with plain-language leverage and 6 languages.
