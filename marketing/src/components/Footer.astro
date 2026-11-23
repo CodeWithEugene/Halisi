@@ -36,7 +36,8 @@ import Skyline from "./Skyline.astro";
     .top { grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
     .brand { grid-column: auto; text-align: start; margin-inline: 0; max-width: 360px; }
   }
-  .brand img { block-size: 38px; inline-size: auto; margin-bottom: 16px; }
+  .brand img { display: block; block-size: 38px; inline-size: auto; margin: 0 auto 16px; }
+  @media (min-width: 1024px) { .brand img { margin-inline: 0; } }
   .site-footer a:focus-visible { outline-color: var(--lime); }
   .muted-dark { color: rgb(255 255 255 / 0.88); }
   .contact a { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
@@ -47,5 +48,6 @@ import Skyline from "./Skyline.astro";
   ul a:hover { color: #fff; text-decoration: underline; }
   .disclaimer { margin: 48px auto 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.88); font-size: 14px; max-width: 110ch; text-align: center; }
   .fine { color: rgb(255 255 255 / 0.88); font-size: 13px; text-align: center; }
-  .footer-sky { margin-top: clamp(40px, 6vw, 80px); line-height: 0; margin-bottom: -1px; }
+  /* Indigo behind the SVG's bottom edge: at fractional heights its anti-aliased last row otherwise blends with the dark page into a visible seam. */
+  .footer-sky { margin-top: clamp(40px, 6vw, 80px); line-height: 0; margin-bottom: -1px; background: linear-gradient(transparent calc(100% - 6px), var(--indigo) 0); }
 </style>
