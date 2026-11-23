@@ -5,19 +5,18 @@
 /* Curved inner edge: right corners on desktop, bottom corners when the panel sits on top. */
 .login-brand { border-end-start-radius: 40px; border-end-end-radius: 40px; color: #fff; padding: clamp(24px, 4vw, 56px); display: flex; flex-direction: column; gap: 28px; }
 .brand-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; align-self: start; }
-.brand-logo > img { block-size: 28px; inline-size: auto; }
-.brand-logo picture img { display: block; background: #fff; border-radius: 16px; padding: 4px; } /* the Indigo mark needs a light tile on Indigo */
+.brand-logo img { display: block; block-size: 44px; inline-size: auto; }
 .brand-logo:focus-visible { outline-color: var(--lime); }
-.brand-copy { display: grid; gap: 12px; max-inline-size: 34ch; }
+.brand-copy { display: grid; gap: 16px; max-inline-size: 620px; }
 .brand-copy h2 { white-space: nowrap; }
-.brand-copy h2 { font-size: clamp(36px, 5vw, 64px); font-weight: 800; }
-.brand-copy p { font-size: clamp(17px, 1.6vw, 20px); color: rgb(255 255 255 / .9); }
-.proof-card { margin: 0; background: var(--lime); color: var(--ink); border-radius: var(--radius-m); padding: 20px 22px; max-inline-size: 380px; }
+.brand-copy h2 { font-size: clamp(36px, 5.4vw, 80px); font-weight: 800; }
+.brand-copy p { font-size: clamp(17px, 1.8vw, 24px); color: rgb(255 255 255 / .9); }
+.proof-card { margin: 0; background: var(--lime); color: var(--ink); border-radius: var(--radius-m); padding: 22px 26px; max-inline-size: 560px; }
 .proof-card figcaption { font-weight: 800; margin-bottom: 10px; }
-.proof-card dl { margin: 0; display: grid; gap: 6px; font-size: 14px; }
+.proof-card dl { margin: 0; display: grid; gap: 8px; font-size: clamp(14px, 1.2vw, 16px); }
 .proof-card dl div { display: flex; justify-content: space-between; gap: 12px; border-top: 1px dashed rgb(18 18 24 / .35); padding-top: 6px; }
 .proof-card dt { font-weight: 600; } .proof-card dd { margin: 0; font-weight: 700; text-align: end; }
-.brand-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; font-weight: 600; }
+.brand-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; font-weight: 600; font-size: clamp(16px, 1.4vw, 19px); }
 .brand-points li::before { content: "✓"; display: inline-grid; place-items: center; inline-size: 24px; block-size: 24px; margin-inline-end: 10px; border-radius: 6px; background: var(--lime); color: var(--ink); font-size: 14px; font-weight: 800; }
 @media (min-width: 900px) {
   .login-brand { position: sticky; top: 0; block-size: 100dvh; overflow: auto; border-radius: 0 56px 56px 0; }
@@ -25,8 +24,9 @@
 }
 @media (max-width: 899px) { .proof-card, .brand-points { display: none; } .brand-copy h2 { font-size: 34px; } }
 
-.login-main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 32px) 16px clamp(24px, 5vw, 64px); }
-.login-top { align-self: stretch; display: flex; justify-content: flex-end; }
+.login-main { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: clamp(16px, 3vw, 40px) clamp(16px, 4vw, 56px) clamp(24px, 5vw, 64px); } /* same side inset as the brand panel */
+.login-top { align-self: stretch; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.btn.home-btn { min-block-size: 44px; padding: 8px 18px; font-size: 15px; }
 .login-card { margin-block: auto; }
 .login-card {
   inline-size: min(460px, 100%); background: var(--canvas); border: 1px solid var(--line); border-radius: var(--radius-l);

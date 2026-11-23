@@ -1,12 +1,12 @@
 {
   "version": 1,
   "historyId": "b0683d2f-0052-4c8c-91d3-150e9af5d1cc",
-  "currentRevision": "4274b31a-90ad-4caa-81d2-29e182a0b892",
+  "currentRevision": "89cbb856-4029-488e-8a30-8ccb43d6c967",
   "pendingChanges": false,
   "files": {
     "SPEC.md": {
-      "hash": "e6639b68cf740e23c4181d90d914f9d08274711cee87013340e0479d419df260",
-      "content": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/e6/e6639b68cf740e23c4181d90d914f9d08274711cee87013340e0479d419df260"
+      "hash": "9778eac21c4323629521ba4eeb246f6f12207c0435a992c119897ec6b1b41bf7",
+      "content": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/97/9778eac21c4323629521ba4eeb246f6f12207c0435a992c119897ec6b1b41bf7"
     },
     "assets/fonts/Manrope.ttf": {
       "hash": "3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6",
@@ -29,8 +29,8 @@
       "content": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/35/35a6d4ea79ebe911f0d81705f7aace5d8ff0316b745b0311d56af50c9c237cb7"
     },
     "index.html": {
-      "hash": "948eb5593ed612e2b6750a1658e48a3f8f8102c97c95989291c97290f4f95f2d",
-      "content": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/94/948eb5593ed612e2b6750a1658e48a3f8f8102c97c95989291c97290f4f95f2d"
+      "hash": "ea6347e376bac4e6c797caccbb01693a4feba4ca1159d378fad34c5d3bcce83b",
+      "content": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/ea/ea6347e376bac4e6c797caccbb01693a4feba4ca1159d378fad34c5d3bcce83b"
     },
     "meta.json": {
       "hash": "d215adacd20de00aa70fb5c16ba940760a2351cc2a90c080694f35106d7d2190",
@@ -107,6 +107,25 @@
         "SPEC.md": {
           "before": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/1d/1d0138dda32236d03fa86ea1dcca8f09a31868b623aff32ae45b91103a209f96",
           "after": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/e6/e6639b68cf740e23c4181d90d914f9d08274711cee87013340e0479d419df260"
+        }
+      }
+    },
+    "89cbb856-4029-488e-8a30-8ccb43d6c967": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1795435355084,
+      "endedAt": 1795435355085,
+      "files": {
+        "index.html": {
+          "before": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/94/948eb5593ed612e2b6750a1658e48a3f8f8102c97c95989291c97290f4f95f2d",
+          "after": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/ea/ea6347e376bac4e6c797caccbb01693a4feba4ca1159d378fad34c5d3bcce83b"
+        },
+        "SPEC.md": {
+          "before": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/e6/e6639b68cf740e23c4181d90d914f9d08274711cee87013340e0479d419df260",
+          "after": "/Users/eugenius/.cache/hyperframes/history/b0683d2f-0052-4c8c-91d3-150e9af5d1cc/blobs/97/9778eac21c4323629521ba4eeb246f6f12207c0435a992c119897ec6b1b41bf7"
         }
       }
     }
@@ -718,15 +737,15 @@
   },
   "renders": {
     "latest": {
-      "id": "d38b3532-11bb-4e90-9468-5b91da3199a9",
-      "completedAt": 1795429305403,
+      "id": "5ee57362-6807-4fb6-b5d7-7dca5f339a5b",
+      "completedAt": 1795435365334,
       "output": "/Users/eugenius/Work/Build-the-Next-Fintech-App/video/hero/renders/halisi-hero.mp4",
       "status": "completed",
-      "revision": "4274b31a-90ad-4caa-81d2-29e182a0b892"
+      "revision": "89cbb856-4029-488e-8a30-8ccb43d6c967"
     },
     "retainedRevisions": [
-      "4274b31a-90ad-4caa-81d2-29e182a0b892",
-      "3b07d28c-a7e8-44c4-bddb-ab9f0d5a76ca"
+      "89cbb856-4029-488e-8a30-8ccb43d6c967",
+      "4274b31a-90ad-4caa-81d2-29e182a0b892"
     ]
   },
   "pendingArtifactCleanup": []

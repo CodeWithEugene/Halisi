@@ -20,8 +20,8 @@ export function Home() {
 
   return (
     <main className="home">
-      <header className="home-head pattern">
-        <a href="/" aria-label="Halisi home"><img src="/brand/halisi-wordmark-on-dark.svg" alt="Halisi" height="26" /></a>
+      <header className="home-head on-indigo">
+        <a href="/" aria-label="Halisi home"><img src="/brand/halisi-lockup-on-indigo.svg" alt="Halisi" height="32" /></a>
         <button className="btn btn-lime" type="button" onClick={signOut}>Sign out</button>
       </header>
       <section className="home-body">

@@ -3,11 +3,11 @@
   inline-size: min(560px, 100%); background: var(--canvas); border-radius: var(--radius-l); padding: clamp(24px, 5vw, 44px);
   display: grid; gap: 14px;
 }
-.err-logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; justify-self: start; margin-bottom: 8px; }
-.err-logo .wm { block-size: 22px; inline-size: auto; }
+.err-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+.err-logo img { block-size: 32px; inline-size: auto; }
 .err-tag {
-  justify-self: start; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 14px; letter-spacing: .06em;
-  text-transform: uppercase; padding: 4px 12px; border-radius: 999px;
+  background: var(--lime); color: var(--ink); font-weight: 800; font-size: 12px; letter-spacing: .06em; white-space: nowrap;
+  text-transform: uppercase; padding: 3px 10px; border-radius: 999px;
 }
 .err h1 { font-size: clamp(28px, 5vw, 40px); }
 .err-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }

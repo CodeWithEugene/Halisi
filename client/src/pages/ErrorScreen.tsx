@@ -18,13 +18,15 @@ export function ErrorScreen({ kind, requestId }: { kind: Kind; requestId?: strin
   const c = COPY[kind];
   useEffect(() => { document.title = `${c.title} · Halisi`; }, [c.title]);
   return (
-    <main className="err pattern">
+    <main className="err on-indigo">
       <div className="err-card">
-        <a href="/" className="err-logo" aria-label="Halisi home">
-          <img src="/brand/halisi-mark.svg" alt="" width="44" height="44" />
-          <picture><source media="(prefers-color-scheme: dark)" srcSet="/brand/halisi-wordmark-on-dark.svg" /><img src="/brand/halisi-wordmark.svg" alt="Halisi" height="22" className="wm" /></picture>
-        </a>
-        <p className="err-tag">{c.tag}</p>
+        <div className="err-head">
+          <a href="/" className="err-logo">
+            <img className="for-light" src="/brand/halisi-lockup.svg" alt="Halisi home" height="32" />
+            <img className="for-dark" src="/brand/halisi-lockup-on-dark.svg" alt="Halisi home" height="32" />
+          </a>
+          <p className="err-tag">{c.tag}</p>
+        </div>
         <h1>{c.title}</h1>
         <p className="muted">{c.body}</p>
         {kind === "restricted" && <Waitlist />}

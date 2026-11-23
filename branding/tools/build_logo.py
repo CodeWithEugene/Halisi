@@ -84,6 +84,18 @@ for variant, letters, dots in [("", INK, INDIGO), ("-on-dark", WHITE, LIME)]:
     lock = f'<g transform="scale({s:.4f})">{mark_body()}</g><g transform="translate({round(h * 1.32)} 0)">{paths}</g>'
     write(f"halisi-lockup{variant}.svg", svg(round(h * 1.32 + width), h, lock, "Halisi"))
 
+# On Indigo: the tile can't be recoloured, so it is drawn as a white outline around the same white pillars and
+# lime proof mark (lime on Indigo is 6.2:1). Use on Indigo grounds only (login panel, header bands, error screens).
+STROKE = 32
+OUTLINE = (f'<rect x="{STROKE // 2}" y="{STROKE // 2}" width="{512 - STROKE}" height="{512 - STROKE}" '
+           f'rx="{112 - STROKE // 2}" fill="none" stroke="{WHITE}" stroke-width="{STROKE}"/>')
+on_indigo = OUTLINE + "".join([rect(*LINE, LIME), *(rect(*p, WHITE) for p in PILLARS)])
+write("halisi-mark-on-indigo.svg", svg(512, 512, on_indigo, "Halisi"))
+paths, width = wordmark_paths(WHITE, LIME)
+h = ASC + 40
+lock = f'<g transform="scale({h / 512:.4f})">{on_indigo}</g><g transform="translate({round(h * 1.32)} 0)">{paths}</g>'
+write("halisi-lockup-on-indigo.svg", svg(round(h * 1.32 + width), h, lock, "Halisi"))
+
 # Favicon and Android adaptive icon (108dp canvas, art inside the 66dp safe circle).
 write("favicon.svg", svg(512, 512, mark_body(), "Halisi"))
 fg = '<g transform="translate(108 108) scale(0.578)">' + "".join([rect(*LINE, LIME), *(rect(*p, WHITE) for p in PILLARS)]) + "</g>"

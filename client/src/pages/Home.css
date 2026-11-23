@@ -1,5 +1,5 @@
 .home-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 16px clamp(16px, 4vw, 40px); }
-.home-head img { display: block; block-size: 26px; inline-size: auto; }
+.home-head img { display: block; block-size: 32px; inline-size: auto; }
 .home-body { inline-size: min(720px, 100%); margin-inline: auto; padding: clamp(24px, 5vw, 56px) 16px; display: grid; gap: 16px; }
 .home-body h1 { font-size: clamp(32px, 5vw, 48px); }
 .chip { justify-self: start; background: var(--lime); color: var(--ink); font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 999px; }

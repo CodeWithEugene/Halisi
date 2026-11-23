@@ -24,8 +24,8 @@ export function ThemeToggle() {
 
   const toDark = scheme !== "dark";
   return (
-    <button type="button" className="theme-toggle" onClick={flip}>
-      <span aria-hidden="true">{toDark ? "☾" : "☀"}</span> {toDark ? "Dark theme" : "Light theme"}
+    <button type="button" className="theme-toggle" onClick={flip} aria-label={toDark ? "Switch to dark theme" : "Switch to light theme"} title={toDark ? "Dark theme" : "Light theme"}>
+      <span aria-hidden="true">{toDark ? "☾" : "☀"}</span>
     </button>
   );
 }

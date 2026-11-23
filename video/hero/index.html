@@ -78,15 +78,12 @@
   </head>
   <body>
     <div id="root" data-composition-id="main" data-start="0" data-duration="20" data-width="1920" data-height="1080" data-layout-allow-overlap data-layout-allow-overflow>
-      <!-- Ground: never the site's light (white) or dark (ink) colours. Indigo + proof-square pattern, then floods of
-           solid Lime (B), solid Indigo (C) and Lime + Indigo pattern (D), each opening from an object on screen. -->
+      <!-- Ground: never the site's light (white) or dark (ink) colours. solid Indigo, then floods of
+           solid Lime (B), solid Indigo (C) and solid Lime (D), each opening from an object on screen. -->
       <div id="ground" class="clip layer" data-start="0" data-duration="20" data-track-index="0" style="overflow: hidden; background: var(--indigo)">
-        <div id="pattern" class="abs" style="inset: -240px; opacity: 0.18; background-size: 120px 120px; background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='53' y='53' width='14' height='14' rx='3' fill='white'/%3E%3C/svg%3E&quot;)"></div>
         <div id="flood-lime" class="layer" style="background: var(--lime); opacity: 0; clip-path: circle(0% at 70% 30%)"></div>
         <div id="flood-indigo" class="layer" style="background: var(--indigo); opacity: 0; clip-path: circle(0% at 50% 50%)"></div>
-        <div id="flood-proof" class="layer" style="background: var(--lime); opacity: 0; clip-path: circle(0% at 50% 50%); overflow: hidden">
-          <div id="pattern-2" class="abs" style="inset: -240px; opacity: 0.22; background-size: 120px 120px; background-image: url(&quot;data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Crect x='53' y='53' width='14' height='14' rx='3' fill='%233D2BE0'/%3E%3C/svg%3E&quot;)"></div>
-        </div>
+        <div id="flood-proof" class="layer" style="background: var(--lime); opacity: 0; clip-path: circle(0% at 50% 50%)"></div>
       </div>
 
       <!-- A: own Apple from Nairobi, the real Home screen -->
@@ -209,11 +206,8 @@
       const words = (ids, at) => ids.forEach((s, i) => tl.fromTo(s, { opacity: 0, filter: "blur(6px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.15, ease: "power4.out" }, at + i * 0.12));
       const money = (n) => "$" + n.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-      // Ground: the texture drifts exactly one tile right and down over the loop, so the last frame matches frame 0.
-      tl.fromTo("#pattern", { x: 0, y: 0 }, { x: 120, y: 120, duration: 20, ease: "none" }, 0);
       // Floods sit at opacity 0 while closed (the checkers ignore clip-path).
       tl.set(["#flood-lime", "#flood-indigo", "#flood-proof"], { opacity: 0 }, 0);
-      tl.fromTo("#pattern-2", { x: 0, y: 0 }, { x: 120, y: 120, duration: 20, ease: "none" }, 0);
 
       // A: 0–4.3
       words(["#a-w1", "#a-w2", "#a-w3", "#a-w4"], 0.2);
@@ -253,7 +247,7 @@
       ["#c-s1", "#c-s2", "#c-s3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, x: -30 }, { opacity: 1, x: 0, duration: 0.35, ease: E }, 10.75 + i * 0.25));
       out(["#c-w1", "#c-w2", "#c-w3", "#c-w4", "#c-sub"], 12.25);
       out("#c-phone", 12.35);
-      // The lime ticks hand off: Lime with the Indigo proof pattern floods from the progress steps
+      // The lime ticks hand off: solid Lime floods from the progress steps
       tl.set("#flood-proof", { opacity: 1 }, 12.3);
       tl.fromTo("#flood-proof", { clipPath: "circle(0% at 66% 84%)" }, { clipPath: "circle(150% at 66% 84%)", duration: 0.5, ease: "power2.inOut" }, 12.3);
       tl.set("#flood-indigo", { opacity: 0 }, 12.9);

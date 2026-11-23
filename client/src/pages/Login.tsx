@@ -37,14 +37,8 @@ export function Login() {
 
   return (
     <div className="login">
-      <aside className="login-brand pattern" aria-label="About Halisi">
-        <a href="/" className="brand-logo" aria-label="Halisi home">
-          <picture>
-            <source media="(prefers-reduced-motion: reduce)" srcSet="/brand/halisi-mark-3d-still.png" />
-            <img src="/brand/halisi-mark-3d.webp" alt="" width="64" height="64" />
-          </picture>
-          <img src="/brand/halisi-wordmark-on-dark.svg" alt="Halisi" height="28" />
-        </a>
+      <aside className="login-brand on-indigo" aria-label="About Halisi">
+        <a href="/" className="brand-logo"><img src="/brand/halisi-lockup-on-indigo.svg" alt="Halisi home" height="44" /></a>
         <div className="brand-copy">
           <h2>{tab === "signin" ? "Karibu tena." : "Karibu."}</h2>
           <p>Own U.S. stocks from anywhere, at the real price, with proof. Your fingerprint is the only key.</p>
@@ -65,7 +59,10 @@ export function Login() {
       </aside>
 
       <main className="login-main">
-        <div className="login-top"><ThemeToggle /></div>
+        <div className="login-top">
+          <a className="btn btn-ghost home-btn" href="/"><span aria-hidden="true">←</span> Home</a>
+          <ThemeToggle />
+        </div>
         <section className="login-card" aria-labelledby="login-title">
           <div className="tabs" role="tablist" aria-label="Sign in or create a wallet">
             <button role="tab" type="button" id="tab-signin" aria-controls="panel" aria-selected={tab === "signin"} onClick={() => switchTab("signin")}>Sign in</button>

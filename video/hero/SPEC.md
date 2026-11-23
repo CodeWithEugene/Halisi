@@ -2,11 +2,10 @@
 
 GOAL: In 20 s a visitor gets the whole promise: own U.S. stocks from Nairobi, see the price checked across listings, approve with a fingerprint, keep a receipt. The film loops invisibly as the website hero.
 OUTPUT: HyperFrames, 1920 × 1080, 30 fps, silent (it autoplays muted on the site), H.264 MP4 + WebM, plus a poster frame.
-TIME: 20 s × 30 = 600 frames. Last frame equals the first (bare Indigo ground + proof-square pattern at the same phase).
+TIME: 20 s × 30 = 600 frames. Last frame equals the first (bare solid Indigo ground).
 
 LOOK (brand: branding/brand-guide.md, approved 23 Nov 2026):
-- Grounds are never the site's light (white) or dark (ink) colours: Indigo + proof-square pattern (A, E), solid Lime (B), solid Indigo (C), Lime + Indigo pattern (D). Grounds change by colour flood from an object on screen (clip-path circle, 0.45 s power2.inOut).
-- The texture is the proof mark itself: a 120 px grid of 14 px rounded squares, white at 18% on Indigo, drifting one tile (120 px) diagonally over 16 s, so it loops.
+- Grounds are never the site's light (white) or dark (ink) colours: solid Indigo (A, C, E) and solid Lime (B, D). No texture. Grounds change by colour flood from an object on screen (clip-path circle, 0.45 s power2.inOut).
 - Ink: white on Indigo/Ink, #121218 on Paper. Accent: Lime #C8F23A, one focus per shot (the highlighted word, the real-price line, the fingerprint, the stamp).
 - Type: Manrope 800, display 112 px, tracking -3%, line height 1.0. Body 32 px, Manrope 600. Receipt in a monospace (JetBrains Mono, bundled).
 - Medium: Halisi's own product UI, built as HTML at native resolution from UI/screens.md (S07 Home, S09 Real-Price Check, S12 Preview, S13 Approve, S14 Progress, S15 Receipt). Phone: 440 × 900, 16 px Ink bezel, 64 px radius, no shadow (flat brand), on-screen text ≥ 24 px.

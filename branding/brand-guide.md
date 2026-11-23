@@ -68,6 +68,7 @@ Gains and losses always carry a sign (+/−) and an arrow, never colour alone.
 | Wordmark (light) | `logo/halisi-wordmark.svg` | Ink letters, Indigo proof dots, on white |
 | Wordmark (dark) | `logo/halisi-wordmark-on-dark.svg` | White letters, Lime proof dots, on Ink or Indigo |
 | Lockup | `logo/halisi-lockup.svg` / `-on-dark.svg` | Headers, marketing nav, deck |
+| Mark / lockup on Indigo | `logo/halisi-mark-on-indigo.svg` / `halisi-lockup-on-indigo.svg` | Indigo grounds only (login panel, header bands). The tile becomes a white outline; pillars white, proof mark Lime |
 | Mono mark | `logo/halisi-mark-mono.svg` | One-colour print, embossing (uses `currentColor`) |
 | Android adaptive icon | `logo/android/ic_launcher_foreground.svg` + `ic_launcher_background.svg` | Launcher icon (art inside the 66 dp safe zone) |
 | Favicon | `logo/favicon.svg` | Browser tab |
@@ -83,7 +84,7 @@ Gains and losses always carry a sign (+/−) and an arrow, never colour alone.
 
 It has a Pause button (WCAG 2.2.2) and shows a still final pose under `prefers-reduced-motion`. Its shading is stepped (toon) so it stays gradient-free.
 
-**Don'ts:** recolour the tile; put the mark on lime; stretch it; add shadows or gradients; animate it faster than the original; use the wordmark below 20 px high (use the mark instead).
+**Don'ts:** recolour the tile (on Indigo use the outline version); put the mark on lime; stretch it; add shadows or gradients; animate it faster than the original; use the wordmark below 20 px high (use the mark instead).
 
 **Clear space:** half the mark's width on all sides. **Minimum size:** mark 16 px; wordmark 20 px high.
 

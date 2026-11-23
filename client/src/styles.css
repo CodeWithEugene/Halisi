@@ -57,14 +57,19 @@ a { color: var(--accent-line); font-weight: 700; }
 @media (prefers-reduced-motion: reduce) { .spinner { animation-duration: 2.4s; } }
 .page-loading { min-block-size: 100dvh; display: grid; place-items: center; color: var(--indigo); }
 
-/* Proof-square pattern on Indigo, from the brand board. */
-.pattern {
-  background-color: var(--indigo);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='56'%3E%3Crect x='24' y='24' width='8' height='8' rx='2' fill='white' fill-opacity='.16'/%3E%3C/svg%3E");
+.on-indigo { background: var(--indigo); }
+
+/* Theme-aware logos: show the one that matches the rendered scheme (system default, or the toggle's override). */
+.for-dark { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not(:has(meta[name="color-scheme"][content="light"])) .for-light { display: none; }
+  :root:not(:has(meta[name="color-scheme"][content="light"])) .for-dark { display: block; }
 }
+:root:has(meta[name="color-scheme"][content="dark"]) .for-light { display: none; }
+:root:has(meta[name="color-scheme"][content="dark"]) .for-dark { display: block; }
 
 .theme-toggle {
-  display: inline-flex; align-items: center; gap: 8px; min-block-size: 44px; padding: 8px 16px; border-radius: 999px;
+  display: inline-grid; place-items: center; inline-size: 44px; block-size: 44px; padding: 0; border-radius: 50%;
   border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-weight: 700; font-size: 15px; cursor: pointer;
 }
 .theme-toggle:hover { border-color: var(--text); }
