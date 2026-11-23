@@ -10,6 +10,8 @@ export type MockState = {
   balances: { asset_id?: string; symbol: string; chain: string; total: string; available: string }[];
   order: { status: string; executed_qty?: string; executed_vwap?: string; tx_hash?: string };
   executeStatus?: number;
+  quoteDenied?: string[]; // symbols True Markets refuses to quote (permission_denied)
+  orderQuoteOnly?: boolean; // unfunded wallet: create-order answers with a quote and an empty order_id
   calls: { method: string; path: string; body?: unknown; onBehalfOf?: string | null }[];
 };
 
@@ -36,6 +38,7 @@ export function mockGateway(over: Partial<MockState> = {}) {
     }
     if (p === "/v1/gateway/quotes") {
       const asset = assets.data.find((a: any) => a.id === body.asset_id);
+      if (s.quoteDenied?.includes(asset.symbol)) return Response.json({ type: "permission_denied", message: "denied" }, { status: 403 });
       const price = Number(s.prices[asset.symbol]);
       if (body.side === "buy") {
         const notional = Number(body.qty) * 0.99;
@@ -46,6 +49,8 @@ export function mockGateway(over: Partial<MockState> = {}) {
     }
     if (p === "/v1/gateway/balances") return Response.json({ data: s.balances });
     if (p === "/v1/gateway/transactions") return Response.json({ data: [] });
+    if (p === "/v1/gateway/orders" && s.orderQuoteOnly)
+      return Response.json({ order_id: "", quote: { qty: body.qty, qty_out: body.side === "buy" ? "0.0285" : "3.49", fee: "0.004", fee_asset: "USDC", issues: ["Insufficient balance"] } }, { status: 201 });
     if (p === "/v1/gateway/orders")
       return Response.json({ order_id: "tm-o1", status: "initialized", venue: "defi", route_reason: "best_price", payloads: [{ digest: "d1", payload: "p1" }], quote: {} }, { status: 201 });
     if (p.endsWith("/execute")) {

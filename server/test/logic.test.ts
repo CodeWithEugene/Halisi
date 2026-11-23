@@ -25,7 +25,7 @@ describe("computeReceipt", () => {
   it("practice: no tx link, plain route note, explorer_url wins when given", () => {
     const r = computeReceipt({ ...base, mode: "practice", side: "buy", qty: "0.028", notional: "9.72", fee: "0.004", reference: "350", estimated: true });
     expect(r.txUrl).toBeNull();
-    expect(r.route).toMatch(/Practice/);
+    expect(r.route).toMatch(/Practice: estimated/);
     expect(r.estimated).toBe(true);
     expect(computeReceipt({ ...base, side: "buy", qty: "1", notional: "350", fee: "0", reference: "350", explorerUrl: "https://x/tx" }).txUrl).toBe("https://x/tx");
   });

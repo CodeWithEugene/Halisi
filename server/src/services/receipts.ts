@@ -33,7 +33,8 @@ export function computeReceipt(r: ReceiptInput) {
     qty: fmtQty(q), amountUsd: usd(notional), fee: usd(D(r.fee)), fill: price(fill), reference: price(ref), slippageBps,
     listing: { ...r.listing, chainName: chainName(r.listing.chain) },
     route: r.mode === "practice"
-      ? "Practice: priced from a real True Markets quote for this listing; no order was placed."
+      ? r.estimated ? "Practice: estimated from live market prices for this listing; no order was placed."
+        : "Practice: priced from a real True Markets quote for this listing; no order was placed."
       : ROUTES[r.routeReason ?? ""] ?? "Routed by True Markets.",
     listings: r.snapshot.map((l) => ({ symbol: l.symbol, chain: chainName(l.chain), price: price(D(l.price)) })),
     savedVsWorst: usd(saved.gt(0) ? saved : D(0)),

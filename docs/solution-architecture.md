@@ -208,6 +208,8 @@ sequenceDiagram
 3. Receipt: the same `computeReceipt`, with `reference` = consensus at preview, `fill` = notional / qty_out, `mode: "practice"`, no tx link, watermark.
 4. Practice sell: listing price from market data × qty, minus the fee rate from the most recent real quote for that listing, labelled "estimate".
 
+**As built (23 Nov):** preview first tries `POST /v1/gateway/quotes` (never creates an order). With our org token it returns **403 `permission_denied`** for DeFi stock listings (it quotes the CeFi listings), so practice falls back to the quote-only create-order above, then to the next-closest listing (the preview's reason says so), then to a market-data estimate labelled "estimate". Sells use the same quote path (`qty_unit: "base"`). Market data per listing comes from `/v1/defi/market/assets/candles` (the batch endpoint rejects Gateway asset ids), at most 6 requests in flight, served stale-while-revalidate; charts have their own endpoint (`GET /api/markets/:ticker/chart`) so a slow chart never delays the Real-Price Check.
+
 ## 6. True Markets integration layer (`server/gateway/`)
 
 | Concern | Rule |

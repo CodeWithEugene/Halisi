@@ -62,9 +62,11 @@ describe("markets", () => {
     expect(stocks.find((s: any) => s.ticker === "NVDA").check.listings.find((l: any) => l.symbol === "NVDAon").outlier).toBe(true);
   });
   it("stock detail has a chart and every listing; unknown → 404", async () => {
-    const d = await (await app.request("/api/markets/aapl?range=1W")).json();
-    expect(d.range).toBe("1W");
-    expect(d.chart.length).toBeGreaterThan(0);
+    const d = await (await app.request("/api/markets/aapl")).json();
+    expect(d.listings).toHaveLength(2);
+    const ch = await (await app.request("/api/markets/aapl/chart?range=1W")).json();
+    expect(ch.range).toBe("1W");
+    expect(ch.points.length).toBeGreaterThan(0);
     expect((await app.request("/api/markets/ZZZZ")).status).toBe(404);
   });
   it("unknown API paths stay 404, not 401", async () => {
@@ -98,6 +100,28 @@ describe("practice trade (preview → passkey → ledger → receipt)", () => {
     // The same preview can't be booked twice.
     const again = await u.post("/trade/practice", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) });
     expect((await again.json()).error.code).toBe("already_submitted");
+  });
+  it("falls back to the next-closest listing when True Markets won't quote the closest", async () => {
+    const u = await makeUser();
+    gw.quoteDenied = ["NVDAX"];
+    const p = await (await u.post("/trade/preview", { ticker: "NVDA", side: "buy", amountUsd: "10" })).json();
+    expect(p.listing.symbol).toBe("NVDA");
+    expect(p.listing.reason).toMatch(/NVDAX .* couldn't quote/);
+    expect(p.estimated).toBe(false);
+    gw.quoteDenied = ["NVDAX", "NVDA", "NVDAC"];
+    const est = await (await u.post("/trade/preview", { ticker: "NVDA", side: "buy", amountUsd: "10" })).json();
+    expect(est.estimated).toBe(true); // practice only; live would refuse
+  });
+  it("prices practice from a quote-only create-order when /quotes is refused (unfunded wallet, nothing executed)", async () => {
+    const u = await makeUser();
+    gw.quoteDenied = ["AAPLX", "AAPLC"];
+    gw.orderQuoteOnly = true;
+    const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "10" })).json();
+    expect(p).toMatchObject({ estimated: false, qty: "0.0285", fee: "0.00", issues: [] });
+    expect(gw.calls.find((c) => c.path === "/v1/gateway/orders")!.body).toMatchObject({ qty: "10.00", qty_unit: "quote", type: "market" });
+    const { receipt } = await (await u.post("/trade/practice", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) })).json();
+    expect(receipt.qty).toBe("0.0285");
+    expect(gw.calls.some((c) => c.path.endsWith("/execute"))).toBe(false);
   });
   it("rejects another user's passkey, over-cap amounts and selling what you don't hold", async () => {
     const u = await makeUser(), other = await makeUser();

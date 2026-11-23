@@ -4,8 +4,17 @@ import { createBrowserRouter, Outlet, redirect } from "react-router";
 import { RouterProvider } from "react-router/dom";
 import { api, ApiError, type Me } from "./api";
 import { ErrorScreen, RouteError } from "./pages/ErrorScreen";
+import { AppShell } from "./Layout";
+import { AccountHome, AccountLayout, Disclosures, Help, Security } from "./pages/Account";
+import { Family, FundHub, Mpesa, PayLink, Receive } from "./pages/Fund";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
+import { Markets } from "./pages/Markets";
+import { Mshauri } from "./pages/Mshauri";
+import { ActivityPage, Holding, Portfolio } from "./pages/Portfolio";
+import { PublicReceipt, ReceiptPage } from "./pages/Receipt";
+import { Stock } from "./pages/Stock";
+import { TradePage } from "./pages/Trade";
 import "./styles.css";
 
 /** null when signed out; other failures (server down, offline) go to the error boundary. */
@@ -35,7 +44,41 @@ const router = createBrowserRouter([
     errorElement: <RouteError />,
     hydrateFallbackElement: <div className="page-loading" aria-busy="true" aria-label="Loading"><span className="spinner" /></div>,
     children: [
-      { index: true, loader: async () => (await session()) ?? redirect("/login"), element: <Home />, errorElement: <RouteError /> },
+      {
+        id: "app", element: <AppShell />, errorElement: <RouteError />,
+        loader: async () => (await session()) ?? redirect("/login"),
+        // Re-read the session only after actions that change it (mode switch, rename), not on every navigation.
+        shouldRevalidate: ({ defaultShouldRevalidate, currentUrl, nextUrl }) => currentUrl.pathname === nextUrl.pathname && defaultShouldRevalidate,
+        children: [
+          { index: true, element: <Home /> },
+          { path: "markets", element: <Markets /> },
+          { path: "markets/:ticker", element: <Stock /> },
+          { path: "trade/:ticker", element: <TradePage /> },
+          { path: "receipts/:id", element: <ReceiptPage /> },
+          { path: "portfolio", element: <Portfolio /> },
+          { path: "portfolio/:ticker", element: <Holding /> },
+          { path: "activity", element: <ActivityPage /> },
+          { path: "fund", element: <FundHub /> },
+          { path: "fund/receive", element: <Receive /> },
+          { path: "fund/family", element: <Family /> },
+          { path: "fund/mpesa", element: <Mpesa /> },
+          { path: "mshauri", element: <Mshauri /> },
+          { path: "mshauri/:id", element: <Mshauri /> },
+          { path: "plan/:id", loader: ({ params }) => redirect(`/mshauri/${params.id}`) },
+          {
+            path: "account", element: <AccountLayout />,
+            children: [
+              { index: true, element: <AccountHome /> },
+              { path: "security", element: <Security /> },
+              { path: "disclosures", element: <Disclosures /> },
+              { path: "help", element: <Help /> },
+            ],
+          },
+        ],
+      },
+      // Public, no login.
+      { path: "r/:id", element: <PublicReceipt /> },
+      { path: "pay/:address", element: <PayLink /> },
       { path: "login", loader: async () => ((await session()) ? redirect("/") : null), element: <Login />, errorElement: <RouteError /> },
       { path: "restricted", element: <ErrorScreen kind="restricted" /> },
       { path: "*", element: <ErrorScreen kind="not-found" /> },

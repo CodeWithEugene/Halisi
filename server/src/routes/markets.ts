@@ -33,12 +33,20 @@ export const markets = new Hono<Env>()
     const t = Ticker.safeParse(c.req.param("ticker"));
     if (!t.success) throw new AppError(404, "unknown_stock", "We couldn't find that stock.");
     const g = await groupOf(t.data);
+    const snap = await snapshot(g);
+    return c.json({
+      ...snap, etf: ETF_TICKERS.has(g.ticker), status: marketStatus(),
+      listings: g.listings.map((l) => ({ symbol: l.symbol, chain: l.chain, issuer: l.issuer, assetId: l.assetId })),
+    });
+  })
+  // Separate from the detail so a slow chart never holds up the Real-Price Check.
+  .get("/markets/:ticker/chart", async (c) => {
+    const t = Ticker.safeParse(c.req.param("ticker"));
+    if (!t.success) throw new AppError(404, "unknown_stock", "We couldn't find that stock.");
+    const g = await groupOf(t.data);
     const range = Range.parse(c.req.query("range"));
     const snap = await snapshot(g);
     const chosen = g.listings.find((l) => l.assetId === snap.check.chosen) ?? g.listings[0];
-    return c.json({
-      ...snap, etf: ETF_TICKERS.has(g.ticker), status: marketStatus(), range,
-      chart: await chart(chosen, range),
-      listings: g.listings.map((l) => ({ symbol: l.symbol, chain: l.chain, issuer: l.issuer, assetId: l.assetId })),
-    });
+    c.header("cache-control", "private, max-age=60");
+    return c.json({ range, points: await chart(chosen, range) });
   });

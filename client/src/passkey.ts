@@ -1,5 +1,6 @@
 // Passkey sign-in and wallet creation with native WebAuthn JSON helpers (webauthn-polyfills fills older browsers).
 import "webauthn-polyfills";
+import { WebauthnStamper } from "@turnkey/webauthn-stamper";
 import { api, ApiError } from "./api";
 
 export type PasskeyError = { code: string; message: string; requestId?: string };
@@ -63,3 +64,20 @@ export async function createWallet(displayName: string): Promise<PasskeyError | 
     return null;
   } catch (e) { return toError(e); }
 }
+
+/** Practice approval: one passkey prompt over the server's challenge for this exact preview. Returns the assertion JSON. */
+export async function approve(options: PublicKeyCredentialRequestOptionsJSON) {
+  const publicKey = PublicKeyCredential.parseRequestOptionsFromJSON(options);
+  const cred = (await navigator.credentials.get({ publicKey })) as PublicKeyCredential;
+  return cred.toJSON();
+}
+
+/** Live approval: stamp each True Markets payload byte-exact, in order (one prompt each). Never logged. */
+export async function stampPayloads(payloads: string[]) {
+  const stamper = new WebauthnStamper({ rpId: location.hostname, userVerification: "required" });
+  const out: string[] = [];
+  for (const p of payloads) out.push((await stamper.stamp(p)).stampHeaderValue);
+  return out;
+}
+
+export const passkeyMessage = (e: unknown) => toError(e);

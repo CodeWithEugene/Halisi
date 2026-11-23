@@ -14,7 +14,7 @@ const MESSAGES: Record<string, [number, string]> = {
   order_not_open: [409, "This order is finished."],
 };
 
-type Opts = { body?: unknown; onBehalfOf?: string; requestId?: string; auth?: boolean; retries?: number };
+type Opts = { body?: unknown; onBehalfOf?: string; requestId?: string; auth?: boolean; retries?: number; timeoutMs?: number };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function tm<T>(method: "GET" | "POST", path: string, o: Opts = {}): Promise<T> {
@@ -28,7 +28,7 @@ export async function tm<T>(method: "GET" | "POST", path: string, o: Opts = {}):
     if (o.onBehalfOf) headers["tm-on-behalf-of"] = o.onBehalfOf;
     let res: Response;
     try {
-      res = await fetch(`${env.TM_API_BASE}${path}`, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body), signal: AbortSignal.timeout(15_000) });
+      res = await fetch(`${env.TM_API_BASE}${path}`, { method, headers, body: o.body === undefined ? undefined : JSON.stringify(o.body), signal: AbortSignal.timeout(o.timeoutMs ?? 15_000) });
     } catch {
       if (retries-- > 0) { await sleep(300); continue; }
       throw new AppError(502, "tm_unreachable", "We couldn't reach our trading partner. Try again.");
@@ -36,9 +36,9 @@ export async function tm<T>(method: "GET" | "POST", path: string, o: Opts = {}):
     if (res.ok) return (await res.json()) as T;
     if (res.status === 401 && auth && !reminted) { reminted = true; await orgToken(true); continue; }
     if ([429, 500, 503].includes(res.status) && retries-- > 0) { await sleep(500); continue; }
-    const e = (await res.json().catch(() => ({}))) as { code?: string; type?: string; request_id?: string };
+    const e = (await res.json().catch(() => ({}))) as { code?: string; type?: string; message?: string; request_id?: string };
     const tmRequestId = e.request_id ?? res.headers.get("x-request-id") ?? undefined;
-    log({ level: "warn", requestId: o.requestId, tmRequestId, tm: path.split("?")[0], status: res.status, code: e.code ?? e.type });
+    log({ level: "warn", requestId: o.requestId, tmRequestId, tm: path.split("?")[0], status: res.status, code: e.code ?? e.type, tmMessage: e.message?.slice(0, 160) });
     const known = e.code ? MESSAGES[e.code] : undefined;
     if (known) throw new AppError(known[0] as never, e.code!, known[1], tmRequestId);
     if (res.status === 429) throw new AppError(429, "rate_limited", "Slow down a little. Try again in a minute.", tmRequestId);
@@ -64,7 +64,7 @@ export type TmBalance = { asset_id?: string; symbol: string; chain?: string | nu
 export const listStockAssets = () => tm<{ data: TmAsset[] }>("GET", "/v1/gateway/assets?asset_class=stock", { auth: false }).then((r) => r.data);
 
 export const candles = (chain: string, address: string, window: string, resolution: string) =>
-  tm<{ candles: Candle[] }>("GET", `/v1/defi/market/assets/candles?chain=${chain}&address=${chain === "solana" ? address : address.toLowerCase()}&window=${window}&resolution=${resolution}`, { auth: false, retries: 1 })
+  tm<{ candles: Candle[] }>("GET", `/v1/defi/market/assets/candles?chain=${chain}&address=${chain === "solana" ? address : address.toLowerCase()}&window=${window}&resolution=${resolution}`, { auth: false, retries: 0, timeoutMs: 8000 })
     .then((r) => r.candles);
 
 export const balances = (tmUserId: string, requestId?: string) =>

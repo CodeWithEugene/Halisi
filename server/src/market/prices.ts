@@ -8,14 +8,36 @@ import { realPriceCheck, type Check } from "./realprice.js";
 
 type Latest = { price: string; open24: string; spark: string[] };
 const cache = new Map<string, { at: number; value: Promise<Latest | null> }>();
+const lastGood = new Map<string, Latest>();
 
-/** Last 24 h of hourly candles for one listing, cached 60 s. A listing with no trades gives null (not an error). */
+// Market data times out when hit with dozens of requests at once: keep a few in flight.
+const MAX_IN_FLIGHT = 6;
+let active = 0;
+const waiting: (() => void)[] = [];
+async function limited<T>(fn: () => Promise<T>): Promise<T> {
+  if (active >= MAX_IN_FLIGHT) await new Promise<void>((r) => waiting.push(r));
+  active++;
+  try { return await fn(); } finally { active--; waiting.shift()?.(); }
+}
+
+/** Last 24 h of hourly candles for one listing, cached 60 s. No trades → null. A failed fetch is never cached: it falls back to the last good price. */
 export function latest(l: Listing): Promise<Latest | null> {
   const hit = cache.get(l.assetId);
   if (hit && Date.now() - hit.at < 60_000) return hit.value;
-  const value = candles(l.chain, l.address, "1d", "1h")
-    .then((cs) => (cs.length ? { price: cs.at(-1)!.close, open24: cs[0].open, spark: cs.map((c) => c.close) } : null))
-    .catch(() => null);
+  // Stale-while-revalidate: some listings take seconds to answer, so serve the last good price and refresh behind it.
+  const stale = lastGood.get(l.assetId);
+  if (stale) { refresh(l); return Promise.resolve(stale); }
+  return refresh(l);
+}
+
+function refresh(l: Listing): Promise<Latest | null> {
+  const value = limited(() => candles(l.chain, l.address, "1d", "1h"))
+    .then((cs) => {
+      const v = cs.length ? { price: cs.at(-1)!.close, open24: cs[0].open, spark: cs.map((c) => c.close) } : null;
+      if (v) lastGood.set(l.assetId, v);
+      return v;
+    })
+    .catch(() => { cache.delete(l.assetId); return lastGood.get(l.assetId) ?? null; });
   cache.set(l.assetId, { at: Date.now(), value });
   return value;
 }
@@ -45,7 +67,14 @@ export async function groupOf(ticker: string) {
 }
 
 const RANGES: Record<string, [string, string]> = { "1D": ["1d", "15m"], "1W": ["7d", "1h"], "1M": ["30d", "4h"], "1Y": ["365d", "1d"] };
-export async function chart(l: Listing, range: string): Promise<Pick<Candle, "t" | "close">[]> {
+const charts = new Map<string, { at: number; value: Promise<Pick<Candle, "t" | "close">[]> }>();
+export function chart(l: Listing, range: string): Promise<Pick<Candle, "t" | "close">[]> {
   const [w, r] = RANGES[range] ?? RANGES["1D"];
-  return (await candles(l.chain, l.address, w, r).catch(() => [])).map(({ t, close }) => ({ t, close }));
+  const key = `${l.assetId}:${w}`, hit = charts.get(key);
+  if (hit && Date.now() - hit.at < 5 * 60_000) return hit.value;
+  const value = limited(() => candles(l.chain, l.address, w, r))
+    .then((cs) => cs.map(({ t, close }) => ({ t, close })))
+    .catch(() => { charts.delete(key); return []; });
+  charts.set(key, { at: Date.now(), value });
+  return value;
 }

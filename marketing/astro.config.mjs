@@ -17,8 +17,8 @@ export default defineConfig({
   ],
 
   markdown: { shikiConfig: { themes: { light: 'github-light', dark: 'github-dark' }, defaultColor: false } },
-  server: { port: 4321, host: '127.0.0.1' },
+  server: { port: Number(process.env.SITE_PORT ?? 4321), host: '127.0.0.1' },
   // Dev only: one origin like production (marketing /, web app /app, API /api), which passkeys need.
-  vite: { server: { proxy: { '/app': { target: 'http://localhost:5173', ws: true }, '/api': 'http://localhost:8787' } } },
+  vite: { server: { proxy: { '/app': { target: `http://localhost:${process.env.APP_PORT ?? 5173}`, ws: true }, '/api': `http://localhost:${process.env.API_PORT ?? 8787}` } } },
   adapter: vercel(),
 });

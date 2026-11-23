@@ -4,7 +4,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { db } from "../db/client.js";
 import { env } from "../env.js";
 import * as gw from "../gateway/client.js";
-import { AppError } from "../lib/http.js";
+import { AppError, log } from "../lib/http.js";
 import { Big, D, bps, isAmount, qty as fmtQty, usd } from "../lib/money.js";
 import { groupOf, snapshot } from "../market/prices.js";
 import { chainName } from "../market/realprice.js";
@@ -41,12 +41,32 @@ async function liveUsdc(u: User, requestId: string) {
   return (await gw.balances(u.tm_user_id, requestId)).filter((b) => b.symbol === "USDC").reduce((s, b) => s.plus(b.available), D(0));
 }
 
+/**
+ * A real True Markets price for this listing and size, normalised to { qty (base), notional (USD before fee), fee, issues }.
+ * /quotes answers 403 for DeFi stock listings with our org token (23 Nov), so practice falls back to create-order:
+ * on an unfunded wallet it is quote-only (empty order_id, no payloads). Practice never executes anything.
+ */
+async function realQuote(body: Omit<gw.OrderBody, "type">, u: User, requestId: string): Promise<gw.TmQuote> {
+  try {
+    return await gw.quote(body, u.tm_user_id, requestId);
+  } catch (e) {
+    if (u.mode !== "practice" || !(e instanceof AppError) || e.code !== "tm_error") throw e;
+    const r = await gw.createOrder({ ...body, type: "market" }, u.tm_user_id, requestId);
+    if (r.order_id) log({ level: "warn", requestId, note: "practice preview created an initialized order on a funded wallet; it is never executed" });
+    const qt = r.quote;
+    if (!qt?.qty_out || !qt.fee) throw e;
+    const issues = (qt.issues ?? []).filter((i) => !/insufficient balance/i.test(i)); // expected in practice
+    return body.side === "buy"
+      ? { qty: qt.qty_out, notional: D(body.qty).minus(qt.fee).toFixed(8), fee: qt.fee, issues }
+      : { qty: body.qty, notional: qt.qty_out, fee: qt.fee, issues };
+  }
+}
+
 export async function preview(u: User, input: PreviewInput, requestId: string) {
   const g = await groupOf(input.ticker);
   const snap = await snapshot(g, preferChain(u));
   const chosen = snap.check.listings.find((l) => l.assetId === snap.check.chosen);
   if (!chosen) throw new AppError(409, "no_price", "There's no reliable price for this stock right now. Try again soon.");
-  const listing = g.listings.find((l) => l.assetId === chosen.assetId)!;
   const mode = u.mode;
 
   // Amount: buys spend dollars; sells take shares, or dollars converted at the listing price.
@@ -69,24 +89,36 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     if (amount.gt(cash)) throw new AppError(409, "insufficient_balance", mode === "live" ? "Not enough USDC in your wallet. Add money first." : "Not enough practice money left for this trade.");
     if (mode === "live" && (await liveSpentToday(u.id)).plus(amount).gt(env.DAILY_CAP_USD))
       throw new AppError(400, "over_daily_cap", `Up to $${env.DAILY_CAP_USD} a day for now.`);
-  } else {
-    // Practice holdings are per company (any listing); live holdings are per listing.
-    const held = mode === "live" ? await liveHolding(u, listing.assetId, requestId) : await practiceHolding(u.id, g.ticker);
-    if (q!.gt(held)) throw new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
+  } else if (mode === "practice" && q!.gt(await practiceHolding(u.id, g.ticker))) {
+    // Practice holdings are per company (any listing); live holdings are checked per listing below.
+    throw new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
   }
 
-  // A real quote for this listing and size (no order is created; works on unfunded wallets too).
-  let quote: gw.TmQuote | null = null, estimated = false;
-  try {
-    quote = await gw.quote({ asset_id: listing.assetId, qty: input.side === "buy" ? usd(amount) : fmtQty(q!), qty_unit: input.side === "buy" ? "quote" : "base", side: input.side }, u.tm_user_id, requestId);
-  } catch (e) {
-    if (mode === "live" || (e instanceof AppError && e.status < 500)) throw e;
-    estimated = true; // practice only: price from market data, labelled "estimate"
+  // A real quote (no order is created; works on unfunded wallets). True Markets may refuse to quote a listing
+  // (e.g. permission_denied on some chains): then try the next closest, and say so.
+  const candidates = [chosen, ...snap.check.listings.filter((l) => !l.outlier && l !== chosen).sort((a, b) => Math.abs(a.deviationBps) - Math.abs(b.deviationBps))];
+  let quote: gw.TmQuote | null = null, picked = chosen, lastError: unknown;
+  for (const c of candidates.slice(0, 3)) {
+    const l = g.listings.find((x) => x.assetId === c.assetId)!;
+    if (mode === "live" && input.side === "sell" && q!.gt(await liveHolding(u, l.assetId, requestId))) continue;
+    try {
+      quote = await realQuote({ asset_id: l.assetId, qty: input.side === "buy" ? usd(amount) : fmtQty(q!), qty_unit: input.side === "buy" ? "quote" : "base", side: input.side }, u, requestId);
+      picked = c;
+      break;
+    } catch (e) {
+      if (e instanceof AppError && e.code !== "tm_error" && e.status < 500) throw e; // a known answer (restricted, below minimum) applies to every listing
+      lastError = e;
+    }
   }
+  if (!quote && mode === "live") throw lastError ?? new AppError(409, "insufficient_balance", "You don't hold that much of this stock.");
+  const estimated = !quote; // practice only: priced from market data, labelled "estimate"
+  const listing = g.listings.find((l) => l.assetId === picked.assetId)!;
+  const reason = picked === chosen ? snap.check.reason
+    : `${chosen.symbol} on ${chainName(chosen.chain)} was closest, but True Markets couldn't quote it for you right now. ${picked.symbol} is the next closest (${Math.abs(picked.deviationBps)} bps from the real price).`;
   const fee = D(quote?.fee ?? amount.times("0.001"));
-  const estQty = input.side === "buy" ? D(quote?.qty ?? amount.minus(fee).div(chosen.price)) : q!;
+  const estQty = input.side === "buy" ? D(quote?.qty ?? amount.minus(fee).div(picked.price)) : q!;
   const notional = D(quote?.notional ?? (input.side === "buy" ? amount.minus(fee) : amount));
-  const fill = estQty.gt(0) ? notional.div(estQty) : D(chosen.price);
+  const fill = estQty.gt(0) ? notional.div(estQty) : D(picked.price);
 
   const id = randomUUID();
   const challenge = createHash("sha256").update(`${id}|${usd(amount)}|${listing.assetId}|${randomBytes(8).toString("hex")}`).digest("base64url");
@@ -102,7 +134,7 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     previewId: id, mode, ticker: g.ticker, name: g.name, side: input.side, estimated,
     amountUsd: usd(input.side === "buy" ? amount : notional), qty: fmtQty(estQty), fee: usd(fee), price: fill.toFixed(4),
     reference: snap.check.consensus, bpsVsReference: input.side === "buy" ? bps(fill, D(snap.check.consensus)) : -bps(fill, D(snap.check.consensus)),
-    listing: { symbol: listing.symbol, chain: listing.chain, chainName: chainName(listing.chain), reason: snap.check.reason },
+    listing: { symbol: listing.symbol, chain: listing.chain, chainName: chainName(listing.chain), reason },
     badge: snap.check.badge, issues: quote?.issues ?? [], expiresAt, challenge,
   };
 }
