@@ -29,15 +29,20 @@ import Skyline from "./Skyline.astro";
 <style>
   /* Indigo footer: the skyline above is the same Indigo, so the city rises out of it. */
   .site-footer { padding-block: 40px 32px; margin-top: 0; border-top: 0; background: var(--indigo); color: #fff; }
-  .top { display: grid; gap: 32px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
-  .brand { max-width: 360px; }
-  @media (min-width: 1024px) { .top { grid-template-columns: 1.6fr repeat(4, 1fr); } }
+  /* Phones and tablets: brand centred on top, then the four link columns two per row. Desktop: one row. */
+  .top { display: grid; gap: 36px 20px; grid-template-columns: 1fr 1fr; }
+  .brand { grid-column: 1 / -1; text-align: center; max-width: 420px; margin-inline: auto; }
+  @media (min-width: 1024px) {
+    .top { grid-template-columns: 1.6fr repeat(4, 1fr); gap: 32px; }
+    .brand { grid-column: auto; text-align: start; margin-inline: 0; max-width: 360px; }
+  }
   .brand img { block-size: 38px; inline-size: auto; margin-bottom: 16px; }
   .site-footer a:focus-visible { outline-color: var(--lime); }
   .muted-dark { color: rgb(255 255 255 / 0.88); }
-  .contact a { color: #fff; font-weight: 700; }
+  .contact a { color: #fff; font-weight: 700; overflow-wrap: anywhere; }
   .col-title { font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); margin-bottom: 12px; }
-  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+  ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
+  @media (max-width: 1023px) { ul a { font-size: 15px; } .col-title { font-size: 13px; } }
   ul a { color: #fff; text-decoration: none; }
   ul a:hover { color: #fff; text-decoration: underline; }
   .disclaimer { margin: 48px auto 0; padding-top: 24px; border-top: 1px solid rgb(255 255 255 / 0.25); color: rgb(255 255 255 / 0.88); font-size: 14px; max-width: 110ch; text-align: center; }
