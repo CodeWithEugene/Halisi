@@ -33,7 +33,7 @@ Phone layout is described. For the web/desktop arrangement of each screen see [w
 ### S05 Wallet ready (success)
 - Lime ✓ stamp; "Your wallet is ready".
 - Two `AddressCard` mini rows (Solana, EVM) with copy.
-- Practice credit: "**$1,000 practice USDC** added. Try everything risk-free."
+- Demo credit: "**$1,000 demo USDC** added. Try everything risk-free."
 - Buttons: **"Explore markets"** (S08), "Add real money" (S21).
 
 ### S06 Sign in
@@ -50,7 +50,7 @@ Phone layout is described. For the web/desktop arrangement of each screen see [w
   - today's change (+/− with arrow);
   - **QuickActions:** Buy · Fund · Mshauri · Receipts.
 - **Sheet:**
-  1. Banner (if practice): "Practice mode: prices are real, money isn't. **Go live with $1 →**".
+  1. Banner (if demo): "Demo mode: prices are real, money isn't. **Go live with $1 →**".
   2. "Your holdings": top 3 `StockRow`s + "See all" → S18 (empty: "Nothing yet. Start with $1 of the S&P 500" → S09 SPY).
   3. "Real-price watch": 4 popular stocks with badges + "Markets" → S08.
   4. "Latest receipts": 2 receipt rows → S15.
@@ -81,7 +81,7 @@ How Halisi compares listings, what the badge colours mean, why the market being 
 ## D. Trade (full-screen flow, tab bar hidden)
 
 ### S11 Amount
-- Title "Buy Apple", available balance (practice or real).
+- Title "Buy Apple", available balance (demo or real).
 - `AmountPad`: big amount, $/KSh toggle, chips $1 $5 $10 $25, keypad. Caps shown ("Up to $25 per trade").
 - **Continue** (disabled until valid). Errors inline (below minimum, above balance → "Add money").
 
@@ -99,15 +99,15 @@ How Halisi compares listings, what the badge colours mean, why the market being 
 
 ### S13 Approve · Ref BE Touch ID
 - OS biometric prompt over a dimmed preview.
-- Practice: same prompt (a WebAuthn assertion), caption "Practice trade: no real money moves".
+- Demo: same prompt (a WebAuthn assertion), caption "Demo trade: no real money moves".
 
 ### S14 Placing your order
 - `ProgressSteps`: Placed → Signed (by you) → Executed → Settled.
-- Live: polls the order. Practice: completes instantly.
+- Live: polls the order. Demo: completes instantly.
 - Failure branches → S16.
 
 ### S15 Halisi Receipt · our signature screen
-- Lime ✓ "Halisi Receipt" chip; mode watermark if practice.
+- Lime ✓ "Halisi Receipt" chip; mode watermark if demo.
 - Headline: "You bought 0.0284 Apple for $10.00".
 - **Mono block:** Reference · Your fill · Slippage (bps) · Fee · Route (plain words) · Listings at that moment (3 rows, "you saved $0.61 vs the priciest") · Time (EAT) · Tx link (Solscan/Basescan) · "Approved with your passkey".
 - Buttons: **Share** (image + link `/r/:id`) · Done → S07 · "Buy more".
@@ -116,7 +116,7 @@ How Halisi compares listings, what the badge colours mean, why the market being 
 | Case | Content | Action |
 |---|---|---|
 | Price moved (`quote_stale`) | "The price moved while you approved." New preview | Approve again |
-| Not enough money (empty `order_id` / `insufficient_balance`) | Shows `quote.issues` in plain words | Add money → S21 / Switch to practice |
+| Not enough money (empty `order_id` / `insufficient_balance`) | Shows `quote.issues` in plain words | Add money → S21 / Switch to demo |
 | Country restricted | Explains the rule | Learn more |
 | Failed / unknown | Order id + request id | Check status / Contact |
 
@@ -129,13 +129,13 @@ Same as S11–S15. Amount in shares or "Sell all"; `SlideToConfirm` above $25; t
 - HeaderBand: total value, unrealized and realized P&L, cash.
 - Allocation bar (flat segments, legend below).
 - Holdings list grouped by company (value, shares, P&L).
-- Tabs or toggle: **Live** | **Practice** (never mixed).
+- Tabs or toggle: **Live** | **Demo** (never mixed).
 
 ### S19 Holding detail
 Position summary, cost basis, P&L, listings held (e.g. AAPLC on Base), receipts for this holding, Buy more / Sell.
 
 ### S20 Activity
-FilterChips All · Buys · Sells · Deposits · Practice. Rows (icon, title, amount, time, status) → S15 or deposit detail. Infinite scroll by cursor.
+FilterChips All · Buys · Sells · Deposits · Demo. Rows (icon, title, amount, time, status) → S15 or deposit detail. Infinite scroll by cursor.
 
 ## F. Fund
 
@@ -175,7 +175,7 @@ Lime stamp "Deposit received: 25.00 USDC"; "You're now **Live**"; → Buy.
 ## H. Account
 
 ### S28 Account · Ref BE settings
-Profile (name), wallet addresses, **mode** (Practice/Live status), limits, language (English/Kiswahili), theme (System/Light/Dark), Security → S29, Disclosures → S30, Help → S31, About (version, prototype notice), Sign out.
+Profile (name), wallet addresses, **mode** (Demo/Live status), limits, language (English/Kiswahili), theme (System/Light/Dark), Security → S29, Disclosures → S30, Help → S31, About (version, prototype notice), Sign out.
 
 ### S29 Security
 Passkeys on this account (device, created), "How your wallet is protected" (two approvals: your passkey + True Markets), "What Halisi can't do", lost-device guidance.

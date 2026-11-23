@@ -18,7 +18,7 @@ One product, two surfaces: a **native Android app** and a **full web app** with 
 2. **One lime moment per view.** Lime marks the verified, real thing (the proof chip, the key CTA on dark, the active tab).
 3. **Sheet over band.** Indigo band for identity and totals, white/ink sheet for content. This is our depth: flat colour, no shadows.
 4. **Every money action is preview → Face ID → receipt.** There are no shortcuts.
-5. **Mode is always visible.** A chip in the header shows `Practice` (warn colour), `Paper` or `Live` (lime).
+5. **Mode is always visible.** A chip in the header shows `Demo` (warn colour), `Paper` or `Live` (lime).
 6. **Thumb-first.** Primary actions sit in the bottom third; minimum tap target 48 dp (Android) / 44 px (web).
 7. **Plain words, two languages.** English by default, Swahili toggle; no jargon ("tokenized stock", never "xStock").
 
@@ -47,7 +47,7 @@ One product, two surfaces: a **native Android app** and a **full web app** with 
 
 | Component | Notes |
 |---|---|
-| `AppBar` | Title, back, mode chip (`Practice` / `Paper` / `Live`), optional action |
+| `AppBar` | Title, back, mode chip (`Demo` / `Paper` / `Live`), optional action |
 | `HeaderBand` | Indigo band; greeting, total, sub-line; children overlap into `Sheet` |
 | `Sheet` | Canvas surface with 28 top radius, overlapping the band by 40 |
 | `TabBar` / `NavRail` / `Sidebar` | Same 5 destinations; raised lime centre on phones |
@@ -64,12 +64,12 @@ One product, two surfaces: a **native Android app** and a **full web app** with 
 | `PlanCard` / `OrderCard` | Mshauri allocation (flat segmented bar) and per-order approve buttons |
 | `AddressCard` | QR + monospace address + Copy + network warning |
 | `Chip` / `FilterChips` / `Segmented` | Filters and ranges (1D 1W 1M 1Y) |
-| `Banner` | Practice-mode notice, market closed, offline, prototype disclaimer |
+| `Banner` | Demo-mode notice, market closed, offline, prototype disclaimer |
 | `EmptyState` / `Skeleton` / `ErrorState` | ErrorState shows the True Markets `request_id` and a Retry |
 | `Toast` | Copy confirmations, deposit arrived |
 
 ## 6. States every screen must design
-Loading (skeleton) · Empty · Error (with request id) · Offline · Practice vs Live · Market closed · Restricted country · Reduced motion · Large text (200%) · Dark mode · Swahili strings (≈20–30% longer).
+Loading (skeleton) · Empty · Error (with request id) · Offline · Demo vs Live · Market closed · Restricted country · Reduced motion · Large text (200%) · Dark mode · Swahili strings (≈20–30% longer).
 
 ## 7. Motion
 Purposeful and short (150–250 ms), using transform and opacity only:

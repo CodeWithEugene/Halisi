@@ -32,7 +32,7 @@ Contact for anything privacy-related:
 | Passkey (public part only) | The public key and credential id of your passkey; the device type | Your device, when you create your wallet |
 | Wallet | Your Solana and EVM wallet addresses, your True Markets user id | True Markets |
 | Location (coarse) | Your country, from your internet connection | Our hosting provider (request header) |
-| Trading | Previews, orders, fills, fees, receipts, practice-mode activity, deposits and withdrawals to and from your wallet | You, True Markets, public blockchains |
+| Trading | Previews, orders, fills, fees, receipts, demo-mode activity, deposits and withdrawals to and from your wallet | You, True Markets, public blockchains |
 | Mshauri (AI guide) | The goals you type and the plans generated | You |
 | Developer API | API key metadata (name, scopes, last used), request logs | You (if you use the Developer API) |
 | Technical | App version, device model, OS version, crash and error logs (including request ids), IP address in server logs | Your device / our servers |
@@ -82,7 +82,7 @@ Some recipients process data outside Kenya (United States, European Union). We t
 | Data | Retention |
 |---|---|
 | Account, passkey public key, wallet addresses | While your account exists; deleted within 30 days of a deletion request |
-| Orders, receipts, trading history | 7 years for live trades (expected record-keeping duties); practice activity is deleted with your account |
+| Orders, receipts, trading history | 7 years for live trades (expected record-keeping duties); demo activity is deleted with your account |
 | Mshauri goals and plans | 90 days, then deleted |
 | Server and error logs | 30 days |
 | Messages to us | 2 years |

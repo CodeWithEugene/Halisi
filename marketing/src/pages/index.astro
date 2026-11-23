@@ -5,11 +5,11 @@ import PhoneHome from "../components/PhoneHome.astro";
 import { SITE } from "../site";
 
 const faq = [
-  { q: "Can I buy U.S. stocks from Kenya?", a: "Yes. Halisi lets you buy <em>tokenized</em> U.S. stocks and ETFs, such as Apple, Tesla, NVIDIA and the S&P 500, from as little as $1. A tokenized stock is a digital token that tracks the real share price. It trades 24/7, settles in seconds and sits in a wallet that only your fingerprint can sign for. You fund the wallet with USDC, a digital dollar, and before every order Halisi's Real-Price Check compares the listings so you can see you are paying close to the real share price. New here? Start in practice mode with $1,000 of pretend money and real prices." },
+  { q: "Can I buy U.S. stocks from Kenya?", a: "Yes. Halisi lets you buy <em>tokenized</em> U.S. stocks and ETFs, such as Apple, Tesla, NVIDIA and the S&P 500, from as little as $1. A tokenized stock is a digital token that tracks the real share price. It trades 24/7, settles in seconds and sits in a wallet that only your fingerprint can sign for. You fund the wallet with USDC, a digital dollar, and before every order Halisi's Real-Price Check compares the listings so you can see you are paying close to the real share price. New here? Start in demo mode with $1,000 of pretend money and real prices." },
   { q: "Is a tokenized stock the same as a share?", a: "No. A tokenized stock is a token that follows a share's price. An issuer such as Robinhood, Coinbase or Backed (xStocks) holds or hedges the real share and issues tokens against it. You don't get shareholder votes, and the token isn't covered by Kenyan investor-protection rules. Because each issuer runs its own listing, the same stock can trade at different prices in different places. That is why Halisi checks the real price before you buy. <a href=\"/learn/what-is-a-tokenized-stock\">Learn more</a>." },
   { q: "Can Halisi take my money?", a: "No. Your wallet is self-custody. It opens only with a passkey stored on your phone and unlocked by your fingerprint or face. True Markets co-signs a trade only after you have approved it yourself, so neither side can move your money alone. Halisi never holds a key to your wallet, never sees your passkey and cannot withdraw your funds. Every trade also gives you a Halisi Receipt you can check for yourself. <a href=\"/security\">How security works</a>." },
   { q: "Do I need a U.S. bank account?", a: "No. You fund your wallet with USDC, a digital dollar that holds its value at about $1. You can receive it on Solana from an exchange you already use, or send a family member abroad a link so they can fund your wallet directly. The app also has step-by-step guides for turning M-Pesa shillings into USDC through a local exchange. <a href=\"/add-money\">Ways to add money</a>." },
-  { q: "What does it cost?", a: "Halisi charges no fee while it is a prototype, and practice mode is always free. When you trade you pay only True Markets' trading fee, which the preview shows before you approve. Network (gas) fees are sponsored, and there are no deposit, withdrawal or inactivity fees from Halisi. Your receipt records the price you paid and the fee you were charged. <a href=\"/pricing\">Fees and limits</a>." },
+  { q: "What does it cost?", a: "Halisi charges no fee while it is a prototype, and demo mode is always free. When you trade you pay only True Markets' trading fee, which the preview shows before you approve. Network (gas) fees are sponsored, and there are no deposit, withdrawal or inactivity fees from Halisi. Your receipt records the price you paid and the fee you were charged. <a href=\"/pricing\">Fees and limits</a>." },
   { q: "Is Halisi licensed?", a: "Not yet. Halisi is a prototype built for the True Markets Call for Builders, and it is not a licensed investment service. A Kenyan launch needs a licence under the Virtual Asset Service Providers Act 2025 and approval under Capital Markets Authority rules. Getting those is our next step. Until then, use Halisi to learn and practise, and never invest money you can't afford to lose. <a href=\"/legal/risk\">Read the risk disclosure</a>." },
 ];
 
@@ -31,7 +31,7 @@ const app = { "@context": "https://schema.org", "@type": "MobileApplication", na
         <a class="btn btn-primary" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Get the Android app</a>
         <a class="btn btn-ghost" href={SITE.appUrl}>Open in your browser</a>
       </div>
-      <p class="small muted hero-note">Free to try. Practice with $1,000 of pretend money first.</p>
+      <p class="small muted hero-note">Free to try. Use the demo with $1,000 of pretend money first.</p>
       <figure class="hero-film">
         <video id="hero-video" muted loop playsinline preload="metadata" poster="/media/halisi-hero-poster.jpg"
           aria-label="Halisi product film: own Apple from Nairobi, see three listings of the same stock checked for the real price, approve with your fingerprint, and get a receipt that proves the price.">
@@ -134,7 +134,7 @@ const app = { "@context": "https://schema.org", "@type": "MobileApplication", na
       <h2 class="center">Start in <span class="hl">four</span> steps</h2>
       <ol class="steps">
         <li><b>Create your wallet</b><span>with your fingerprint. 10 seconds.</span></li>
-        <li><b>Practise</b><span>with $1,000 of pretend money, priced by real quotes.</span></li>
+        <li><b>Try the demo</b><span>with $1,000 of pretend money, priced by real quotes.</span></li>
         <li><b>Add money</b><span>by sending USDC to your own wallet.</span></li>
         <li><b>Buy from $1</b><span>and get your receipt.</span></li>
       </ol>
@@ -160,9 +160,9 @@ const app = { "@context": "https://schema.org", "@type": "MobileApplication", na
       <div class="cta-frame">
         <div class="cta-banner on-indigo">
           <div class="cta-copy">
-            <p class="eyebrow">Free to try · practise with $1,000</p>
+            <p class="eyebrow">Free to try · demo with $1,000</p>
             <h2>Own your first <span class="hl">slice</span> today.</h2>
-            <p class="lead">Create a wallet with your fingerprint, practise with real prices, then buy Apple, Tesla or the S&amp;P 500 from $1.</p>
+            <p class="lead">Create a wallet with your fingerprint, try the demo with real prices, then buy Apple, Tesla or the S&amp;P 500 from $1.</p>
             <div class="btn-row"><a class="btn btn-lime" href="/download"><svg class="dl" aria-hidden="true" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v13M6 11l6 6 6-6M5 21h14"/></svg>Get the Android app</a><a class="btn btn-ghost" href={SITE.appUrl}>Open in your browser</a></div>
           </div>
           <div class="cta-phone" aria-hidden="true"><PhoneHome /></div>

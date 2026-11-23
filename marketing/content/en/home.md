@@ -13,7 +13,7 @@ Buy Apple, Tesla, NVIDIA and the S&P 500 from **$1**. Your wallet opens only wit
 
 **[Get the Android app]** · [Open in your browser →]
 
-*Free to try. Practice with $1,000 of pretend money before you use your own.*
+*Free to try. Use the demo with $1,000 of pretend money before you use your own.*
 
 <!-- ANSWER BLOCK (AEO) -->
 > **Can I buy U.S. stocks from Kenya?** Yes. Halisi lets you buy *tokenized* U.S. stocks and ETFs, digital tokens that track the real share price, from $1. They trade 24/7, settle in seconds, and sit in a wallet that only you can sign for. You fund it with USDC, a digital dollar. Halisi never holds your money.
@@ -48,7 +48,7 @@ Receive USDC on Solana from any exchange, or send family abroad a link so they c
 <!-- DARK BAND: how it works -->
 ## Start in four steps
 1. **Create your wallet** with your fingerprint. It takes 10 seconds.
-2. **Practise** with $1,000 of pretend money, priced by real quotes.
+2. **Try the demo** with $1,000 of pretend money, priced by real quotes.
 3. **Add money:** send USDC to your own wallet.
 4. **Buy from $1** and get your receipt.
 

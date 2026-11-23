@@ -14,4 +14,4 @@ status: 'DRAFT: must be reviewed by a qualified lawyer before any production lau
 - **Irreversible transfers.** Blockchain transfers cannot be reversed. Sending to the wrong address or network can lose funds.
 - **Key loss.** Losing access to your passkey (and its synced account) can mean losing access to your wallet.
 - **No advice.** Halisi and Mshauri provide information and education, not financial advice. You make every decision.
-- **Practice mode** uses no real money; its results don't predict real outcomes.
+- **Demo mode** uses no real money; its results don't predict real outcomes.

@@ -39,14 +39,14 @@ Rules for every phase:
 | Spike | Steps | Pass criterion |
 |---|---|---|
 | `spike-token.ts` | Mint an org token; list users; `GET /assets/availability`; probe UAT | 200s; KE allows stocks; UAT status logged |
-| `spike-practice-quote.ts` | Create one test user (`external_ref_id: "spike_quote_1"`, device-style signer key) → `POST /orders` $10 market buy of an Apple listing → expect `order_id: ""` with `quote.qty_out`, `fee`, `issues`. Also try `POST /quotes` with org token + `TM-On-Behalf-Of` | Quote-only response observed → practice pricing confirmed. Otherwise fall back to the market-data estimate |
+| `spike-demo-quote.ts` | Create one test user (`external_ref_id: "spike_quote_1"`, device-style signer key) → `POST /orders` $10 market buy of an Apple listing → expect `order_id: ""` with `quote.qty_out`, `fee`, `issues`. Also try `POST /quotes` with org token + `TM-On-Behalf-Of` | Quote-only response observed → demo pricing confirmed. Otherwise fall back to the market-data estimate |
 | `spike-passkey/` (tiny static page on `localhost`) | `navigator.credentials.create` (rpId `localhost`) → local script verifies and calls create-user with `passkey` → wallets returned | Wallets returned → **SIGNER_MODE=passkey** for account creation. Execute stays mock-tested until funds or UAT exist. Rejected after 3 h of effort → **SIGNER_MODE=device** |
 | `spike-ramp.ts` | `POST /ramps` (PAYPAL, onramp, $10, web) for the spike user; inspect `redirect_url`; **do not complete payment** | Records whether ramps are usable from KE. If not, hide ramps |
 | `measure-divergence.ts` | Promote the research script (cross-listing spreads) to `scripts/` | Reproduces `docs/evidence/divergence-*.txt` |
 
 **Exit criteria:**
 - `SIGNER_MODE` is decided.
-- Practice pricing source is decided (quote-only or estimate).
+- Demo pricing source is decided (quote-only or estimate).
 - Ramps go/no-go.
 - The funding/UAT request is sent.
 - Results are logged in `docs/evidence/api-checks.md`.
@@ -103,31 +103,31 @@ Rules for every phase:
   - `execute` (forward signatures + `auth_type`; on an unknown outcome read the order);
   - `refresh` (poll True Markets until final; update the row);
   - sell (`qty_unit: "base"`, sell-all from the balance);
-  - `modeFor(user)`: `paper` if `TM_API_BASE` is UAT; `live` if the wallet holds USDC; else `practice`.
-- [ ] `services/practice.ts`:
-  - practice preview (quote-only create-order);
+  - `modeFor(user)`: `paper` if `TM_API_BASE` is UAT; `live` if the wallet holds USDC; else `demo`.
+- [ ] `services/demo.ts`:
+  - demo preview (quote-only create-order);
   - WebAuthn-assertion confirm;
-  - `practice_ledger` booking;
-  - practice balances and portfolio (starting credit `PRACTICE_START_USD`);
-  - estimated practice sells;
+  - `demo_ledger` booking;
+  - demo balances and portfolio (starting credit `DEMO_START_USD`);
+  - estimated demo sells;
   - paper top-up via `/paper/deposits` when on UAT.
 - [ ] `services/limits.ts`: per-trade/daily caps and per-user order rate (DB counters).
 - [ ] `services/receipts.ts`: pure `computeReceipt(order, snapshot)` + persist with `public_id`; route_reason → plain English; explorer links per chain.
 - [ ] Public Developer API v1 (no key): `/api/v1/markets`, `/real-price/:ticker`, `/price-gaps`, `/market-hours`, `/receipts/:id` (reusing the market and receipt services; OpenAPI via `@hono/zod-openapi`).
 - [ ] Routes: `POST /api/trade/preview`, `POST /api/trade/orders`, `POST /api/trade/orders/:id/execute`, `GET /api/trade/orders/:id`, `GET /api/receipts/:publicId` (public), `GET /api/portfolio` (`/portfolio` + balances grouped by company), `GET /api/activity` (`/transactions` + receipt links), `GET /api/fund` (addresses, live USDC balance).
-- [ ] Practice end-to-end on production (free): $10 practice buy of Apple → receipt priced from the real quote; numbers checked by hand against the stored quote and market data.
+- [ ] Demo end-to-end on production (free): $10 demo buy of Apple → receipt priced from the real quote; numbers checked by hand against the stored quote and market data.
 - [ ] Live/paper end-to-end **only if UAT or funds exist**: $1 buy and full sell; receipt checked against `GET /orders/{id}` and the explorer.
 
 **Tests:**
-- receipt math (buy/sell sign, bps, vs-listings, missing `explorer_url`, practice watermark);
+- receipt math (buy/sell sign, bps, vs-listings, missing `explorer_url`, demo watermark);
 - `quote_stale` → re-preview path;
 - empty `order_id` → issues;
 - `already_submitted` → read order;
 - limits;
 - mode selection;
-- full route flow against the mock in **all three modes** (practice: quote-only → assertion → ledger → receipt; live/paper: create → sign → execute → poll → receipt).
+- full route flow against the mock in **all three modes** (demo: quote-only → assertion → ledger → receipt; live/paper: create → sign → execute → poll → receipt).
 
-**Exit criteria:** a practice order on production produces a correct practice receipt. The live/paper path passes against the mock Gateway with the real stamp formats.
+**Exit criteria:** a demo order on production produces a correct demo receipt. The live/paper path passes against the mock Gateway with the real stamp formats.
 
 **Cut line:** limit orders and send-out are stretch (Phase 6).
 
@@ -152,7 +152,7 @@ Rules for every phase:
 - [ ] Accessibility: labels, focus order, contrast, reduced motion, 44 px tap targets; checked with keyboard and VoiceOver.
 - [ ] Disclosures: prototype banner, first-trade risk sheet, "not a share / no Kenyan investor protection".
 
-**Exit criteria:** on a real iPhone (Safari) and Android (Chrome) against production: create wallet → practice buy $10 → receipt → portfolio → practice sell. The mode badge is visible on every screen. Lighthouse PWA installable; no console errors.
+**Exit criteria:** on a real iPhone (Safari) and Android (Chrome) against production: create wallet → demo buy $10 → receipt → portfolio → demo sell. The mode badge is visible on every screen. Lighthouse PWA installable; no console errors.
 
 **Cut line:** no charts beyond one candle line; no dark-mode polish if short on time.
 
@@ -163,13 +163,13 @@ Rules for every phase:
 - [ ] `ai/plan-schema.ts` (zod), `ai/prompt.ts` (stable system prompt: role, education-not-advice, allowed universe sorted, output rules, Swahili/English), `ai/planner.ts` (`messages.parse`, **`claude-haiku-5-5`**, effort `low`, `max_tokens` 4000, cache_control on the system prompt, refusal handling (Haiku has no server-side fallback), `AI_DAILY_PLAN_CAP`), `ai/guard.ts` (allowlist, 🔴 exclusion, % normalisation, caps, expiry).
 - [ ] Routes: `POST /api/mshauri/plan` (rate-limited 3/min per user + daily org cap), `GET /api/mshauri/plans/:id`. Plan items link to the Trade page pre-filled; `plan_item_id` stored on orders.
 - [ ] Client: Mshauri page (goal box with example chips in EN/SW, plan view, order cards, "Approve with Face ID" per card, disclaimer).
-- [ ] Judge path: a `/try` page (Face ID → real Gateway wallet → guided checklist: practice buy → receipt → Mshauri plan → optional "go live with $1" instructions).
-- [ ] `seed-demo.ts`: a demo account with ≥3 practice receipts priced from real quotes, plus any live/paper receipts we managed to get.
+- [ ] Judge path: a `/try` page (Face ID → real Gateway wallet → guided checklist: demo buy → receipt → Mshauri plan → optional "go live with $1" instructions).
+- [ ] `seed-demo.ts`: a demo account with ≥3 demo receipts priced from real quotes, plus any live/paper receipts we managed to get.
 - [ ] 🟢 Office hours **15:00 UTC Fri 27**: show the demo, ask about UAT, test funds and the passkey stamp format.
 
 **Tests:** guard (out-of-universe group, over-cap amounts, percentages ≠ 100, expired plan); planner with a stubbed SDK response (schema-valid / refusal / invalid). **No real Claude calls in tests.** A single manual smoke call is logged in `api-checks.md`.
 
-**Exit criteria:** a judge on a fresh phone completes "Face ID wallet → practice buy → receipt → Mshauri plan → approve one card" in **under 90 s**.
+**Exit criteria:** a judge on a fresh phone completes "Face ID wallet → demo buy → receipt → Mshauri plan → approve one card" in **under 90 s**.
 
 **Cut line:** Swahili goal handling is best-effort. English must work.
 
@@ -193,7 +193,7 @@ Hardening checklist:
 - [ ] Rate limits on.
 - [ ] Caps set.
 - [ ] Logs have no secrets: grep the production logs for `private`, `d":`, `signature`.
-- [ ] Practice items are labelled on every screen, receipt and share image.
+- [ ] Demo items are labelled on every screen, receipt and share image.
 - [ ] Error pages.
 - [ ] 404.
 
@@ -222,7 +222,7 @@ Hardening checklist:
   - architecture + Gateway endpoints;
   - business + roadmap (Chama Circles).
   - Upload to YouTube (unlisted is fine).
-- [ ] **Pitch deck** (6–7 slides): problem (with our data), user, solution, demo screenshots, Gateway leverage, traction (wallets created, practice trades, any live/paper trades), business model, roadmap. Exported to PDF and linked.
+- [ ] **Pitch deck** (6–7 slides): problem (with our data), user, solution, demo screenshots, Gateway leverage, traction (wallets created, demo trades, any live/paper trades), business model, roadmap. Exported to PDF and linked.
 - [ ] **DevSpot submission (100% completion meter):**
   - name, tagline, logo, header image, description (problem → solution → the Gateway surfaces used → what's new → AI disclosure);
   - video, demo URL, GitHub URL, technologies, pitch deck URL;
@@ -250,8 +250,8 @@ Hardening checklist:
 | `/quotes` needs a user token | Medium | Low | Create-order preview (nothing moves until execute) |
 | Vercel region / country restriction surprise | Low | High | fra1 + availability smoke test at deploy |
 | True Markets API change mid-week (near-daily releases) | Medium | Medium | zod passthrough schemas; changelog check each morning |
-| No funds, so no live signed order to show | High | Medium | Practice mode with real quotes; UAT re-checked daily; funding request to True Markets; the live path tested against the mock; judges can go live with $1 |
-| Judges see practice mode as "simulated" (moduwallet's weakness) | Medium | Medium | Real Gateway wallets for every user; real quotes; honest labels; the full live code path documented in the README with tests |
+| No funds, so no live signed order to show | High | Medium | Demo mode with real quotes; UAT re-checked daily; funding request to True Markets; the live path tested against the mock; judges can go live with $1 |
+| Judges see demo mode as "simulated" (moduwallet's weakness) | Medium | Medium | Real Gateway wallets for every user; real quotes; honest labels; the full live code path documented in the README with tests |
 | Claude cost | Low | Low | Haiku 5.5, effort low, 3/min per user, daily org cap, no Claude calls in tests |
 | Thin listing or `quote_stale` during the live demo | Medium | Medium | Demo on SPY/AAPL (deep books), and record the video in U.S. market hours (17:30–00:00 EAT until Mar 2027) |
 | Running out of time | Medium | High | Cut lines per phase; submit Sat |

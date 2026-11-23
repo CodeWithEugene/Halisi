@@ -28,7 +28,7 @@ ui: "Every fenced block on this page renders as a CopyBlock (copy button, 'Copie
 | `get_price_gaps` | No | The weekly price-gap dataset |
 | `market_hours` | No | U.S. market open/closed, next open in UTC and EAT, holidays |
 | `verify_receipt` | No | Checks a public receipt against the order and on-chain transaction |
-| `get_portfolio` | `read:portfolio` | The user's holdings and P&L (live and practice separated) |
+| `get_portfolio` | `read:portfolio` | The user's holdings and P&L (live and demo separated) |
 | `propose_order` | `propose:orders` | Creates a proposal and returns an `approval_url` for the human |
 | `proposal_status` | `propose:orders` | `pending` / `approved` / `filled` / `declined` / `expired` |
 
@@ -67,7 +67,7 @@ Teach me step by step, one step at a time, waiting for me to say "done" before m
 1. What a tokenized stock is, and how it differs from a share (no voting rights; not covered
    by Kenyan investor protection; issued by companies like Robinhood or Coinbase).
 2. Creating my wallet with my fingerprint (passkey), and why there is no seed phrase.
-3. Practising with the $1,000 practice balance before using real money.
+3. Trying ideas with the $1,000 demo balance before using real money.
 4. Adding real money by sending USDC on the Solana network to my own wallet address,
    and the risks of M-Pesa P2P routes.
 5. Reading the Real-Price badge and the Halisi Receipt.

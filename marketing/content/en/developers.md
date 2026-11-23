@@ -79,7 +79,7 @@ All prices are **decimal strings**: never parse them into floating point for mon
 ### With a user API key
 | Scope | Method | Path | What it does |
 |---|---|---|---|
-| `read:portfolio` | GET | `/v1/me/portfolio` | Holdings, value, P&L (live and practice separated) |
+| `read:portfolio` | GET | `/v1/me/portfolio` | Holdings, value, P&L (live and demo separated) |
 | `read:portfolio` | GET | `/v1/me/activity` | Orders, deposits and receipts, cursor-paginated |
 | `propose:orders` | POST | `/v1/proposals` | Creates an order **proposal** (ticker, side, amount). Returns an `approval_url`; nothing happens until the user approves with their passkey in Halisi |
 | `propose:orders` | GET | `/v1/proposals/{id}` | Proposal status: `pending` → `approved` → `filled` (+ receipt id) / `declined` / `expired` (15 min) |
@@ -93,7 +93,7 @@ There is no `execute` endpoint, and there never will be one in this API.
 3. **Approve with your passkey.** The key (`hk_live_…`) is shown **once**; store it in your secrets manager.
 4. Revoke at any time from the same screen; revocation is immediate.
 
-Keys are stored hashed. Practice-mode accounts get `hk_test_…` keys that only see practice data.
+Keys are stored hashed. Demo-mode accounts get `hk_test_…` keys that only see demo data.
 
 ```bash
 curl -X POST https://halisi.codewitheugene.top/api/v1/proposals \
