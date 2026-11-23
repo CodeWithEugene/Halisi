@@ -24,6 +24,30 @@ import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.PieChart
 import androidx.compose.material.icons.filled.ShowChart
 import androidx.compose.material3.Icon
+import androidx.compose.material.icons.outlined.AccountCircle
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.PieChart
+import androidx.compose.material.icons.outlined.ShowChart
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.runtime.remember
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import top.codewitheugene.halisi.ui.theme.Paper
+import top.codewitheugene.halisi.ui.theme.Indigo
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -49,11 +73,13 @@ import top.codewitheugene.halisi.ui.theme.Ink
 import top.codewitheugene.halisi.ui.theme.Lime
 import top.codewitheugene.halisi.ui.theme.tokens
 
-private data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
+private data class Tab(val route: String, val label: Int, val icon: ImageVector, val outline: ImageVector)
 private val TABS = listOf(
-    Tab("home", R.string.tab_home, Icons.Filled.Home), Tab("markets", R.string.tab_markets, Icons.Filled.ShowChart),
-    Tab("mshauri", R.string.tab_mshauri, Icons.Filled.AutoAwesome), Tab("portfolio", R.string.tab_portfolio, Icons.Filled.PieChart),
-    Tab("account", R.string.tab_account, Icons.Filled.AccountCircle),
+    Tab("home", R.string.tab_home, Icons.Filled.Home, Icons.Outlined.Home),
+    Tab("markets", R.string.tab_markets, Icons.Filled.ShowChart, Icons.Outlined.ShowChart),
+    Tab("mshauri", R.string.tab_mshauri, Icons.Filled.AutoAwesome, Icons.Outlined.AutoAwesome),
+    Tab("portfolio", R.string.tab_portfolio, Icons.Filled.PieChart, Icons.Outlined.PieChart),
+    Tab("account", R.string.tab_account, Icons.Filled.AccountCircle, Icons.Outlined.AccountCircle),
 )
 
 /** Clears the back stack to [route] (used after sign-in, sign-out and "Done" on a receipt). */
@@ -111,21 +137,48 @@ fun HalisiNav() {
     }
 }
 
+/** Bar shape with a smooth notch at the top centre that cradles the Mshauri disc. */
+private class NotchShape(private val notchRadius: Float, private val shoulder: Float) : Shape {
+    override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline {
+        val cx = size.width / 2; val r = notchRadius; val s = shoulder
+        val p = Path().apply {
+            moveTo(0f, 0f)
+            lineTo(cx - r - s, 0f)
+            quadraticTo(cx - r, 0f, cx - r, s)
+            arcTo(Rect(cx - r, s - r, cx + r, s + r), 180f, -180f, false)
+            quadraticTo(cx + r, 0f, cx + r + s, 0f)
+            lineTo(size.width, 0f); lineTo(size.width, size.height); lineTo(0f, size.height); close()
+        }
+        return Outline.Generic(p)
+    }
+}
+
 @Composable
 private fun TabBar(current: String, onSelect: (String) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(tokens.canvas).navigationBarsPadding().height(76.dp), verticalAlignment = Alignment.CenterVertically) {
-        TABS.forEach { t ->
-            val on = t.route == current
-            val centre = t.route == "mshauri"
-            Column(Modifier.weight(1f).selectable(on, role = Role.Tab) { onSelect(t.route) }.padding(vertical = 6.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                if (centre) Box(Modifier.offset(y = (-14).dp).size(48.dp).clip(CircleShape).background(Lime), contentAlignment = Alignment.Center) {
-                    Icon(t.icon, null, tint = Ink)
-                } else Box(Modifier.clip(CircleShape).background(if (on) MaterialTheme.colorScheme.primary else androidx.compose.ui.graphics.Color.Transparent).padding(horizontal = 16.dp, vertical = 4.dp)) {
-                    Icon(t.icon, null, tint = if (on) MaterialTheme.colorScheme.onPrimary else tokens.textMuted)
+    val disc = 64.dp; val gap = 7.dp; val shoulder = 12.dp
+    val d = LocalDensity.current
+    val shape = remember(d) { with(d) { NotchShape((disc / 2 + gap).toPx(), shoulder.toPx()) } }
+    val bar = Indigo
+    Box(Modifier.fillMaxWidth().background(tokens.canvas)) {
+        Row(Modifier.fillMaxWidth().background(bar, shape).navigationBarsPadding().height(76.dp), verticalAlignment = Alignment.CenterVertically) {
+            TABS.forEach { t ->
+                if (t.route == "mshauri") { Spacer(Modifier.weight(1f)); return@forEach }
+                val on = t.route == current
+                Column(Modifier.weight(1f).fillMaxHeight().selectable(on, role = Role.Tab) { onSelect(t.route) },
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+                    Icon(if (on) t.icon else t.outline, null, tint = if (on) Lime else Paper, modifier = Modifier.size(26.dp))
+                    Spacer(Modifier.height(6.dp))
+                    Text(stringResource(t.label), style = MaterialTheme.typography.bodySmall, maxLines = 1,
+                        fontWeight = if (on) FontWeight.Bold else FontWeight.Medium, color = if (on) Lime else Paper)
                 }
-                Text(stringResource(t.label), style = MaterialTheme.typography.bodySmall, color = if (on) tokens.text else tokens.textMuted,
-                    modifier = if (centre) Modifier.offset(y = (-14).dp) else Modifier)
             }
+        }
+        // The raised centre action: centred on the notch, half above the bar.
+        val label = stringResource(R.string.tab_mshauri)
+        Box(Modifier.align(Alignment.TopCenter).offset(y = shoulder - disc / 2).size(disc).clip(CircleShape).background(Lime)
+            .selectable(current == "mshauri", role = Role.Tab) { onSelect("mshauri") }.semantics { contentDescription = label },
+            contentAlignment = Alignment.Center) {
+            Icon(Icons.Filled.AutoAwesome, null, tint = Ink, modifier = Modifier.size(28.dp))
         }
     }
 }

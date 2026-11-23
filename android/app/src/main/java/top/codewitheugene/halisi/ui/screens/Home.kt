@@ -61,7 +61,7 @@ fun Home(nav: NavHostController) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             QuickAction(Icons.Filled.ShoppingCart, stringResource(R.string.qa_buy), { nav.navigate("markets") })
             QuickAction(Icons.Filled.AccountBalanceWallet, stringResource(R.string.qa_fund), { nav.navigate("fund") })
-            QuickAction(Icons.Filled.AutoAwesome, stringResource(R.string.tab_mshauri), { nav.navigate("mshauri") }, lime = true)
+            QuickAction(Icons.Filled.AutoAwesome, stringResource(R.string.tab_mshauri), { nav.navigate("mshauri") })
             QuickAction(Icons.Filled.ReceiptLong, stringResource(R.string.qa_receipts), { nav.navigate("activity") })
         }
     }) {

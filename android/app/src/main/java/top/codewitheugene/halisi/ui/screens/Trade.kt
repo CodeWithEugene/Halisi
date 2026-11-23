@@ -75,7 +75,7 @@ fun TradeAmount(nav: NavHostController, sideArg: String, ticker: String, prefill
         PrimaryButton(stringResource(R.string.continue_), {
             busy = true; serverError = null
             scope.launch {
-                try { app.quote.value = app.data.quote(ticker, side, usd!!); nav.navigate("preview") }
+                try { app.quote.value = app.data.quote(ticker, side, usd!!); app.lastError.value = null; nav.navigate("preview") }
                 catch (e: ApiException) { serverError = e } finally { busy = false }
             }
         }, enabled = usd != null && usd.signum() > 0 && err == null && !busy)
@@ -156,6 +156,7 @@ fun TradePreview(nav: NavHostController) {
     val app = LocalApp.current
     val activity = LocalActivity.current as FragmentActivity
     val q by app.quote.collectAsState()
+    val lastError by app.lastError.collectAsState()
     val quote = q ?: run { LaunchedEffect(Unit) { nav.popBackStack() }; return }
     val scope = rememberCoroutineScope()
     var ack by rememberSaveable { mutableStateOf(false) }
@@ -202,7 +203,7 @@ fun TradePreview(nav: NavHostController) {
             }
         }
         quote.issues.forEach { i -> item { Spacer(Modifier.height(8.dp)); Banner(BannerKind.ERROR, stringResource(issueText(i))) } }
-        if (app.lastError.value?.code == "cancelled") item { Spacer(Modifier.height(8.dp)); Banner(BannerKind.INFO, stringResource(R.string.signing_cancelled)) }
+        if (lastError?.code == "cancelled") item { Spacer(Modifier.height(8.dp)); Banner(BannerKind.INFO, stringResource(R.string.signing_cancelled)) }
         if (quote.needsAck) item {
             Row(Modifier.fillMaxWidth().padding(top = 12.dp).toggleable(ack, role = Role.Checkbox) { ack = it }.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Checkbox(ack, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.ack_price_may_differ), color = tokens.text, style = MaterialTheme.typography.bodyLarge)
