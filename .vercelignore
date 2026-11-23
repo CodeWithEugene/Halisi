@@ -1,0 +1,11 @@
+# Never upload these with `vercel deploy` (run from the repo root).
+secrets/
+.env
+.env.*
+.data/
+**/node_modules
+**/dist
+marketing/public/app
+.idea
+.claude
+video

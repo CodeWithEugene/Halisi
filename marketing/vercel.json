@@ -1,4 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "regions": ["fra1"]
+  "regions": ["fra1"],
+  "installCommand": "npm ci --include=dev && npm ci --include=dev --prefix ..",
+  "buildCommand": "npm run build -w client --prefix .. && rm -rf public/app && cp -R ../client/dist public/app && rm public/app/index.html && astro build"
 }

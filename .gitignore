@@ -8,3 +8,4 @@ node_modules/
 dist/
 .vercel/
 .claude
+marketing/public/app/

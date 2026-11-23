@@ -10,7 +10,10 @@ const Env = z.object({
   RP_ID: z.string().default("localhost"),
   RP_ORIGINS: z.string().default("http://localhost:4321,http://localhost:5173"),
   DATA_DIR: z.string().default(".data/pglite"), // relative to the repo root
+  DATABASE_URL: z.string().url().optional(), // production Postgres; unset means local PGlite
   NODE_ENV: z.string().default("development"),
+}).refine((e) => e.NODE_ENV !== "production" || (e.DATABASE_URL && e.SESSION_SECRET && e.TM_ORG_KEY_JSON), {
+  message: "production needs DATABASE_URL, SESSION_SECRET and TM_ORG_KEY_JSON",
 });
 
 export const env = Env.parse(process.env);
