@@ -12,7 +12,8 @@ import { env, isProd, origins } from "../env.js";
 import { createTmUser } from "../gateway/tm.js";
 import { AppError } from "../lib/http.js";
 
-export type Env = { Variables: { requestId: string } };
+export type User = { id: string; tm_user_id: string; display_name: string | null; wallets: { address: string; chain_family: string }[]; mode: "practice" | "live"; created_at: string };
+export type Env = { Variables: { requestId: string; user: User } };
 
 const SECRET = env.SESSION_SECRET ?? randomBytes(32).toString("hex"); // dev: a fresh secret per run is fine
 const SESSION = "halisi_session", CHALLENGE = "halisi_challenge";
@@ -64,13 +65,48 @@ async function startSession(c: Context, userId: string) {
 export async function currentUser(c: Context) {
   const token = getCookie(c, SESSION);
   if (!token) return undefined;
-  const { rows } = await db.query<{ id: string; display_name: string | null; wallets: unknown; created_at: string }>(
-    `select u.id, u.display_name, u.wallets, u.created_at from sessions s join users u on u.id = s.user_id
+  const { rows } = await db.query<User>(
+    `select u.id, u.tm_user_id, u.display_name, u.wallets, u.mode, u.created_at from sessions s join users u on u.id = s.user_id
      where s.id = $1 and s.expires_at > now()`, [hash(token)]);
   return rows[0];
 }
 
-function countryGate(c: Context) {
+export const AssertionBody = AuthenticationBody;
+
+/** Practice approval: a WebAuthn assertion over a server-chosen challenge, signed by one of this user's passkeys. */
+export async function verifyIntent(userId: string, challenge: string, response: z.infer<typeof AuthenticationBody>["response"]) {
+  const { rows } = await db.query<{ id: string; public_key: string; counter: string; transports: string[] }>(
+    "select * from credentials where id = $1 and user_id = $2", [unpad(response.id), userId]);
+  const cred = rows[0];
+  if (!cred) throw new AppError(400, "verification_failed", "That passkey isn't on this account.");
+  const result = await verifyAuthenticationResponse({
+    response: response as never, expectedChallenge: challenge, expectedOrigin: origins, expectedRPID: env.RP_ID,
+    credential: { id: cred.id, publicKey: Buffer.from(cred.public_key, "base64url"), counter: Number(cred.counter), transports: cred.transports },
+    requireUserVerification: true,
+  }).catch(() => ({ verified: false as const, authenticationInfo: undefined }));
+  if (!result.verified || !result.authenticationInfo) throw new AppError(400, "verification_failed", "We couldn't verify your passkey. Try again.");
+  await db.query("update credentials set counter = $1 where id = $2", [result.authenticationInfo.newCounter, cred.id]);
+}
+
+/** Options for an approval prompt limited to this user's passkeys. */
+export async function intentOptions(userId: string, challenge: string) {
+  const { rows } = await db.query<{ id: string; transports: string[] }>("select id, transports from credentials where user_id = $1", [userId]);
+  return generateAuthenticationOptions({
+    rpID: env.RP_ID, userVerification: "required", timeout: CHALLENGE_SECONDS * 1000,
+    challenge: Buffer.from(challenge, "base64url"),
+    allowCredentials: rows.map((r) => ({ id: r.id, transports: r.transports as never })),
+  });
+}
+
+/** Protected routes: 401 when signed out, else `c.var.user`. */
+export async function requireUser(c: Context<Env>, next: () => Promise<void>) {
+  const user = await currentUser(c);
+  if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");
+  c.set("user", user);
+  await next();
+}
+
+export function countryGate(c: Context) {
   const country = c.req.header("x-vercel-ip-country")?.toUpperCase();
   if (country && BLOCKED.has(country)) throw new AppError(403, "country_restricted", "Halisi isn't available in your country yet.");
   return country ?? null;
