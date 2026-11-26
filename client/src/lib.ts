@@ -78,7 +78,8 @@ export type MarketStatus = { open: boolean; nextChange: string };
 export type Receipt = {
   publicId: string; mode: "demo" | "live"; side: "buy" | "sell"; ticker: string; name: string; estimated: boolean; qty: string; amountUsd: string;
   fee: string; fill: string; reference: string; slippageBps: number; listing: { symbol: string; chain: string; chainName: string }; route: string;
-  listings: { symbol: string; chain: string; price: string }[]; savedVsWorst: string; at: string; txUrl: string | null;
+  listings: { symbol: string; chain: string; price: string; stale?: boolean }[]; savedVsWorst: string; at: string; txUrl: string | null;
+  referenceFrom?: "gateway" | "quote"; quotedAt?: string; // absent on receipts stored before 26 Nov
 };
 export type Holding = { ticker: string; name: string; icon: string | null; qty: string; price: string; value: string; cost: string | null; pnl: string | null; changePct: number; badge: Badge | null };
 export type Portfolio = { mode: "demo" | "live"; cash: string; total: string; invested: string; unrealized: string; realized: string; today: string; holdings: Holding[] };

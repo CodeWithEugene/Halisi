@@ -2,7 +2,7 @@
 import { Big, D, bps } from "../lib/money.js";
 
 export type Badge = "real" | "check" | "differ" | "closed";
-export type PricedListing = { assetId: string; symbol: string; chain: string; price: string };
+export type PricedListing = { assetId: string; symbol: string; chain: string; price: string; at?: string }; // at: time of that price
 export type CheckedListing = PricedListing & { deviationBps: number; outlier: boolean };
 export type Check = {
   consensus: string; badge: Badge; maxDeviationBps: number; listings: CheckedListing[];
@@ -23,6 +23,8 @@ export function realPriceCheck(listings: PricedListing[], marketOpen: boolean, p
   if (!priced.length) return { consensus: "0", badge: "check", maxDeviationBps: 0, listings: [], chosen: null, reason: "No live price right now." };
   const mid = median(priced.map((l) => D(l.price)));
   const kept = priced.filter((l) => Math.abs(bps(D(l.price), mid)) <= OUTLIER_BPS);
+  // Two listings >10% apart: no way to tell which print is broken, so no price.
+  if (!kept.length) return { consensus: "0", badge: "differ", maxDeviationBps: 0, listings: [], chosen: null, reason: "Its listings disagree by more than 10%, so there's no reliable price right now." };
   const consensus = median(kept.map((l) => D(l.price)));
   const checked = priced.map((l) => {
     const deviationBps = bps(D(l.price), consensus);

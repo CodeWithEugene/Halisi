@@ -6,7 +6,7 @@ import { catalog, type Group, type Listing } from "./catalog.js";
 import { marketStatus } from "./hours.js";
 import { realPriceCheck, type Check } from "./realprice.js";
 
-type Latest = { price: string; open24: string; spark: string[] };
+type Latest = { price: string; at: string; open24: string; spark: string[] };
 const cache = new Map<string, { at: number; value: Promise<Latest | null> }>();
 const lastGood = new Map<string, Latest>();
 
@@ -33,7 +33,7 @@ export function latest(l: Listing): Promise<Latest | null> {
 function refresh(l: Listing): Promise<Latest | null> {
   const value = limited(() => candles(l.chain, l.address, "1d", "1h"))
     .then((cs) => {
-      const v = cs.length ? { price: cs.at(-1)!.close, open24: cs[0].open, spark: cs.map((c) => c.close) } : null;
+      const v = cs.length ? { price: cs.at(-1)!.close, at: cs.at(-1)!.t, open24: cs[0].open, spark: cs.map((c) => c.close) } : null;
       if (v) lastGood.set(l.assetId, v);
       return v;
     })
@@ -50,7 +50,7 @@ export type Snapshot = {
 export async function snapshot(g: Group, preferChain = "solana"): Promise<Snapshot> {
   const priced = await Promise.all(g.listings.map(async (l) => ({ l, p: await latest(l) })));
   const check = realPriceCheck(
-    priced.filter((x) => x.p).map(({ l, p }) => ({ assetId: l.assetId, symbol: l.symbol, chain: l.chain, price: p!.price })),
+    priced.filter((x) => x.p).map(({ l, p }) => ({ assetId: l.assetId, symbol: l.symbol, chain: l.chain, price: p!.price, at: p!.at })),
     marketStatus().open, preferChain);
   const chosen = priced.find((x) => x.l.assetId === check.chosen)?.p;
   return {

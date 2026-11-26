@@ -20,8 +20,8 @@ export type PreviewInput = { ticker: string; side: "buy" | "sell"; amountUsd?: s
 type PreviewRow = {
   id: string; user_id: string; mode: "demo" | "live"; ticker: string; asset_id: string; side: "buy" | "sell";
   amount_usd: string | null; qty: string | null; est_qty: string; fee: string; reference_price: string;
-  snapshot: { name: string; listing: { symbol: string; chain: string }; listings: { assetId: string; symbol: string; chain: string; price: string }[] };
-  quote: gw.TmQuote | null; challenge: string; plan_id: string | null; expires_at: string; used_at: string | null;
+  snapshot: { name: string; listing: { symbol: string; chain: string }; listings: { assetId: string; symbol: string; chain: string; price: string; at?: string }[] };
+  quote: gw.TmQuote | null; challenge: string; plan_id: string | null; expires_at: string; used_at: string | null; created_at: string;
 };
 
 const preferChain = (u: User) => (u.wallets.some((w) => w.chain_family === "solana") ? "solana" : "base");
@@ -168,7 +168,7 @@ export async function bookDemo(u: User, previewId: string) {
   const receipt = computeReceipt({
     publicId: pub, mode: "demo", side: p.side, ticker: p.ticker, name: p.snapshot.name, listing: p.snapshot.listing,
     qty: qty.toString(), notional: notional.toString(), fee: fee.toString(), reference: p.reference_price, snapshot: p.snapshot.listings, at,
-    estimated: !p.quote,
+    estimated: !p.quote, referenceFrom: "quote", quotedAt: new Date(p.created_at).toISOString(),
   });
   const delta = p.side === "buy" ? notional.plus(fee).neg() : notional.minus(fee);
   await db.transaction(async (tx) => {
@@ -231,7 +231,8 @@ export async function refresh(u: User, id: string, requestId: string) {
     receipt = computeReceipt({
       publicId: o.public_id, mode: "live", side: p.side, ticker: p.ticker, name: p.snapshot.name, listing: p.snapshot.listing,
       qty: q.toString(), notional: q.times(t.executed_vwap ?? D(0)).toString(), fee: t.fee ?? p.fee,
-      reference: t.price ?? p.reference_price, snapshot: p.snapshot.listings, routeReason: o.route_reason,
+      reference: t.price ?? p.reference_price, referenceFrom: t.price ? "gateway" : "quote", quotedAt: new Date(p.created_at).toISOString(),
+      snapshot: p.snapshot.listings, routeReason: o.route_reason,
       txHash: t.tx_hash, explorerUrl: t.explorer_url, at: new Date().toISOString(),
     });
   }

@@ -15,13 +15,14 @@ export function ReceiptCard({ r }: { r: Receipt }) {
       <dl className="mono receipt-rows">
         <div><dt>{t("Reference", "Rejea")}</dt><dd>{r.publicId}</dd></div>
         <div><dt>{t("Your fill", "Bei yako")}</dt><dd>{money(r.fill)} / {r.ticker}</dd></div>
-        <div><dt>{t("Real price", "Bei halisi")}</dt><dd>{money(r.reference)}</dd></div>
+        <div><dt>{r.referenceFrom === "gateway" ? t("True Markets reference", "Bei rejea ya True Markets") : t("Price you were quoted", "Bei uliyonukuliwa")}</dt>
+          <dd>{money(r.reference)}{r.quotedAt && r.referenceFrom !== "gateway" ? ` · ${timeEAT(r.quotedAt)}` : ""}</dd></div>
         <div><dt>{t("Slippage", "Tofauti")}</dt><dd>{r.slippageBps > 0 ? "+" : ""}{r.slippageBps} bps</dd></div>
         <div><dt>{t("Fee", "Ada")}</dt><dd>{money(r.fee)}</dd></div>
         <div><dt>{t("Listing", "Orodha")}</dt><dd>{r.listing.symbol} on {r.listing.chainName}</dd></div>
         <div><dt>{t("Route", "Njia")}</dt><dd>{r.route}</dd></div>
         <div className="span"><dt>{t("Listings at that moment", "Orodha wakati huo")}</dt>
-          <dd><ul>{r.listings.map((l) => <li key={l.symbol}>{l.symbol} · {l.chain} · {money(l.price)}{l.symbol === r.listing.symbol ? " ✓" : ""}</li>)}</ul>
+          <dd><ul>{r.listings.map((l) => <li key={l.symbol}>{l.symbol} · {l.chain} · {l.stale ? <><s>{money(l.price)}</s> {t("(old price, not compared)", "(bei ya zamani, haikulinganishwa)")}</> : money(l.price)}{l.symbol === r.listing.symbol ? " ✓" : ""}</li>)}</ul>
             {Number(r.savedVsWorst) > 0 && <span>{t(`You saved ${money(r.savedVsWorst)} vs the ${r.side === "buy" ? "priciest" : "cheapest"} listing.`, `Uliokoa ${money(r.savedVsWorst)} ukilinganisha na orodha ghali zaidi.`)}</span>}</dd></div>
         <div><dt>{t("Time", "Saa")}</dt><dd>{timeEAT(r.at)}</dd></div>
         <div><dt>{t("On-chain", "Kwenye mnyororo")}</dt><dd>{r.txUrl ? <a href={r.txUrl} target="_blank" rel="noopener noreferrer">{t("View transaction", "Tazama muamala")} ↗</a> : t("None: demo trade", "Hakuna: biashara ya majaribio")}</dd></div>

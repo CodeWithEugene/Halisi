@@ -6,7 +6,7 @@ import { positions } from "../src/services/demo.js";
 import { computeReceipt } from "../src/services/receipts.js";
 
 const snap = [{ assetId: "a", symbol: "AAPLX", chain: "solana", price: "350" }, { assetId: "b", symbol: "AAPLC", chain: "base", price: "352" }];
-const base = { publicId: "abcdefghij", mode: "live" as const, ticker: "AAPL", name: "Apple", listing: { symbol: "AAPLX", chain: "solana" }, at: "2026-11-23T12:00:00Z", snapshot: snap };
+const base = { publicId: "abcdefghij", mode: "live" as const, ticker: "AAPL", name: "Apple", listing: { symbol: "AAPLX", chain: "solana" }, at: "2026-11-23T12:00:00Z", snapshot: snap, referenceFrom: "quote" as const, quotedAt: "2026-11-23T11:59:50Z" };
 
 describe("computeReceipt", () => {
   it("buy: fill, slippage (positive = worse), savings vs the priciest listing, explorer link", () => {
@@ -28,6 +28,13 @@ describe("computeReceipt", () => {
     expect(r.route).toMatch(/Demo: estimated/);
     expect(r.estimated).toBe(true);
     expect(computeReceipt({ ...base, side: "buy", qty: "1", notional: "350", fee: "0", reference: "350", explorerUrl: "https://x/tx" }).txUrl).toBe("https://x/tx");
+  });
+  it("a listing price over 2 h old is flagged and never used for savings", () => {
+    const old = [snap[0], { ...snap[1], price: "400", at: "2026-11-22T00:00:00Z" }];
+    const r = computeReceipt({ ...base, snapshot: old, side: "buy", qty: "1", notional: "350", fee: "0", reference: "350" });
+    expect(r.listings[1].stale).toBe(true);
+    expect(r.savedVsWorst).toBe("0.00"); // would be 50.00 against the stale $400
+    expect(r.referenceFrom).toBe("quote");
   });
 });
 

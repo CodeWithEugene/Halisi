@@ -18,14 +18,19 @@ export type ReceiptInput = {
   listing: { symbol: string; chain: string }; qty: string; notional: string; fee: string; reference: string;
   snapshot: PricedListing[]; routeReason?: string | null; txHash?: string | null; explorerUrl?: string | null;
   at: string; estimated?: boolean;
+  referenceFrom: "gateway" | "quote"; quotedAt: string; // gateway price is often null on real fills, so we fall back to the quote
 };
+
+// A listing price older than this is not compared (market data feeds can stop for hours).
+const STALE_MS = 2 * 60 * 60_000;
 
 export function computeReceipt(r: ReceiptInput) {
   const q = D(r.qty), notional = D(r.notional), ref = D(r.reference);
   const fill = q.gt(0) ? notional.div(q) : D(0);
   // Positive slippage = worse for you.
   const slippageBps = r.side === "buy" ? bps(fill, ref) : -bps(fill, ref);
-  const prices = r.snapshot.map((l) => D(l.price)).filter((p) => p.gt(0));
+  const stale = (l: PricedListing) => !!l.at && Date.parse(r.at) - Date.parse(l.at) > STALE_MS;
+  const prices = r.snapshot.filter((l) => !stale(l)).map((l) => D(l.price)).filter((p) => p.gt(0));
   const worst = prices.length ? (r.side === "buy" ? prices.reduce((a, b) => (a.gt(b) ? a : b)) : prices.reduce((a, b) => (a.lt(b) ? a : b))) : fill;
   const saved = r.side === "buy" ? worst.minus(fill).times(q) : fill.minus(worst).times(q);
   return {
@@ -36,7 +41,8 @@ export function computeReceipt(r: ReceiptInput) {
       ? r.estimated ? "Demo: estimated from live market prices for this listing; no order was placed."
         : "Demo: priced from a real True Markets quote for this listing; no order was placed."
       : ROUTES[r.routeReason ?? ""] ?? "Routed by True Markets.",
-    listings: r.snapshot.map((l) => ({ symbol: l.symbol, chain: chainName(l.chain), price: price(D(l.price)) })),
+    listings: r.snapshot.map((l) => ({ symbol: l.symbol, chain: chainName(l.chain), price: price(D(l.price)), priceAt: l.at ?? null, stale: stale(l) })),
+    referenceFrom: r.referenceFrom, quotedAt: r.quotedAt,
     savedVsWorst: usd(saved.gt(0) ? saved : D(0)),
     at: r.at,
     txUrl: r.explorerUrl ?? (r.txHash && EXPLORERS[r.listing.chain] ? EXPLORERS[r.listing.chain] + r.txHash : null),

@@ -10,9 +10,19 @@
 
 Halisi (Swahili: *genuine, real*) is a mobile-first web app built on the [True Markets Gateway API](https://docs.truemarkets.co/gateway) for the **True Markets "Call for Builders" hackathon** (Oct 26 – Nov 29, 2026).
 
-**Status: in development.** The design and build plan are complete (see [docs](#documentation)). The code is being built according to [docs/solution-implementation-phases.md](docs/solution-implementation-phases.md). This README will gain the live demo link, the judge path and the Gateway verification table as each phase lands.
+**[Open the web app](https://halisi.codewitheugene.top/app)** · **[Get the Android app](https://halisi.codewitheugene.top/download)** · [Marketing site](https://halisi.codewitheugene.top)
 
 </div>
+
+## Try it in 30 seconds (for judges)
+1. Open **https://halisi.codewitheugene.top/app** on a phone or a laptop with a password manager.
+2. Open the **Create wallet** tab, tick **I understand**, tap **Create with fingerprint** and confirm with Face ID, fingerprint or your device PIN. That one tap creates a real True Markets Gateway user with its own Solana and EVM wallets, signed by your passkey. No email, no password, no deposit.
+3. You land in **demo mode with $1,000 of pretend money**. Every demo trade is priced from a live True Markets quote and labelled DEMO on screen and on its receipt.
+4. Open a stock, buy $10, approve with your passkey, and open the receipt. Share it and the public link works without an account.
+5. Open **Mshauri**, type a goal in English or Kiswahili ("Nataka kuanza na $10"), and approve the plan card by card.
+
+Real signed orders (live mode) are in [Real orders](#real-orders) below.
+
 
 ## Why
 
@@ -37,7 +47,7 @@ Full solution: [docs/my-solution.md](docs/my-solution.md).
 ## Architecture at a glance
 - `android/` is the **native Android app** (Kotlin + Jetpack Compose). `client/` is the **web app** (React + TypeScript). `server/` is a Hono API, and `marketing/` is the static marketing site.
 - Everything is served from **halisi.codewitheugene.top**: marketing at `/`, the web app at `/app`, the API at `/api`. API functions are pinned to **Frankfurt (`fra1`)**, because True Markets refuses stock trades from U.S. and U.K. IPs.
-- The data layer is Postgres + Drizzle (Neon in production, PGlite locally).
+- The data layer is Postgres with plain SQL (Neon in production, PGlite locally).
 - The True Markets integration uses:
   - an org-key token;
   - passkey or device-key users with Solana + EVM wallets;
@@ -48,39 +58,69 @@ Full solution: [docs/my-solution.md](docs/my-solution.md).
 
 Details: [docs/solution-architecture.md](docs/solution-architecture.md).
 
-## Run locally *(available from Phase 1)*
+## Verify the Gateway integration
+Every call goes to production `api.truemarkets.co` from the server. The server holds only the organization key, never a wallet signing key.
 
-Requirements: Node 22+ and npm.
+| What | Endpoint | Code |
+|---|---|---|
+| Organization token (ES256, cached, single flight) | `POST /v1/auth/api-key/token` | [server/src/gateway/tm.ts](server/src/gateway/tm.ts) |
+| Create a passkey user with Solana and EVM wallets | `POST /v1/account/organizations/{org}/users` | [server/src/gateway/tm.ts](server/src/gateway/tm.ts) |
+| Stock catalog, grouped by company across chains | `GET /v1/gateway/assets?asset_class=stock` | [server/src/gateway/client.ts](server/src/gateway/client.ts), [server/src/market/catalog.ts](server/src/market/catalog.ts) |
+| Per listing prices for the Real-Price Check | `GET /v1/defi/market/assets/candles` | [server/src/market/prices.ts](server/src/market/prices.ts), [server/src/market/realprice.ts](server/src/market/realprice.ts) |
+| Quote and order preview | `POST /v1/gateway/quotes`, `POST /v1/gateway/orders` | [server/src/services/trading.ts](server/src/services/trading.ts) |
+| Execute with the user's passkey stamps | `POST /v1/gateway/orders/{id}/execute` | [server/src/services/trading.ts](server/src/services/trading.ts), [client/src/passkey.ts](client/src/passkey.ts) |
+| Order status, fill price, tx hash, receipt | `GET /v1/gateway/orders/{id}` | [server/src/services/trading.ts](server/src/services/trading.ts), [server/src/services/receipts.ts](server/src/services/receipts.ts) |
+| Balances, portfolio, deposits | `GET /v1/gateway/balances`, `/portfolio`, `/transactions` | [server/src/routes/account.ts](server/src/routes/account.ts) |
+
+## Real orders
+Live orders signed with a passkey and executed on chain. Each links to its public Halisi Receipt and the block explorer.
+
+| Date (UTC) | Order | Amount | Receipt | Explorer |
+|---|---|---|---|---|
+| *Added after the first funded trade* | | | | |
+
+## Who holds which key
+- **Your passkey** signs every order payload in your browser through `@turnkey/webauthn-stamper`. It never leaves your device.
+- **The Halisi server** holds only the True Markets organization key. It can create users and place orders, but it cannot sign for any wallet, so it cannot move your money.
+- **True Markets and Turnkey** co-sign only transactions for orders your passkey approved.
+- Sessions are httpOnly, Secure, SameSite=Lax cookies, and only a hash is stored. State changing routes check `Origin`.
+
+## How a receipt proves the price
+- **Your fill** is the executed VWAP from True Markets.
+- **Compared with** True Markets' reference price when it returns one. When it is null (common on real fills), the receipt compares with the price you were quoted and shows the quote time.
+- **Slippage** is in basis points, and positive always means worse for you.
+- **Every listing of the same stock** at that moment is shown. A listing price more than 2 hours old is struck through and never used for the "you saved" line.
+
+## Run locally
+Requirements are Node 22 or newer and npm.
 ```bash
 npm install
 ```
+Copy `.env.example` to `.env`, add an `ANTHROPIC_API_KEY`, and put a True Markets organization key file at `secrets/tm-org-key.json` (git ignored). Without `DATABASE_URL` the server uses PGlite in a local folder.
 ```bash
-cp .env.example .env
+npm run dev:server
 ```
-Then put your True Markets org key file in `secrets/tm-org-key.json` (it is git-ignored) and start the dev servers:
 ```bash
-npm run dev
+npm run dev:web
 ```
-Tests, type checks and the production build:
+Tests (49, against a mock Gateway) and type checks.
 ```bash
 npm test
 ```
 ```bash
-npm run typecheck && npm run build
+npm run typecheck -w server && npm run typecheck -w client
 ```
-Automated tests never touch real money; they run against a mock Gateway. Trades run in one of three modes:
+Automated tests never touch real money; they run against a mock Gateway. Trades run in one of two modes:
 - **Demo:** unfunded wallet. Real True Markets quotes, booked to a labelled demo balance.
-- **Paper:** the True Markets UAT sandbox, when it is reachable.
 - **Live:** the wallet holds USDC. Real signed orders.
 
 Any real-money script requires `CONFIRM_REAL_MONEY=yes`. Mshauri uses `claude-haiku-5-5` to keep AI costs near zero.
 
 ## Repository layout
 ```
-api/        Vercel entry for the server
 android/    native Android app (Kotlin + Jetpack Compose)
 client/     web app (React + TypeScript)
-marketing/  marketing site (Astro), SEO/AEO plan
+marketing/  marketing site (Astro); also hosts /app and the /api function on Vercel
 branding/   brand guide, logos, 3D logo, fonts
 UI/         UI guide, screen map, web layouts
 server/     API (Hono), True Markets client, real-price engine, receipts, AI planner, DB

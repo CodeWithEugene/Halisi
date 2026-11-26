@@ -18,6 +18,6 @@ export function onError(err: Error, c: Context) {
     log({ level: "warn", requestId, route: c.req.path, status: err.status, code: err.code, tmRequestId: err.tmRequestId });
     return c.json({ error: { code: err.code, message: err.message, requestId } }, err.status);
   }
-  log({ level: "error", requestId, route: c.req.path, status: 500, code: "internal", cause: err.name });
+  log({ level: "error", requestId, route: c.req.path, status: 500, code: "internal", cause: err.name, message: err.message.slice(0, 200) });
   return c.json({ error: { code: "internal", message: "Something went wrong on our side. Try again.", requestId } }, 500);
 }

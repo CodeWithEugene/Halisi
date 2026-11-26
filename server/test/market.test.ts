@@ -26,6 +26,11 @@ describe("catalog grouping (real 23 Nov catalog)", () => {
 
 const L = (symbol: string, chain: string, price: string) => ({ assetId: symbol, symbol, chain, price });
 describe("realPriceCheck", () => {
+  it("gives no price when two listings are >10% apart (NFLX, 26 Nov)", () => {
+    const c = realPriceCheck([L("NFLXX", "solana", "100"), L("NFLXon", "solana", "250")], true);
+    expect(c.listings).toEqual([]);
+    expect(c.chosen).toBeNull();
+  });
   it("drops a broken print (NVDAon $244 vs ~$152) and picks the closest", () => {
     const c = realPriceCheck([L("NVDA", "robinhood", "151.80"), L("NVDAC", "base", "151.32"), L("NVDAon", "solana", "244.71"), L("NVDAX", "solana", "152.52")], true);
     expect(c.listings.find((l) => l.symbol === "NVDAon")!.outlier).toBe(true);
