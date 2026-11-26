@@ -70,5 +70,6 @@ Your Halisi account's Solana address is `AMXnv435RAQtTr2NHFAyXoE6nbmD5Wb7kWWvBzL
 - Local secrets you need and that are not in git are `secrets/tm-org-key.json` (True Markets org key), `secrets/android-release.*` (Android release key) and `.env` with `ANTHROPIC_API_KEY`.
 - Server and web checks are `npm test`, `npm run typecheck -w server`, `npm run build -w client`.
 - **Deploy.** Vercel builds from the repo root with root directory `marketing`. A push to `main` deploys, and `vercel deploy --prod` from the repo root deploys your working copy.
+- **After every deploy, warm the cache.** A deploy empties Vercel's CDN, and the first `/api/markets` call then takes about 35 seconds. Run `curl -s -o /dev/null https://halisi.codewitheugene.top/api/markets` and the same for `/api/v1/markets` once. After that the CDN serves it in under a second and refreshes it in the background.
 - **Logs.** `vercel logs --since 1h --json` from the repo root. Every error screen shows a request id you can search for.
 - **Android release.** Bump `versionCode` and `versionName` in `android/app/build.gradle.kts`, run `./gradlew assembleRelease`, copy `app/build/outputs/apk/release/app-release.apk` to `marketing/public/downloads/halisi-<version>.apk`, delete the old APK, update the link in `marketing/content/en/download.md`, then commit and push.
