@@ -15,8 +15,8 @@ android {
         applicationId = "top.codewitheugene.halisi"
         minSdk = 28 // Credential Manager passkeys need API 28+ (Play services provider)
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "0.3.0"
         buildConfigField("String", "API_BASE", "\"https://halisi.codewitheugene.top/api/\"")
         buildConfigField("String", "RP_ID", "\"halisi.codewitheugene.top\"")
     }

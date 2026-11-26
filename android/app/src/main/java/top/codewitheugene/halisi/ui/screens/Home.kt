@@ -25,9 +25,7 @@ import androidx.navigation.NavHostController
 import top.codewitheugene.halisi.LocalApp
 import top.codewitheugene.halisi.R
 import top.codewitheugene.halisi.data.Mode
-import top.codewitheugene.halisi.data.Receipt
 import top.codewitheugene.halisi.lib.Format
-import top.codewitheugene.halisi.lib.Side
 import top.codewitheugene.halisi.ui.tab
 import top.codewitheugene.halisi.ui.components.*
 import top.codewitheugene.halisi.ui.theme.*
@@ -37,10 +35,10 @@ fun Home(nav: NavHostController) {
     val app = LocalApp.current
     val session by app.session.collectAsState()
     val account by app.data.account.collectAsState()
-    val (load, retry) = rememberLoad(Unit) { app.data.stocks() }
+    val (load, retry) = rememberLoad(session) { app.data.refresh(); app.data.stocks() }
     val stocks = (load as? Load.Ok)?.value
-    val total = account.cash + holdingsValue(account, stocks)
-    val change = todayChange(account, stocks)
+    val total = account.portfolio.total
+    val change = account.portfolio.today
     val name = session?.me?.displayName
 
     BandScreen(bandHeight = 220.dp, band = {
@@ -68,14 +66,14 @@ fun Home(nav: NavHostController) {
         val pad = Modifier.padding(horizontal = Gutter)
         if (account.mode == Mode.DEMO) item { Box(pad) { Banner(BannerKind.WARN, stringResource(R.string.demo_banner), stringResource(R.string.go_live)) { nav.navigate("fund") } } }
         item { Box(pad) { SectionTitle(stringResource(R.string.your_holdings), stringResource(R.string.see_all)) { nav.tab("portfolio") } } }
-        val mine = account.holdings.filter { it.mode == account.mode }
+        val mine = account.holdings.filter { h -> stocks?.any { it.ticker == h.ticker } == true }
         when {
             load is Load.Loading -> item { Box(pad) { Skeleton(3) } }
             load is Load.Err -> item { Box(pad) { ErrorState(load.error, retry) } }
             mine.isEmpty() -> item { Box(pad) { EmptyState(stringResource(R.string.holdings_empty), stringResource(R.string.start_spy)) { nav.navigate("stock/SPY") } } }
             else -> mine.take(3).forEach { h ->
                 val s = stocks!!.first { it.ticker == h.ticker }
-                item(h.ticker) { Box(pad) { StockRow(s, { nav.navigate("holding/${h.ticker}") }, Format.usd(h.shares.multiply(s.price).setScale(2, java.math.RoundingMode.HALF_EVEN))) } }
+                item(h.ticker) { Box(pad) { StockRow(s, { nav.navigate("holding/${h.ticker}") }, Format.usd(h.value)) } }
             }
         }
         item { Box(pad) { SectionTitle(stringResource(R.string.real_price_watch), stringResource(R.string.tab_markets)) { nav.tab("markets") } } }
@@ -83,11 +81,10 @@ fun Home(nav: NavHostController) {
             item("w" + s.ticker) { Box(pad) { StockRow(s, { nav.navigate("stock/${s.ticker}") }) } }
         }
         item { Box(pad) { SectionTitle(stringResource(R.string.latest_receipts)) } }
-        val receipts = account.receipts.values.sortedByDescending { it.time }.take(2)
+        val receipts = account.activity.filter { it.receiptId != null }.take(2)
         if (receipts.isEmpty()) item { Box(pad) { EmptyState(stringResource(R.string.receipts_empty)) } }
-        receipts.forEach { r -> item("r" + r.id) { Box(pad) { ReceiptRow(r) { nav.navigate("receipt/${r.id}") } } } }
+        receipts.forEach { a -> item("r" + a.id) { Box(pad) { ActivityRow(a) { nav.navigate("receipt/${a.receiptId}") } } } }
         item { Box(pad) { MarketStatusLine() } }
-        if (app.data.isFake) item { Box(pad) { SampleDataNote() } }
     }
 }
 
@@ -98,18 +95,5 @@ fun Avatar(demo: Boolean, name: String?, size: androidx.compose.ui.unit.Dp) {
         Modifier.size(size).clip(CircleShape).border(2.dp, Paper, CircleShape), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
     else Box(Modifier.size(size).clip(CircleShape).background(Paper), contentAlignment = Alignment.Center) {
         Text((name?.firstOrNull() ?: 'H').uppercase(), color = Indigo, fontWeight = FontWeight.ExtraBold)
-    }
-}
-
-@Composable
-fun ReceiptRow(r: Receipt, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(Card20).clickable(role = Role.Button, onClick = onClick).padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        TickerDisc(r.ticker, 40.dp)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f)) {
-            Text(stringResource(if (r.side == Side.BUY) R.string.bought_x else R.string.sold_x, r.name), style = MaterialTheme.typography.titleMedium, color = tokens.text)
-            Text(Format.timeEat(r.time) + " · " + r.id, style = MaterialTheme.typography.bodySmall, color = tokens.textMuted)
-        }
-        Text(Format.usd(r.usd), style = MaterialTheme.typography.titleMedium.copy(fontFeatureSettings = TNUM), color = tokens.text)
     }
 }

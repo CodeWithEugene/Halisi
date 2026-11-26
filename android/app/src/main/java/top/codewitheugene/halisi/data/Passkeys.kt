@@ -29,9 +29,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 
 class Passkeys(private val api: AuthApi) {
+    /** The passkey used last, so live stamps ask for this one and not any other Halisi passkey on the phone. */
+    var lastCredentialId: String? = null
+        private set
 
     suspend fun register(activity: Activity, displayName: String?): Me {
         val body = buildJsonObject { if (!displayName.isNullOrBlank()) put("displayName", displayName.trim()) }
@@ -40,6 +44,7 @@ class Passkeys(private val api: AuthApi) {
             CredentialManager.create(activity).createCredential(activity, CreatePublicKeyCredentialRequest(options.toString()))
         } catch (e: CreateCredentialException) { throw createError(e) }
         val response = json.parseToJsonElement((created as CreatePublicKeyCredentialResponse).registrationResponseJson).jsonObject
+        lastCredentialId = response["id"]?.jsonPrimitive?.content
         api { api.registerVerify(JsonObject(buildMap { put("response", response); displayName?.takeIf { it.isNotBlank() }?.let { put("displayName", JsonPrimitive(it.trim())) } })) }
         return api { api.me() }
     }
@@ -50,7 +55,9 @@ class Passkeys(private val api: AuthApi) {
             CredentialManager.create(activity).getCredential(activity, GetCredentialRequest(listOf(GetPublicKeyCredentialOption(options.toString()))))
         } catch (e: GetCredentialException) { throw getError(e) }
         val cred = got.credential as? PublicKeyCredential ?: throw ApiException("unsupported", UNSUPPORTED)
-        api { api.loginVerify(buildJsonObject { put("response", json.parseToJsonElement(cred.authenticationResponseJson)) }) }
+        val response = json.parseToJsonElement(cred.authenticationResponseJson)
+        api { api.loginVerify(buildJsonObject { put("response", response) }) }
+        lastCredentialId = response.jsonObject["id"]?.jsonPrimitive?.content
         return api { api.me() }
     }
 

@@ -29,7 +29,7 @@ import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 
 @Serializable data class Wallet(val address: String, @SerialName("chain_family") val chainFamily: String)
-@Serializable data class Geo(val country: String? = null)
+@Serializable data class Geo(val country: String? = null, val allowed: Boolean? = null)
 @Serializable data class Me(val id: String, val displayName: String? = null, val wallets: List<Wallet> = emptyList())
 
 interface AuthApi {
@@ -64,15 +64,18 @@ class PrefsCookieJar(private val prefs: SharedPreferences) : CookieJar {
     fun clear() = prefs.edit().clear().apply()
 }
 
-fun authApi(baseUrl: String, origin: String, jar: CookieJar): AuthApi {
+/** One client for every route: the shared cookie jar plus the Origin header the server checks on state-changing requests. */
+fun retrofit(baseUrl: String, origin: String, jar: CookieJar): Retrofit {
     val http = OkHttpClient.Builder()
         .cookieJar(jar)
-        .callTimeout(30, TimeUnit.SECONDS)
+        // A cold /markets call reads every listing's candles and can take 30 s before the first byte.
+        .readTimeout(60, TimeUnit.SECONDS)
+        .callTimeout(60, TimeUnit.SECONDS)
         .addInterceptor { chain -> chain.proceed(chain.request().newBuilder().header("Origin", origin).build()) }
         .build()
     return Retrofit.Builder().baseUrl(baseUrl).client(http)
         .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-        .build().create(AuthApi::class.java)
+        .build()
 }
 
 /** Runs a server call and turns every failure into an [ApiException] with the server's code and requestId. */

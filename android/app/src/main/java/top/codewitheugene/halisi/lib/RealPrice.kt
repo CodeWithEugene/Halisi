@@ -5,7 +5,7 @@ import java.math.BigDecimal
 import java.math.MathContext
 import java.math.RoundingMode
 
-enum class Chain(val label: String) { ROBINHOOD("Robinhood chain"), BASE("Base"), SOLANA("Solana") }
+enum class Chain(val label: String) { ROBINHOOD("Robinhood chain"), BASE("Base"), SOLANA("Solana"), OTHER("Other chain") }
 
 data class Listing(val symbol: String, val chain: Chain, val price: BigDecimal)
 

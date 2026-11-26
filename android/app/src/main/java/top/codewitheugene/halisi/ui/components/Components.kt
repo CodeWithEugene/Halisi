@@ -138,7 +138,6 @@ fun AppBar(title: String, onBack: (() -> Unit)?, mode: Mode? = null, close: Bool
 fun ModeChip(mode: Mode, onBand: Boolean) {
     val (bg, fg, label) = when (mode) {
         Mode.LIVE -> Triple(Lime, Ink, R.string.mode_live)
-        Mode.PAPER -> Triple(if (onBand) Paper else tokens.surface, Ink.takeIf { onBand } ?: tokens.text, R.string.mode_paper)
         Mode.DEMO -> Triple(if (onBand) Paper else tokens.surface, if (onBand) Color(0xFFB45309) else tokens.warn, R.string.mode_demo)
     }
     Text(stringResource(label), color = fg, style = MaterialTheme.typography.labelMedium,

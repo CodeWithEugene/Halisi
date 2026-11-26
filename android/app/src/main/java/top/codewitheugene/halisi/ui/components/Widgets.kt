@@ -61,6 +61,7 @@ import com.google.zxing.BarcodeFormat
 import com.google.zxing.qrcode.QRCodeWriter
 import top.codewitheugene.halisi.R
 import top.codewitheugene.halisi.data.ApiException
+import top.codewitheugene.halisi.data.RealHalisiData
 import top.codewitheugene.halisi.data.Stock
 import top.codewitheugene.halisi.lib.Badge
 import top.codewitheugene.halisi.lib.Format
@@ -126,7 +127,7 @@ fun whyText(why: Why) = stringResource(when (why) {
 })
 
 @Composable
-fun ListingTable(check: PriceCheck) {
+fun ListingTable(check: PriceCheck, reason: String = "") {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         check.rows.forEach { r ->
             Row(verticalAlignment = Alignment.Top) {
@@ -136,7 +137,7 @@ fun ListingTable(check: PriceCheck) {
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f)) {
                     Text("${r.listing.chain.label} · ${r.listing.symbol}", style = MaterialTheme.typography.labelMedium, color = tokens.text)
-                    Text(whyText(r.why), style = MaterialTheme.typography.bodySmall, color = tokens.textMuted)
+                    Text(if (r.chosen && reason.isNotBlank()) reason else whyText(r.why), style = MaterialTheme.typography.bodySmall, color = tokens.textMuted)
                 }
                 Column(horizontalAlignment = Alignment.End) {
                     Text(Format.price(r.listing.price), style = MaterialTheme.typography.labelMedium.copy(fontFeatureSettings = TNUM), color = tokens.text)
@@ -259,7 +260,7 @@ fun Banner(kind: BannerKind, text: String, action: String? = null, onAction: () 
 fun ErrorState(error: ApiException, onRetry: (() -> Unit)?) {
     Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Icon(if (error.code == "offline") Icons.Filled.CloudOff else Icons.Filled.ErrorOutline, null, tint = tokens.loss, modifier = Modifier.size(40.dp))
-        Text(error.message, style = MaterialTheme.typography.titleMedium, color = tokens.text, textAlign = TextAlign.Center)
+        Text(errorMessage(error), style = MaterialTheme.typography.titleMedium, color = tokens.text, textAlign = TextAlign.Center)
         error.requestId?.let { Text(stringResource(R.string.error_code, it), style = MaterialTheme.typography.bodySmall, color = tokens.textMuted, textAlign = TextAlign.Center) }
         if (onRetry != null) SecondaryButton(stringResource(R.string.retry), onRetry, Modifier.width(200.dp))
     }
@@ -284,10 +285,9 @@ fun Skeleton(rows: Int = 5) {
     }
 }
 
-/** "Sample data" note on every screen fed by the fake repository. */
+/** The server's message, or our own words when the person is browsing without a wallet. */
 @Composable
-fun SampleDataNote() = Text(stringResource(R.string.sample_data), style = MaterialTheme.typography.bodySmall, color = tokens.textMuted,
-    modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp), textAlign = TextAlign.Center)
+fun errorMessage(e: ApiException) = if (e.code == RealHalisiData.WALLET_NEEDED) stringResource(R.string.wallet_needed) else e.message
 
 @Composable
 fun LimeStamp(text: String) {

@@ -45,7 +45,7 @@ async function tickerSnapshot(c: Context) {
 }
 
 export const v1 = new Hono<Env>()
-  .use(async (c, next) => { await next(); if (c.req.method === "GET" && c.res.ok) c.header("cache-control", "public, max-age=15"); })
+  .use(async (c, next) => { await next(); if (c.req.method === "GET" && c.res.ok) c.header("cache-control", "public, max-age=15, s-maxage=30, stale-while-revalidate=600"); })
   .get("/health", (c) => c.json({ ok: true, version: "v1" }))
   .get("/openapi.json", (c) => c.json(openapi))
   .get("/market-hours", (c) => c.json({ ...market(), timezone_note: "Times are UTC. EAT is UTC+3." }))

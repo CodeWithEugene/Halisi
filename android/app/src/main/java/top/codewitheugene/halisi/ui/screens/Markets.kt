@@ -68,7 +68,6 @@ fun Markets(nav: NavHostController) {
                     }
                     if (shown.isEmpty()) item { Box(Modifier.padding(horizontal = Gutter)) { EmptyState(stringResource(R.string.search_empty, query)) } }
                     shown.forEach { s -> item(s.ticker) { Box(Modifier.padding(horizontal = Gutter)) { StockRow(s, { nav.navigate("stock/${s.ticker}") }) } } }
-                    if (app.data.isFake) item { SampleDataNote() }
                 }
             }
         }
@@ -86,7 +85,7 @@ fun StockDetail(nav: NavHostController, ticker: String) {
     val (load, retry) = rememberLoad(ticker) { app.data.stock(ticker) }
     val (chart, _) = rememberLoad(ticker to range) { app.data.chart(ticker, range) }
     val stock = (load as? Load.Ok)?.value
-    val holding = account.holdings.firstOrNull { it.ticker == ticker && it.mode == account.mode }
+    val holding = account.holdings.firstOrNull { it.ticker == ticker }
 
     FlowScreen(stock?.name ?: ticker, { nav.popBackStack() }, mode = account.mode, actions = {
         val on = ticker in watch
@@ -129,7 +128,7 @@ fun StockDetail(nav: NavHostController, ticker: String) {
                         )
                         Text(stringResource(R.string.real_price_is, Format.price(c.realPrice)), style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted)
                         Spacer(Modifier.height(4.dp))
-                        ListingTable(c)
+                        ListingTable(c, s.reason)
                         SecondaryButton(stringResource(R.string.what_is_this), { explainer = true })
                     }
                 }
@@ -140,12 +139,10 @@ fun StockDetail(nav: NavHostController, ticker: String) {
                 if (holding != null) item {
                     SectionTitle(stringResource(R.string.your_position))
                     Surface20({ nav.navigate("holding/$ticker") }) {
-                        val value = holding.shares.multiply(s.price).setScale(2, java.math.RoundingMode.HALF_EVEN)
-                        Text(Format.usd(value), style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = TNUM), color = tokens.text)
-                        Text(stringResource(R.string.shares_pnl, Format.shares(holding.shares), Format.signedUsd(value - holding.cost)), color = tokens.textMuted, style = MaterialTheme.typography.bodyMedium)
+                        Text(Format.usd(holding.value), style = MaterialTheme.typography.headlineMedium.copy(fontFeatureSettings = TNUM), color = tokens.text)
+                        Text(sharesLine(holding), color = tokens.textMuted, style = MaterialTheme.typography.bodyMedium)
                     }
                 }
-                if (app.data.isFake) item { SampleDataNote() }
             }
         }
     }

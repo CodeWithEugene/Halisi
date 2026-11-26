@@ -8,7 +8,7 @@ Read this first when you pick Halisi up again. It says what changed today, what 
 |---|---|---|
 | Web app at `/app` | Works on production for sign up, sign in, markets, demo trades, receipts, Mshauri, funding | Checked on production with a real account on 26 Nov |
 | Server tests | 54 passing against the mock Gateway | `npm test` |
-| Android app | Wired to the real API (see [Android](#android)) | `./gradlew assembleDebug testDebugUnitTest` |
+| Android app v0.3.0 | Wired to the real API, signed release published at `/downloads/halisi-0.3.0.apk` (see [Android](#android)) | 15 unit tests pass, release build launches on the emulator |
 | Live trades | Built and tested against the mock Gateway. Not yet run with real money | Waiting for test USDC from True Markets |
 | M-Pesa top up | M-Pesa → PayPal → True Markets onramp → USDC in the user's wallet | A real PayPal payment link was created on production |
 | Public Developer API | Live at `/api/v1` | `curl https://halisi.codewitheugene.top/api/v1/real-price/AAPL` |
@@ -35,7 +35,13 @@ Your Halisi account's Solana address is `AMXnv435RAQtTr2NHFAyXoE6nbmD5Wb7kWWvBzL
 - **`.env.example`** added.
 
 ### Android
-- All screens now read the real API instead of `FakeHalisiData`. "Simulate deposit" is gone, PAPER mode is gone, and live orders are stamped with the passkey in the Turnkey format True Markets confirmed (challenge is the SHA-256 hex digest string of the payload, each signature is the stamp JSON string).
+- All screens now read the real API instead of `FakeHalisiData` (deleted). New files are [RealHalisiData.kt](../android/app/src/main/java/top/codewitheugene/halisi/data/RealHalisiData.kt), [Dto.kt](../android/app/src/main/java/top/codewitheugene/halisi/data/Dto.kt) and [Signer.kt](../android/app/src/main/java/top/codewitheugene/halisi/data/Signer.kt).
+- "Simulate deposit" is gone. Fund and Receive show the real Solana and Base addresses and USDC balances, check every 15 seconds, and show "Deposit arrived" when the balance rises.
+- PAPER mode is gone. Mode switching calls the server, which refuses live with no USDC.
+- Demo trades are approved with one passkey assertion. Live orders are stamped once per payload in the format of `@turnkey/webauthn-stamper` 0.6.0, checked line by line against that library. Execute is never retried. An unknown outcome reads the order and polls it.
+- Receipts show the reference label, quote time, stale listings and the share link. Mshauri plans and the M-Pesa PayPal top up use the same server routes as the web.
+- Sign up is blocked before it starts when `/api/geo` says the country is not allowed.
+- The API timeout is 60 seconds, because a cold `/markets` call took 16 to 30 seconds. The server now lets Vercel's CDN cache `/markets` and `/api/v1` reads, so this should be rare.
 - **New release key.** The old signing key was not on this Mac (`secrets/` was missing), so a new key was made in `secrets/android-release.jks` with its passwords in `secrets/android-release.properties`. Both are git ignored. **Copy the whole `secrets/` folder to your home machine** or you cannot ship updates that install over this release. Production trusts both the old and the new key for passkeys (in `marketing/public/.well-known/assetlinks.json` and the `RP_ORIGINS` env var on Vercel). Anyone with v0.2.0 installed must uninstall it before installing v0.3.0, because the signature changed.
 
 ## What is left
@@ -50,7 +56,9 @@ Your Halisi account's Solana address is `AMXnv435RAQtTr2NHFAyXoE6nbmD5Wb7kWWvBzL
 
 ### Known gaps (decided, not blocking)
 - **M-Pesa top up is verified only up to the PayPal link.** A real payment has not been made. PayPal may refuse crypto purchases for some Kenyan accounts. If it does, the page still offers the card option and the P2P route.
-- **Android passkey flows** were not exercised on a device with a Google account in this session. Test sign in, a demo buy and the M-Pesa screen on your phone after installing v0.3.0.
+- **Android passkey flows** were not exercised on a real phone. The emulator has no Google account. Install v0.3.0 on your phone and test sign in, a demo buy, a receipt, Mshauri and the M-Pesa screen.
+- **Open question for True Markets.** An Android passkey puts `android:apk-key-hash:...` as the origin in clientDataJSON, not a web origin. Ask Marisa whether Turnkey accepts Android stamps. Until that is confirmed, do the first live trade from the web app.
+- **Android Activity** shows only the newest 20 items. Live holdings show shares without cost or P&L, because the server does not return those for live mode.
 - **Rate limits** are per server instance and reset on restart.
 - **No zod schemas** for True Markets responses beyond the fields we read.
 - **No custom CSP** beyond Hono's secure headers.

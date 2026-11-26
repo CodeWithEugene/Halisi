@@ -10,14 +10,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.delay
 import top.codewitheugene.halisi.R
-import top.codewitheugene.halisi.data.Account
+import top.codewitheugene.halisi.LocalApp
+import top.codewitheugene.halisi.data.Holding
 import top.codewitheugene.halisi.data.ApiException
-import top.codewitheugene.halisi.data.Stock
 import top.codewitheugene.halisi.lib.Format
 import top.codewitheugene.halisi.lib.MarketHours
 import top.codewitheugene.halisi.ui.theme.tokens
-import java.math.BigDecimal
-import java.math.RoundingMode
 import java.time.Instant
 
 sealed interface Load<out T> {
@@ -40,20 +38,18 @@ fun <T> rememberLoad(key: Any?, block: suspend () -> T): Pair<Load<T>, () -> Uni
 
 @Composable
 fun MarketStatusLine(modifier: Modifier = Modifier) {
+    val app = LocalApp.current
     var now by remember { mutableStateOf(Instant.now()) }
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = Instant.now() } }
-    val s = MarketHours.status(now)
+    // The server knows NYSE holidays and half days; the local rule is the offline fallback.
+    val (server, _) = rememberLoad(Unit) { app.data.marketHours() }
+    val s = (server as? Load.Ok)?.value?.let { (open, next) -> MarketHours.Status(open, next, java.time.Duration.between(now, next).coerceAtLeast(java.time.Duration.ZERO)) }
+        ?: MarketHours.status(now)
     val text = stringResource(if (s.open) R.string.market_open_line else R.string.market_closed_line, Format.hoursMinutes(s.until), Format.clockEat(s.next))
     Text(text, style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted, modifier = modifier.padding(vertical = 8.dp))
 }
 
-/** Current value of the account's holdings in [mode] at today's real prices. */
-fun holdingsValue(a: Account, stocks: List<Stock>?): BigDecimal = a.holdings.filter { it.mode == a.mode }.fold(BigDecimal.ZERO) { sum, h ->
-    sum + (stocks?.firstOrNull { it.ticker == h.ticker }?.let { h.shares.multiply(it.price).setScale(2, RoundingMode.HALF_EVEN) } ?: h.value)
-}
-
-/** Today's change in dollars across holdings. */
-fun todayChange(a: Account, stocks: List<Stock>?): BigDecimal = a.holdings.filter { it.mode == a.mode }.fold(BigDecimal.ZERO) { sum, h ->
-    val pct = stocks?.firstOrNull { it.ticker == h.ticker }?.changePct ?: 0.0
-    sum + h.value.multiply(BigDecimal(pct / (100 + pct))).setScale(2, RoundingMode.HALF_EVEN)
-}
+/** "0.1234 shares · +$1.20", or just the shares when there's no cost basis (live holdings). */
+@Composable
+fun sharesLine(h: Holding) = h.pnl?.let { stringResource(R.string.shares_pnl, Format.shares(h.shares), Format.signedUsd(it)) }
+    ?: stringResource(R.string.shares_only, Format.shares(h.shares))

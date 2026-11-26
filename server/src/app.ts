@@ -12,9 +12,10 @@ import { v1 } from "./routes/v1.js";
 import { receipts, trade } from "./routes/trade.js";
 
 // shortcut: per-instance memory rate limit, resets on restart; use a shared store before real traffic.
-const rateLimit = (perMinute: number) => {
+const rateLimit = (perMinute: number, writesOnly = false) => {
   const hits = new Map<string, number[]>(); // one counter per limit, so API reads never eat the trade budget
   return async (c: any, next: () => Promise<void>) => {
+    if (writesOnly && c.req.method === "GET") return next(); // order status polling must never lock someone out mid-trade
     const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local";
     const now = Date.now();
     const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
@@ -51,7 +52,7 @@ export const app = new Hono<Env>().basePath("/api")
     if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");
     return c.json({ id: user.id, displayName: user.display_name, wallets: user.wallets, mode: user.mode, createdAt: user.created_at });
   })
-  .use("/trade/*", rateLimit(30))
+  .use("/trade/*", rateLimit(30, true))
   .use("/v1/*", rateLimit(60))
   .route("/v1", v1)
   .route("/auth", auth)

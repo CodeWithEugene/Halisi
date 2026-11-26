@@ -123,11 +123,13 @@ fun BeforeYouStart(nav: NavHostController) {
     val app = LocalApp.current
     var country by rememberSaveable { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf(false) }
+    var ipBlocked by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (country == null) country = app.detectCountry() }
+    LaunchedEffect(Unit) { ipBlocked = app.ipAllowed() == false }
     var agreed by rememberSaveable { mutableStateOf(false) }
     var email by rememberSaveable { mutableStateOf("") }
     var joined by rememberSaveable { mutableStateOf(false) }
-    val restricted = country in BLOCKED
+    val restricted = country in BLOCKED || ipBlocked
     if (picking) CountryPicker({ country = it; app.countryOverride = it; picking = false }) { picking = false }
     FlowScreen(stringResource(R.string.before_title), { nav.popBackStack() }, bottom = {
         if (!restricted) PrimaryButton(stringResource(R.string.continue_), { nav.navigate("create") }, enabled = agreed && country != null)

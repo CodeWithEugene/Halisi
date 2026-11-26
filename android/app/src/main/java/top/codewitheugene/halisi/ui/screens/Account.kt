@@ -25,6 +25,8 @@ import kotlinx.coroutines.launch
 import top.codewitheugene.halisi.BuildConfig
 import top.codewitheugene.halisi.LocalApp
 import top.codewitheugene.halisi.R
+import top.codewitheugene.halisi.data.ApiException
+import top.codewitheugene.halisi.data.Mode
 import top.codewitheugene.halisi.ui.components.*
 import top.codewitheugene.halisi.ui.reset
 import top.codewitheugene.halisi.ui.theme.*
@@ -46,6 +48,8 @@ fun AccountScreen(nav: NavHostController) {
     val theme by app.theme.collectAsState()
     val lang by app.language.collectAsState()
     val scope = rememberCoroutineScope()
+    var modeError by remember { mutableStateOf<ApiException?>(null) }
+    LaunchedEffect(session) { runCatching { app.data.refresh() } }
     BandScreen(band = {
         Text(stringResource(R.string.tab_account), style = MaterialTheme.typography.headlineLarge, color = Paper)
         Text(session?.me?.displayName ?: stringResource(R.string.halisi_wallet), style = MaterialTheme.typography.titleMedium, color = Paper)
@@ -58,7 +62,11 @@ fun AccountScreen(nav: NavHostController) {
                 AddressRow("Solana", walletAddress("solana"))
                 AddressRow("EVM (Base, Robinhood chain)", walletAddress("evm"))
                 SectionTitle(stringResource(R.string.mode))
-                Row(verticalAlignment = Alignment.CenterVertically) { ModeChip(account.mode, onBand = false); Spacer(Modifier.width(10.dp)); Text(stringResource(R.string.mode_explain), style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted) }
+                if (session?.demo == false) Segmented(listOf(Mode.DEMO to stringResource(R.string.mode_demo), Mode.LIVE to stringResource(R.string.mode_live)), account.mode) { m ->
+                    if (m != account.mode) scope.launch { modeError = null; try { app.data.setMode(m) } catch (e: ApiException) { modeError = e } }
+                } else ModeChip(account.mode, onBand = false)
+                Text(stringResource(if (account.mode == Mode.LIVE) R.string.mode_explain_live else R.string.mode_explain), style = MaterialTheme.typography.bodyMedium, color = tokens.textMuted)
+                modeError?.let { Banner(BannerKind.ERROR, errorMessage(it) + (it.requestId?.let { id -> "\n" + stringResource(R.string.error_code, id) } ?: ""), stringResource(R.string.add_money)) { nav.navigate("fund") } }
                 Text(stringResource(R.string.limits), style = MaterialTheme.typography.bodyMedium, color = tokens.text)
                 SectionTitle(stringResource(R.string.language))
                 Segmented(listOf(null to stringResource(R.string.system), "en" to "English", "sw" to "Kiswahili"), lang) { app.setLanguage(it) }

@@ -7,9 +7,16 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
 import org.junit.Test
-import top.codewitheugene.halisi.data.ActivityKind
-import top.codewitheugene.halisi.data.ApiException
-import top.codewitheugene.halisi.data.FakeHalisiData
+import kotlinx.serialization.decodeFromString
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import top.codewitheugene.halisi.data.CheckDto
+import top.codewitheugene.halisi.data.Mode
+import top.codewitheugene.halisi.data.ReceiptDto
+import top.codewitheugene.halisi.data.Stamp
+import top.codewitheugene.halisi.data.json
+import top.codewitheugene.halisi.data.toDomain
 import top.codewitheugene.halisi.data.Passkeys
 import top.codewitheugene.halisi.data.parseError
 import top.codewitheugene.halisi.lib.Badge
@@ -97,10 +104,11 @@ class InputTest {
 
     @Test fun amounts() {
         val bal = BigDecimal("20.00")
-        assertNull(amountError(BigDecimal("10.00"), bal))
-        assertEquals(R.string.err_below_min, amountError(BigDecimal("0.50"), bal))
-        assertEquals(R.string.err_above_cap, amountError(BigDecimal("26.00"), BigDecimal("1000")))
-        assertEquals(R.string.err_above_balance, amountError(BigDecimal("21.00"), bal))
+        assertNull(amountError(BigDecimal("10.00"), bal, BigDecimal("25")))
+        assertEquals(R.string.err_below_min, amountError(BigDecimal("0.50"), bal, BigDecimal("25")))
+        assertEquals(R.string.err_above_cap, amountError(BigDecimal("26.00"), BigDecimal("1000"), BigDecimal("25")))
+        assertNull(amountError(BigDecimal("60.00"), BigDecimal("1000"), BigDecimal("100")))
+        assertEquals(R.string.err_above_balance, amountError(BigDecimal("21.00"), bal, BigDecimal("25")))
         assertEquals("−$1,234.50", Format.usd(BigDecimal("-1234.5")))
         assertEquals("+0.40%", Format.pct(0.4))
     }
@@ -117,49 +125,47 @@ class InputTest {
     }
 }
 
-class FakeDataTest {
-    private val clock = Clock.fixed(Instant.parse("2026-11-23T16:00:00Z"), ZoneOffset.UTC)
-
-    @Test fun `a demo buy spends demo money and writes a receipt`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
-        val q = d.quote("AAPL", Side.BUY, BigDecimal("10.00"))
-        val r = d.execute(q)
-        assertEquals(BigDecimal("990.00"), d.account.value.demoCash)
-        assertEquals(r, d.receipt(r.id))
-        assertEquals(1, d.account.value.holdings.size)
-        val sell = d.execute(d.quote("AAPL", Side.SELL, BigDecimal("5.00")))
-        assertEquals(BigDecimal("995.00"), d.account.value.demoCash)
-        assertTrue(sell.shares < r.shares)
+class StampTest {
+    @Test fun `challenge is the base64url of the payload's hex digest string, not the raw digest`() {
+        // sha256("abc") = ba7816bf...15ad, and the challenge encodes those 64 ASCII hex characters.
+        val hex = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        assertEquals(java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(hex.toByteArray()), Stamp.challenge("abc"))
+        val opts = json.parseToJsonElement(Stamp.options("abc", "halisi.codewitheugene.top", "cred-1")).jsonObject
+        assertEquals("required", opts["userVerification"]!!.jsonPrimitive.content)
+        assertEquals("cred-1", opts["allowCredentials"]!!.jsonArray[0].jsonObject["id"]!!.jsonPrimitive.content)
     }
 
-    @Test fun `seeded demo history agrees with the balance`() = runTest {
-        val a = FakeHalisiData(clock, latencyMs = 0).account.value
-        val signed = a.activity.fold(BigDecimal.ZERO) { sum, x -> when (x.kind) {
-            ActivityKind.DEPOSIT, ActivityKind.FAMILY, ActivityKind.SELL -> sum + x.usd
-            ActivityKind.WITHDRAWAL, ActivityKind.BUY -> sum - x.usd
-            ActivityKind.PLAN -> sum } }
-        assertEquals(a.demoCash, signed)
-        assertEquals(ActivityKind.entries.toSet(), a.activity.map { it.kind }.toSet())
-        assertTrue(a.activity.filter { it.kind == ActivityKind.BUY || it.kind == ActivityKind.SELL }.all { it.receiptId in a.receipts })
-        assertEquals(setOf("SPY", "AAPL", "QQQ", "NVDA", "TSLA", "COIN", "AMZN"), a.holdings.map { it.ticker }.toSet())
+    @Test fun `stamp is compact JSON with Turnkey's key order and unpadded base64url values`() {
+        val assertion = """{"id":"Y3JlZA","rawId":"Y3JlZA","type":"public-key","response":{"clientDataJSON":"Y2Q=","signature":"c2ln+/","authenticatorData":"YWQ","userHandle":"dQ"}}"""
+        assertEquals("""{"authenticatorData":"YWQ","clientDataJson":"Y2Q","credentialId":"Y3JlZA","signature":"c2ln-_"}""", Stamp.header(assertion))
+    }
+}
+
+class MappingTest {
+    @Test fun `a receipt with a stale listing maps to domain types with exact decimals`() {
+        val body = """{"publicId":"AbCdEf1234","mode":"live","side":"buy","ticker":"AAPL","name":"Apple","estimated":false,"qty":"0.02840000",
+            "amountUsd":"9.98","fee":"0.02","fill":"351.4085","reference":"351.2000","slippageBps":5.9,
+            "listing":{"symbol":"AAPLX","chain":"solana","chainName":"Solana"},"route":"Best price after fees.",
+            "listings":[{"symbol":"AAPLX","chain":"Solana","price":"351.2","priceAt":"2026-11-26T13:00:00Z","stale":false},
+                        {"symbol":"AAPLC","chain":"Base","price":"360.1","priceAt":"2026-11-26T08:00:00Z","stale":true}],
+            "referenceFrom":"quote","quotedAt":"2026-11-26T13:05:00.000Z","savedVsWorst":"0.00","at":"2026-11-26T13:06:00.000Z","txUrl":"https://solscan.io/tx/abc","extra":1}"""
+        val r = json.decodeFromString<ReceiptDto>(body).toDomain()
+        assertEquals(Mode.LIVE, r.mode)
+        assertEquals(BigDecimal("351.4085"), r.fillPrice)
+        assertEquals(Chain.SOLANA, r.listing.chain)
+        assertEquals(listOf(false, true), r.snapshot.map { it.stale })
+        assertEquals("Base", r.snapshot[1].chain)
+        assertEquals(Instant.parse("2026-11-26T13:05:00Z"), r.quotedAt)
+        assertEquals("https://halisi.codewitheugene.top/app/r/AbCdEf1234", r.shareUrl)
     }
 
-    @Test fun `stale quotes and short balances are refused`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
-        val q = d.quote("SPY", Side.BUY, BigDecimal("10.00"))
-        val late = FakeHalisiData(Clock.offset(clock, java.time.Duration.ofMinutes(5)), latencyMs = 0, seed = false)
-        try { late.execute(q); fail() } catch (e: ApiException) { assertEquals("quote_stale", e.code) }
-        val sell = d.quote("SPY", Side.SELL, BigDecimal("5.00"))
-        assertEquals(listOf("insufficient_shares"), sell.issues)
-    }
-
-    @Test fun `Mshauri never suggests a stock whose prices differ`() = runTest {
-        val d = FakeHalisiData(clock, latencyMs = 0, seed = false)
-        val stocks = d.stocks().associateBy { it.ticker }
-        assertEquals(Badge.DIFFER, stocks.getValue("SNDK").check.badge) // 4% average gap that week
-        val p = d.plan("Nataka kuanza na \$10")
-        assertTrue(p.orders.none { it.badge == Badge.DIFFER })
-        assertTrue(p.orders.all { it.usd <= BigDecimal("25.00") })
-        assertTrue(p.summary.startsWith("Anza"))
+    @Test fun `the server's price check keeps its chosen listing and badge`() {
+        val c = json.decodeFromString<CheckDto>("""{"consensus":"723.5412","badge":"closed","maxDeviationBps":5.9,"listings":[
+            {"assetId":"a","symbol":"SPY","chain":"robinhood","price":"723.11","deviationBps":-5.9,"outlier":false},
+            {"assetId":"b","symbol":"SPYX","chain":"solana","price":"723.96","deviationBps":5.9,"outlier":false}],"chosen":"b","reason":"r"}""").toDomain()
+        assertEquals(Badge.CLOSED, c.badge)
+        assertEquals("SPYX", c.chosen.listing.symbol)
+        assertEquals(Why.CHEAPER, c.rows[0].why)
+        assertEquals(0.059, c.rows[1].deviationPct, 1e-9)
     }
 }

@@ -114,7 +114,7 @@ fun HalisiNav() {
                 composable("home") { Home(nav) }
                 composable("markets") { Markets(nav) }
                 composable("stock/{t}") { StockDetail(nav, it.arguments!!.getString("t")!!) }
-                composable("trade/{side}/{t}?usd={usd}") { TradeAmount(nav, it.arguments!!.getString("side")!!, it.arguments!!.getString("t")!!, it.arguments?.getString("usd")) }
+                composable("trade/{side}/{t}?usd={usd}&plan={plan}") { TradeAmount(nav, it.arguments!!.getString("side")!!, it.arguments!!.getString("t")!!, it.arguments?.getString("usd"), it.arguments?.getString("plan")) }
                 composable("preview") { TradePreview(nav) }
                 composable("progress") { TradeProgress(nav) }
                 composable("receipt/{id}") { ReceiptScreen(nav, it.arguments!!.getString("id")!!) }
