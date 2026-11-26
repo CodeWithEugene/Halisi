@@ -27,7 +27,8 @@ export function Login() {
     setBusy(true); setError(null);
     const err = await action();
     setBusy(false);
-    if (!err) return navigate(tab === "create" ? "/?welcome=1" : "/", { replace: true });
+    const next = params.get("next"); // same-app paths only, never another origin
+    if (!err) return navigate(next?.startsWith("/") && !next.startsWith("//") ? next : tab === "create" ? "/?welcome=1" : "/", { replace: true });
     if (err.code === "exists") setTab("signin");
     if (err.code === "country_restricted") return navigate("/restricted", { replace: true });
     setError(err);

@@ -32,9 +32,11 @@ function mockTm(createStatuses: number[]) {
 const passkey = { challenge: "c", credential_id: "i", client_data: "d", attestation: "a" };
 
 describe("geo", () => {
-  it("returns the IP country header, or null", async () => {
-    expect(await (await app.request("/api/geo", { headers: { "x-vercel-ip-country": "ke" } })).json()).toEqual({ country: "KE" });
-    expect(await (await app.request("/api/geo")).json()).toEqual({ country: null });
+  it("returns the IP country header, or null, and whether stocks are allowed there", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json({ data: [{ asset_class: "stock", countries: [{ code: "US", name: "United States" }, { code: "TZ", name: "Tanzania" }] }] })));
+    expect(await (await app.request("/api/geo", { headers: { "x-vercel-ip-country": "tz" } })).json()).toEqual({ country: "TZ", allowed: false });
+    expect(await (await app.request("/api/geo", { headers: { "x-vercel-ip-country": "ke" } })).json()).toEqual({ country: "KE", allowed: true });
+    expect(await (await app.request("/api/geo")).json()).toEqual({ country: null, allowed: true });
   });
 });
 

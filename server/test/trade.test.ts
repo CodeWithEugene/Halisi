@@ -198,3 +198,51 @@ describe("Mshauri", () => {
     setClient(undefined);
   });
 });
+
+describe("public Developer API v1", () => {
+  it("serves markets, real-price, price gaps (json and csv), hours and the spec, with no key", async () => {
+    const m = await (await app.request("/api/v1/markets")).json();
+    expect(m.data.find((s: any) => s.ticker === "AAPL")).toMatchObject({ consensus_price: "350.5000", badge: expect.any(String) });
+    const rp = await (await app.request("/api/v1/real-price/nvda")).json();
+    expect(rp.listings.find((l: any) => l.symbol === "NVDAon").outlier).toBe(true);
+    expect(rp.listings.filter((l: any) => l.chosen)).toHaveLength(1);
+    const gaps = await (await app.request("/api/v1/price-gaps")).json();
+    expect(gaps.data.find((g: any) => g.ticker === "AAPL").max_gap_pct).toBe("0.29"); // 350 vs 351
+    const csv = await (await app.request("/api/v1/price-gaps?format=csv")).text();
+    expect(csv.split("\n")[0]).toBe("ticker,name,listings,low,high,max_gap_pct,badge");
+    expect((await (await app.request("/api/v1/market-hours")).json()).status).toMatch(/open|closed/);
+    expect((await (await app.request("/api/v1/openapi.json")).json()).openapi).toBe("3.1.0");
+    const nf = await app.request("/api/v1/real-price/ZZZZ");
+    expect(nf.status).toBe(404);
+    expect((await nf.json()).error).toMatchObject({ code: "not_found", request_id: expect.any(String) });
+  });
+  it("returns a receipt with a verification block", async () => {
+    const u = await makeUser();
+    const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "10" })).json();
+    const { receipt } = await (await u.post("/trade/demo", { previewId: p.previewId, response: u.pk.assert(p.approve.challenge) })).json();
+    const r = await (await app.request(`/api/v1/receipts/${receipt.publicId}`)).json();
+    expect(r.verification).toMatchObject({ fill_consistent: true, on_chain: null, mode: "demo" });
+  });
+});
+
+describe("M-Pesa → PayPal onramp", () => {
+  it("creates a PayPal onramp for the user's own wallet and reads its status", async () => {
+    const u = await makeUser();
+    const res = await u.post("/fund/ramps", { amountUsd: "10" });
+    expect(res.status).toBe(201);
+    expect(await res.json()).toEqual({ id: expect.any(String), redirectUrl: "https://pay.example.com/r/1" });
+    const call = gw.calls.find((c) => c.path === "/v1/gateway/ramps")!;
+    expect(call.body).toEqual({ payment_method: "PAYPAL", direction: "onramp", amount: "10", channel: "web" });
+    expect(call.onBehalfOf).toEqual(expect.any(String));
+    const st = await (await u.get("/fund/ramps/7d0c8f8e-1b8a-4d36-9a52-6f2a1c1e0a11")).json();
+    expect(st).toMatchObject({ status: "completed", usdc: "9.61", txHash: "5ramp" });
+  });
+  it("rejects bad amounts and shows True Markets' precondition message", async () => {
+    const u = await makeUser();
+    expect((await u.post("/fund/ramps", { amountUsd: "1" })).status).toBe(400);
+    gw.rampError = "Verify your phone number first.";
+    const res = await u.post("/fund/ramps", { amountUsd: "10" });
+    expect(res.status).toBe(422);
+    expect((await res.json()).error.message).toBe("Verify your phone number first.");
+  });
+});

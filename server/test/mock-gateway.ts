@@ -11,6 +11,7 @@ export type MockState = {
   order: { status: string; executed_qty?: string; executed_vwap?: string; tx_hash?: string };
   executeStatus?: number;
   quoteDenied?: string[]; // symbols True Markets refuses to quote (permission_denied)
+  rampError?: string; // True Markets refuses the onramp with this message (e.g. phone not verified)
   orderQuoteOnly?: boolean; // unfunded wallet: create-order answers with a quote and an empty order_id
   calls: { method: string; path: string; body?: unknown; onBehalfOf?: string | null }[];
 };
@@ -30,6 +31,13 @@ export function mockGateway(over: Partial<MockState> = {}) {
     if (p === "/v1/auth/api-key/token")
       return Response.json({ access_token: jwt({ tm: { organization_id: "org1" } }), expires_in: new Date(Date.now() + 3600e3).toISOString() });
     if (p === "/v1/gateway/assets") return Response.json(assets);
+    if (p === "/v1/gateway/ramps" && init.method === "POST")
+      return s.rampError ? Response.json({ type: "failed_precondition", code: "phone_unverified", message: s.rampError, request_id: "tm-r2" }, { status: 422 })
+        : Response.json({ id: "7d0c8f8e-1b8a-4d36-9a52-6f2a1c1e0a11", redirect_url: "https://pay.example.com/r/1" }, { status: 201 });
+    if (p.startsWith("/v1/gateway/ramps/"))
+      return Response.json({ id: p.split("/").pop(), status: "completed", amount: "10.00", asset_symbol: "USDC", asset_amount: "9.61", fee_amount: "0.39", tx_hash: "5ramp" });
+    if (p === "/v1/gateway/assets/restrictions")
+      return Response.json({ data: [{ asset_class: "stock", countries: [{ code: "US", name: "United States" }, { code: "TZ", name: "Tanzania" }] }, { product_type: "perp", countries: [{ code: "CA", name: "Canada" }] }] });
     if (p === "/v1/defi/market/assets/candles") {
       const sym = bySymbolAddr.get(u.searchParams.get("address")!.toLowerCase());
       const price = sym && s.prices[sym];

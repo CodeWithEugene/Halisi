@@ -72,11 +72,14 @@ All prices are **decimal strings**: never parse them into floating point for mon
 | GET | `/v1/markets` | Every supported company with its consensus price, 24 h change and badge |
 | GET | `/v1/markets/{ticker}` | Listings per chain, deviations, the chosen listing and why, candles |
 | GET | `/v1/real-price/{ticker}` | A compact badge payload (above): perfect for widgets and bots |
-| GET | `/v1/price-gaps?window=7d&format=json\|csv` | The weekly price-gap dataset (method in the [report](/learn/tokenized-stock-price-gaps)) |
+| GET | `/v1/price-gaps?format=json\|csv` | Gaps right now between listings of the same company (method in the [report](/learn/tokenized-stock-price-gaps)) |
 | GET | `/v1/market-hours` | U.S. market status, next open and close in UTC and EAT, holidays |
-| GET | `/v1/receipts/{id}` | A public receipt, with a `verification` block recomputed from the order and the on-chain transaction |
+| GET | `/v1/receipts/{id}` | A public receipt, with a `verification` block that recomputes the fill and links the on-chain transaction |
+| GET | `/v1/health`, `/v1/openapi.json` | Status and the OpenAPI 3.1 spec |
 
-### With a user API key
+### With a user API key (planned, not live yet)
+These endpoints are designed and documented here so you can plan for them. They return 404 today.
+
 | Scope | Method | Path | What it does |
 |---|---|---|---|
 | `read:portfolio` | GET | `/v1/me/portfolio` | Holdings, value, P&L (live and demo separated) |
@@ -87,7 +90,7 @@ All prices are **decimal strings**: never parse them into floating point for mon
 
 There is no `execute` endpoint, and there never will be one in this API.
 
-## Creating an API key
+## Creating an API key (planned)
 1. Open Halisi → **Account → Developer → Create API key**.
 2. Name it, pick scopes (`read:portfolio`, `propose:orders`, `webhooks`) and an optional expiry.
 3. **Approve with your passkey.** The key (`hk_live_…`) is shown **once**; store it in your secrets manager.
@@ -118,13 +121,13 @@ console.log(`NVIDIA ${consensus_price} (${badge})`);
 **Python:**
 ```python
 import requests
-r = requests.get("https://halisi.codewitheugene.top/api/v1/price-gaps", params={"window": "7d"}, timeout=10)
+r = requests.get("https://halisi.codewitheugene.top/api/v1/price-gaps", timeout=10)
 r.raise_for_status()
 for row in r.json()["data"]:
     print(row["name"], row["max_gap_pct"])
 ```
 
-## Webhooks
+## Webhooks (planned)
 Events:
 - `proposal.approved`, `proposal.declined`, `proposal.expired`;
 - `receipt.created`;
@@ -158,7 +161,7 @@ Include `request_id` when you contact us.
 | Proposals | 20/day per user, $25 max each (prototype limits) |
 | Webhook endpoints | 5 per key |
 
-## Embeddable Real-Price badge
+## Embeddable Real-Price badge (planned)
 ```html
 <script src="https://halisi.codewitheugene.top/widget.js" defer></script>
 <halisi-price ticker="AAPL"></halisi-price>
@@ -177,4 +180,4 @@ It is a tiny web component (< 4 KB, no cookies) showing the consensus price and 
 - Call/WhatsApp [+254 746 152 008](tel:+254746152008).
 - Source and issues: the Halisi GitHub repository.
 
-> **Availability (prototype):** public endpoints ship first, with the app. API keys, proposals, webhooks and the widget are in **beta**; check the changelog in this section.
+> **Availability (prototype).** The public endpoints are live. API keys, proposals, webhooks and the widget are planned and not live yet.

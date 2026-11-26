@@ -15,6 +15,7 @@ import { ActivityPage, Holding, Portfolio } from "./pages/Portfolio";
 import { PublicReceipt, ReceiptPage } from "./pages/Receipt";
 import { Stock } from "./pages/Stock";
 import { TradePage } from "./pages/Trade";
+import { Try } from "./pages/Try";
 import "./styles.css";
 
 /** null when signed out; other failures (server down, offline) go to the error boundary. */
@@ -78,6 +79,7 @@ const router = createBrowserRouter([
       },
       // Public, no login.
       { path: "r/:id", element: <PublicReceipt /> },
+      { path: "try", loader: session, element: <Try />, errorElement: <RouteError /> },
       { path: "pay/:address", element: <PayLink /> },
       { path: "login", loader: async () => ((await session()) ? redirect("/") : null), element: <Login />, errorElement: <RouteError /> },
       { path: "restricted", element: <ErrorScreen kind="restricted" /> },

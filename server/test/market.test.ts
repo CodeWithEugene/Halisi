@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { groupAssets, tickerOf } from "../src/market/catalog.js";
 import { marketStatus } from "../src/market/hours.js";
 import { realPriceCheck } from "../src/market/realprice.js";
+import { stockBlockedFrom } from "../src/market/restrictions.js";
 
 const assets = JSON.parse(readFileSync(new URL("./fixtures/assets-stock-2026-11-23.json", import.meta.url), "utf8")).data;
 
@@ -71,5 +72,17 @@ describe("marketStatus (NYSE, DST from the zone)", () => {
   });
   it("before the bell the same day", () => {
     expect(marketStatus(new Date("2026-11-24T06:00:00Z")).nextChange).toBe("2026-11-24T14:30:00.000Z");
+  });
+});
+
+describe("stockBlockedFrom", () => {
+  it("blocks stock and CeFi countries, not perp-only ones", () => {
+    const b = stockBlockedFrom([
+      { asset_class: "stock", countries: [{ code: "US", name: "United States" }, { code: "TZ", name: "Tanzania" }] },
+      { venue: "cefi", countries: [{ code: "GB", name: "United Kingdom" }] },
+      { product_type: "perp", countries: [{ code: "CA", name: "Canada" }] },
+    ]);
+    expect([...b].sort()).toEqual(["GB", "TZ", "US"]);
+    expect(b.has("KE")).toBe(false);
   });
 });

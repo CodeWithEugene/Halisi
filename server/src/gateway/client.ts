@@ -14,7 +14,7 @@ const MESSAGES: Record<string, [number, string]> = {
   order_not_open: [409, "This order is finished."],
 };
 
-type Opts = { body?: unknown; onBehalfOf?: string; requestId?: string; auth?: boolean; retries?: number; timeoutMs?: number };
+type Opts = { body?: unknown; onBehalfOf?: string; requestId?: string; auth?: boolean; retries?: number; timeoutMs?: number; showMessage?: boolean };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export async function tm<T>(method: "GET" | "POST", path: string, o: Opts = {}): Promise<T> {
@@ -42,6 +42,8 @@ export async function tm<T>(method: "GET" | "POST", path: string, o: Opts = {}):
     const known = e.code ? MESSAGES[e.code] : undefined;
     if (known) throw new AppError(known[0] as never, e.code!, known[1], tmRequestId);
     if (res.status === 429) throw new AppError(429, "rate_limited", "Slow down a little. Try again in a minute.", tmRequestId);
+    // Ramp preconditions (phone check, provider terms, limits) are only explained in True Markets' own message.
+    if (o.showMessage && res.status < 500 && e.message) throw new AppError(422, e.code ?? e.type ?? "tm_rejected", e.message.slice(0, 200), tmRequestId);
     throw new AppError(502, "tm_error", "Our trading partner couldn't do that right now. Try again.", tmRequestId);
   }
 }
@@ -61,6 +63,8 @@ export type TmOrder = {
 export type TmBalance = { asset_id?: string; symbol: string; chain?: string | null; total: string; available: string };
 
 // ---- Endpoints ----
+export type TmRestriction = { venue?: string; product_type?: string; asset_class?: string; countries: { code: string; name: string }[] };
+export const restrictions = () => tm<{ data: TmRestriction[] }>("GET", "/v1/gateway/assets/restrictions", { auth: false }).then((r) => r.data);
 export const listStockAssets = () => tm<{ data: TmAsset[] }>("GET", "/v1/gateway/assets?asset_class=stock", { auth: false }).then((r) => r.data);
 
 export const candles = (chain: string, address: string, window: string, resolution: string) =>
@@ -77,6 +81,12 @@ export const portfolio = (tmUserId: string, requestId?: string) =>
 export const transactions = (tmUserId: string, requestId?: string) =>
   tm<{ data: { id: string; type: string; status: string; created_at: string; received_transfer?: { amount: string; token_symbol: string; chain: string; tx_hash: string } }[] }>(
     "GET", "/v1/gateway/transactions?limit=50", { onBehalfOf: tmUserId, requestId }).then((r) => r.data);
+
+export type TmRamp = { id: string; status: string; amount: string; asset_symbol?: string | null; asset_amount?: string | null; fiat_amount?: string | null; fiat_currency?: string | null; fee_amount?: string | null; tx_hash?: string | null; redirect_url?: string | null; failure_reason?: string | null };
+export const createRamp = (body: { payment_method: "PAYPAL" | "GOOGLE_PAY"; direction: "onramp"; amount: string; channel: "web" | "android" }, tmUserId: string, requestId?: string) =>
+  tm<{ id: string; redirect_url: string }>("POST", "/v1/gateway/ramps", { body, onBehalfOf: tmUserId, requestId, showMessage: true });
+export const getRamp = (id: string, tmUserId: string, requestId?: string) =>
+  tm<TmRamp>("GET", `/v1/gateway/ramps/${encodeURIComponent(id)}`, { onBehalfOf: tmUserId, requestId });
 
 export type OrderBody = { asset_id: string; qty: string; qty_unit: "quote" | "base"; side: "buy" | "sell"; type: "market" };
 export const quote = (body: Omit<OrderBody, "type">, tmUserId: string, requestId?: string) =>

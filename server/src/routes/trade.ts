@@ -33,7 +33,7 @@ export const receipts = new Hono<Env>().get("/receipts/:publicId", async (c) => 
 
 export const trade = new Hono<Env>()
   .use(requireUser)
-  .use(async (c, next) => { countryGate(c); await next(); })
+  .use(async (c, next) => { await countryGate(c); await next(); })
   .post("/preview", async (c) => {
     const p = await preview(c.var.user, await body(c, PreviewBody), c.get("requestId"));
     // Demo approval is a passkey assertion over this preview's challenge; live approval signs the order payloads.

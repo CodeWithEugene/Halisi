@@ -132,6 +132,7 @@ Coding agents: read [AGENTS.md](AGENTS.md) first.
 ## Documentation
 | Doc | What's in it |
 |---|---|
+| [handover.md](docs/handover.md) | What works today, what is left before submission, how to deploy and release |
 | [the-problem.md](docs/the-problem.md) | Who we serve, the five problems, our own price-gap measurements, sources |
 | [my-solution.md](docs/my-solution.md) | Product, user journey step by step, judge path, why it wins, business model |
 | [solution-architecture.md](docs/solution-architecture.md) | Components, data model, flows, Gateway integration rules, security, deployment, testing |

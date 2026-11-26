@@ -7,17 +7,21 @@ import { account } from "./routes/account.js";
 import { auth, currentUser, type Env } from "./routes/auth.js";
 import { markets } from "./routes/markets.js";
 import { mshauri } from "./routes/mshauri.js";
+import { isBlocked } from "./market/restrictions.js";
+import { v1 } from "./routes/v1.js";
 import { receipts, trade } from "./routes/trade.js";
 
 // shortcut: per-instance memory rate limit, resets on restart; use a shared store before real traffic.
-const hits = new Map<string, number[]>();
-const rateLimit = (perMinute: number) => async (c: any, next: () => Promise<void>) => {
-  const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local";
-  const now = Date.now();
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
-  if (recent.length >= perMinute) throw new AppError(429, "rate_limited", "Too many attempts. Wait a minute and try again.");
-  hits.set(ip, [...recent, now]);
-  await next();
+const rateLimit = (perMinute: number) => {
+  const hits = new Map<string, number[]>(); // one counter per limit, so API reads never eat the trade budget
+  return async (c: any, next: () => Promise<void>) => {
+    const ip = c.req.header("x-forwarded-for")?.split(",")[0].trim() || "local";
+    const now = Date.now();
+    const recent = (hits.get(ip) ?? []).filter((t) => now - t < 60_000);
+    if (recent.length >= perMinute) throw new AppError(429, "rate_limited", "Too many attempts. Wait a minute and try again.");
+    hits.set(ip, [...recent, now]);
+    await next();
+  };
 };
 
 export const app = new Hono<Env>().basePath("/api")
@@ -38,13 +42,18 @@ export const app = new Hono<Env>().basePath("/api")
   .use("/auth/*", rateLimit(10))
   .get("/health", (c) => c.json({ ok: true }))
   // Country from the visitor's IP (Vercel sets this header); null locally. The Android app's fallback when there's no SIM.
-  .get("/geo", (c) => c.json({ country: c.req.header("x-vercel-ip-country")?.toUpperCase() || null }))
+  .get("/geo", async (c) => {
+    const country = c.req.header("x-vercel-ip-country")?.toUpperCase() || null;
+    return c.json({ country, allowed: !(await isBlocked(country)) });
+  })
   .get("/me", async (c) => {
     const user = await currentUser(c);
     if (!user) throw new AppError(401, "unauthenticated", "Your session ended. Sign in again.");
     return c.json({ id: user.id, displayName: user.display_name, wallets: user.wallets, mode: user.mode, createdAt: user.created_at });
   })
   .use("/trade/*", rateLimit(30))
+  .use("/v1/*", rateLimit(60))
+  .route("/v1", v1)
   .route("/auth", auth)
   .route("/", markets)
   .route("/", receipts)

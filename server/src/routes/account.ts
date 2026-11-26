@@ -10,7 +10,7 @@ import { catalog } from "../market/catalog.js";
 import { groupOf, snapshot } from "../market/prices.js";
 import { demoCash, demoPositions } from "../services/demo.js";
 import { DEMO_CAP_USD } from "../services/trading.js";
-import { requireUser, type Env, type User } from "./auth.js";
+import { countryGate, requireUser, type Env, type User } from "./auth.js";
 
 const Mode = z.enum(["demo", "live"]);
 
@@ -91,6 +91,26 @@ export const account = new Hono<Env>()
     const u = c.var.user;
     const usdc = await usdcByChain(u, c.get("requestId")).catch(() => null); // the address still works when balances can't be read
     return c.json({ wallets: u.wallets, usdc, mode: u.mode });
+  })
+  // M-Pesa → PayPal (or a card through Google Pay) → True Markets onramp → USDC in the user's own wallet.
+  .post("/fund/ramps", requireUser, async (c) => {
+    await countryGate(c);
+    const r = z.object({
+      amountUsd: z.string().regex(/^\d{1,4}(\.\d{1,2})?$/).refine((a) => D(a).gte(5) && D(a).lte(500), "between $5 and $500"),
+      method: z.enum(["PAYPAL", "GOOGLE_PAY"]).default("PAYPAL"),
+      channel: z.enum(["web", "android"]).default("web"),
+    }).safeParse(await c.req.json().catch(() => null));
+    if (!r.success) throw new AppError(400, "bad_request", "Enter an amount between $5 and $500.");
+    const ramp = await gw.createRamp({ payment_method: r.data.method, direction: "onramp", amount: r.data.amountUsd, channel: r.data.channel }, c.var.user.tm_user_id, c.get("requestId"));
+    const url = z.url({ protocol: /^https$/ }).safeParse(ramp.redirect_url);
+    if (!url.success) throw new AppError(502, "tm_error", "The payment page link looked wrong. Try again.");
+    return c.json({ id: ramp.id, redirectUrl: url.data }, 201);
+  })
+  .get("/fund/ramps/:id", requireUser, async (c) => {
+    const id = z.uuid().safeParse(c.req.param("id"));
+    if (!id.success) throw new AppError(404, "not_found", "We couldn't find that top-up.");
+    const r = await gw.getRamp(id.data, c.var.user.tm_user_id, c.get("requestId"));
+    return c.json({ id: r.id, status: r.status, amountUsd: r.amount, usdc: r.asset_amount ?? null, fee: r.fee_amount ?? null, txHash: r.tx_hash ?? null, failureReason: r.failure_reason ?? null });
   })
   .get("/account", requireUser, async (c) => {
     const u = c.var.user;

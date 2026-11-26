@@ -17,6 +17,8 @@ ui: "Every fenced block on this page renders as a CopyBlock (copy button, 'Copie
 **Agents propose. Humans approve.** Halisi has no endpoint that executes a trade without the user's passkey. Design your agent around that, and say it to your users.
 
 ## MCP server
+> **Planned, not live yet.** Today an agent can use the public [Developer API](/developers) at `/api/v1` with no key. The MCP endpoint below is the design.
+
 **Endpoint (Streamable HTTP):** `https://halisi.codewitheugene.top/api/mcp`
 
 **Tools:**

@@ -11,6 +11,7 @@ import { db } from "../db/client.js";
 import { env, isProd, origins } from "../env.js";
 import { createTmUser } from "../gateway/tm.js";
 import { AppError } from "../lib/http.js";
+import { isBlocked } from "../market/restrictions.js";
 
 export type User = { id: string; tm_user_id: string; display_name: string | null; wallets: { address: string; chain_family: string }[]; mode: "demo" | "live"; created_at: string };
 export type Env = { Variables: { requestId: string; user: User } };
@@ -18,7 +19,6 @@ export type Env = { Variables: { requestId: string; user: User } };
 const SECRET = env.SESSION_SECRET ?? randomBytes(32).toString("hex"); // dev: a fresh secret per run is fine
 const SESSION = "halisi_session", CHALLENGE = "halisi_challenge";
 const SESSION_DAYS = 30, CHALLENGE_SECONDS = 300;
-const BLOCKED = new Set(["US", "GB"]); // shortcut: static list; read GET /v1/gateway/assets/restrictions once trading lands.
 
 const b64 = z.string().regex(/^[A-Za-z0-9_-]+=*$/).max(4096);
 const RegistrationBody = z.object({
@@ -106,15 +106,15 @@ export async function requireUser(c: Context<Env>, next: () => Promise<void>) {
   await next();
 }
 
-export function countryGate(c: Context) {
-  const country = c.req.header("x-vercel-ip-country")?.toUpperCase();
-  if (country && BLOCKED.has(country)) throw new AppError(403, "country_restricted", "Halisi isn't available in your country yet.");
-  return country ?? null;
+export async function countryGate(c: Context) {
+  const country = c.req.header("x-vercel-ip-country")?.toUpperCase() ?? null;
+  if (await isBlocked(country)) throw new AppError(403, "country_restricted", "Halisi isn't available in your country yet.");
+  return country;
 }
 
 export const auth = new Hono<Env>()
   .post("/register/options", async (c) => {
-    countryGate(c);
+    await countryGate(c);
     const { displayName } = await parse(c, z.object({ displayName: z.string().trim().max(40).optional() }));
     const userId = randomUUID();
     const options = await generateRegistrationOptions({
@@ -130,7 +130,7 @@ export const auth = new Hono<Env>()
     return c.json(options);
   })
   .post("/register/verify", async (c) => {
-    const country = countryGate(c);
+    const country = await countryGate(c);
     const { response } = await parse(c, RegistrationBody);
     const p = await takeChallenge(c, "reg");
     const result = await verifyRegistrationResponse({

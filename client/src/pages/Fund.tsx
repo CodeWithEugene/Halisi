@@ -16,7 +16,7 @@ export function FundHub() {
   const cards = [
     { to: "/fund/receive", title: t("Receive USDC", "Pokea USDC"), body: t("Send USDC on Solana straight to your own wallet.", "Tuma USDC kwenye Solana moja kwa moja kwenda pochi yako."), tag: t("Recommended", "Inapendekezwa") },
     { to: "/fund/family", title: t("Ask family abroad", "Omba familia nje ya nchi"), body: t("Share a link so relatives can send USDC from Coinbase, Cash App or Kraken.", "Shiriki kiungo ili jamaa watume USDC.") },
-    { to: "/fund/mpesa", title: t("From M-Pesa", "Kutoka M-Pesa"), body: t("Honest steps for today's M-Pesa → USDC routes, and the risks.", "Hatua za kweli za M-Pesa → USDC, na hatari zake.") },
+    { to: "/fund/mpesa", title: t("From M-Pesa", "Kutoka M-Pesa"), body: t("M-Pesa to PayPal to your wallet in a few minutes, plus other routes and their risks.", "M-Pesa kwenda PayPal hadi pochi yako kwa dakika chache, na njia nyingine.") },
   ];
   return (
     <div className="page">
@@ -132,15 +132,16 @@ export function Mpesa() {
     <div className="page narrow prose">
       <Link className="back" to="/fund"><span aria-hidden="true">←</span> {t("Add money", "Ongeza pesa")}</Link>
       <h1>{t("From M-Pesa", "Kutoka M-Pesa")}</h1>
-      <p>{t("There is no one-tap, licensed M-Pesa → USDC button for retail users in Kenya yet. These are today's honest routes.", "Bado hakuna kitufe kimoja chenye leseni cha M-Pesa → USDC nchini Kenya. Hizi ndizo njia za leo.")}</p>
-      <h2>{t("Route A: P2P on a large exchange", "Njia A: P2P kwenye soko kubwa")}</h2>
+      <MpesaDirect />
+      <h2>{t("Other routes", "Njia nyingine")}</h2>
+      <h3>{t("Route A: P2P on a large exchange", "Njia A: P2P kwenye soko kubwa")}</h3>
       <ol>
         <li>{t("Pick a seller with a long, high-completion record.", "Chagua muuzaji mwenye rekodi nzuri ndefu.")}</li>
         <li>{t("Pay by M-Pesa only after the exchange locks the seller's USDC in escrow.", "Lipa kwa M-Pesa baada tu ya soko kufunga USDC ya muuzaji.")}</li>
         <li>{t("Confirm payment in the app and wait for the release.", "Thibitisha malipo kwenye programu na usubiri.")}</li>
         <li>{t("Withdraw USDC on Solana to your Halisi address. Test with a small amount first.", "Toa USDC kwenye Solana kwenda anwani yako ya Halisi. Jaribu kiasi kidogo kwanza.")}</li>
       </ol>
-      <h2>{t("Route B: stablecoin ramp providers", "Njia B: watoa huduma wa stablecoin")}</h2>
+      <h3>{t("Route B: stablecoin ramp providers", "Njia B: watoa huduma wa stablecoin")}</h3>
       <p>{t("Some companies link M-Pesa to stablecoins. Check that they applied for a VASP licence under Kenya's 2025 Act. Fees are often 1.5–3%.", "Baadhi ya kampuni huunganisha M-Pesa na stablecoins. Hakikisha wameomba leseni ya VASP. Ada mara nyingi ni 1.5–3%.")}</p>
       <section className="notice warn-note" aria-labelledby="risk-title">
         <h2 id="risk-title">⚠ {t("Risks", "Hatari")}</h2>
@@ -151,9 +152,65 @@ export function Mpesa() {
           <li>{t("USDC on the wrong network can be lost. Halisi uses Solana.", "USDC kwenye mtandao usio sahihi inaweza kupotea. Halisi inatumia Solana.")}</li>
         </ul>
       </section>
-      <p><b>{t("Coming soon: direct M-Pesa.", "Inakuja hivi karibuni: M-Pesa moja kwa moja.")}</b> <a href="mailto:eugenegabriel.ke@gmail.com?subject=Halisi%20M-Pesa%20waitlist">{t("Join the waitlist", "Jiunge na orodha ya kusubiri")}</a></p>
       <div className="flow-actions"><Link className="btn btn-primary" to="/fund/receive">{t("Show my Solana address", "Onyesha anwani yangu ya Solana")}</Link><a className="btn btn-ghost" href="/learn/m-pesa-to-usdc">{t("Full guide", "Mwongozo kamili")}</a></div>
     </div>
+  );
+}
+
+type Ramp = { id: string; status: "created" | "pending" | "completed" | "failed" | "expired"; amountUsd: string; usdc: string | null; fee: string | null; txHash: string | null; failureReason: string | null };
+const RAMP_KEY = "halisi.ramp"; // the last top-up, so its status shows when the user comes back from PayPal
+
+/** M-Pesa → PayPal → True Markets onramp: USDC lands in the user's own wallet. */
+function MpesaDirect() {
+  const { t } = useLang();
+  const [amount, setAmount] = useState("10");
+  const [method, setMethod] = useState<"PAYPAL" | "GOOGLE_PAY">("PAYPAL");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<ApiError | null>(null);
+  const [rampId] = useState(() => { try { return localStorage.getItem(RAMP_KEY); } catch { return null; } });
+  const ramp = useApi<Ramp>(rampId ? `/fund/ramps/${rampId}` : null, 10_000);
+  const start = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setBusy(true); setError(null);
+    try {
+      const r = await api<{ id: string; redirectUrl: string }>("/fund/ramps", { amountUsd: amount, method });
+      try { localStorage.setItem(RAMP_KEY, r.id); } catch { /* status just won't show on return */ }
+      location.assign(r.redirectUrl);
+    } catch (err) {
+      if (err instanceof ApiError) setError(err);
+      setBusy(false);
+    }
+  };
+  const st = ramp.data;
+  return (
+    <section className="card" aria-labelledby="direct-title">
+      <h2 id="direct-title">{t("Direct: M-Pesa → PayPal → Halisi", "Moja kwa moja: M-Pesa → PayPal → Halisi")}</h2>
+      <ol>
+        <li>{t("Top up your PayPal balance from M-Pesa with the PayPal service in the M-PESA app.", "Ongeza salio la PayPal kutoka M-Pesa kwa huduma ya PayPal ndani ya programu ya M-PESA.")}</li>
+        <li>{t("Enter an amount below and continue to PayPal. True Markets buys USDC and sends it to your own Halisi wallet.", "Weka kiasi hapa chini uendelee PayPal. True Markets inanunua USDC na kuituma kwenye pochi yako ya Halisi.")}</li>
+        <li>{t("Come back here. The USDC shows in your balance when it settles.", "Rudi hapa. USDC itaonekana kwenye salio ikifika.")}</li>
+      </ol>
+      {st && (
+        <p className={`notice${st.status === "failed" ? " error" : ""}`} role="status">
+          {st.status === "completed" ? t(`Your top-up arrived: ${st.usdc ?? st.amountUsd} USDC.`, `Pesa yako imefika: ${st.usdc ?? st.amountUsd} USDC.`)
+            : st.status === "failed" ? t(`Your last top-up failed. ${st.failureReason ?? ""}`, `Malipo yako ya mwisho yameshindwa. ${st.failureReason ?? ""}`)
+            : st.status === "expired" ? t("Your last top-up expired before payment. Start a new one.", "Malipo ya mwisho yameisha muda. Anza mapya.")
+            : t(`Your $${st.amountUsd} top-up is ${st.status === "pending" ? "settling" : "waiting for payment"}.`, `Malipo yako ya $${st.amountUsd} yanasubiri.`)}
+        </p>
+      )}
+      <form className="stack" onSubmit={start}>
+        <label htmlFor="ramp-amount">{t("Amount in USD ($5 to $500)", "Kiasi kwa USD ($5 hadi $500)")}</label>
+        <input id="ramp-amount" inputMode="decimal" pattern="[0-9]{1,3}([.][0-9]{1,2})?" required value={amount} onChange={(e) => setAmount(e.target.value)} />
+        <fieldset className="seg">
+          <legend>{t("Pay with", "Lipa kwa")}</legend>
+          <label><input type="radio" name="ramp-method" checked={method === "PAYPAL"} onChange={() => setMethod("PAYPAL")} /> PayPal</label>
+          <label><input type="radio" name="ramp-method" checked={method === "GOOGLE_PAY"} onChange={() => setMethod("GOOGLE_PAY")} /> {t("Card (Google Pay)", "Kadi (Google Pay)")}</label>
+        </fieldset>
+        {error && <p className="notice error" role="alert">{error.message}{error.requestId ? ` (${error.requestId})` : ""}</p>}
+        <button className="btn btn-primary" type="submit" disabled={busy}>{busy ? t("Opening the payment page…", "Inafungua ukurasa wa malipo…") : t("Continue to pay", "Endelea kulipa")}</button>
+      </form>
+      <p className="muted small">{t("The provider may ask you to verify your phone and accept its terms the first time. Fees are shown on its page before you pay.", "Mtoa huduma anaweza kukuomba uthibitishe simu yako mara ya kwanza. Ada zinaonyeshwa kabla ya kulipa.")}</p>
+    </section>
   );
 }
 
