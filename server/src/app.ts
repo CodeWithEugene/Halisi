@@ -37,7 +37,7 @@ export const app = new Hono<Env>().basePath("/api")
   .use(async (c, next) => {
     // Origin check on state-changing requests (server-guide §4).
     const origin = c.req.header("origin");
-    if (c.req.method !== "GET" && (!origin || !origins.includes(origin))) throw new AppError(403, "bad_origin", "This request came from the wrong place.");
+    if (!["GET", "HEAD"].includes(c.req.method) && (!origin || !origins.includes(origin))) throw new AppError(403, "bad_origin", "This request came from the wrong place.");
     await next();
   })
   .use("/auth/*", rateLimit(10))

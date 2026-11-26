@@ -27,7 +27,7 @@ export const markets = new Hono<Env>()
   }))
   .get("/markets", async (c) => {
     // Same for everyone, and a cold build takes many seconds: let Vercel's CDN serve it and refresh behind the scenes.
-    c.header("cache-control", "public, max-age=15, s-maxage=30, stale-while-revalidate=600");
+    c.header("cache-control", "public, max-age=15, s-maxage=30, stale-while-revalidate=86400");
     return c.json({ status: marketStatus(), stocks: (await curatedSnapshots()).filter((s) => s.check.listings.length) });
   })
   .get("/markets/:ticker", async (c) => {
