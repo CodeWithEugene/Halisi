@@ -59,7 +59,10 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
     if (err) { setError(err); setStep(step === "working" ? "preview" : step); return; }
     // Passkey prompt closed or failed: nothing was sent.
     const pk = passkeyMessage(e);
-    setNotice(pk.code === "cancelled" ? t("Not sent. Nothing was charged.", "Haijatumwa. Hakuna kilichotozwa.") : pk.message);
+    const msg = pk.code === "cancelled" ? t("Not sent. Nothing was charged.", "Haijatumwa. Hakuna kilichotozwa.") : pk.message;
+    // A live preview is used up once its order exists: get a fresh quote, or a retry only hits "already sent".
+    if (p?.mode === "live") { runPreview(msg); return; }
+    setNotice(msg);
     setStep("preview");
   }
 
