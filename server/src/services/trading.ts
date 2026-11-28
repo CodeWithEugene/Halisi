@@ -82,7 +82,7 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
   }
   // True Markets refuses any trade under $1 ("Trade size below minimum of $1.00"), whole holdings included.
   if (amount.lt(1)) throw new AppError(400, "amount_below_minimum", input.side === "sell"
-    ? `The minimum trade is $1, and this is worth $${amount.toFixed(2)}. Buy a little more, then sell it all.`
+    ? `The minimum trade is $1, and this is worth $${amount.round(2, Big.roundDown).toFixed(2)}. Buy a little more, then sell it all.`
     : "The minimum is $1.");
   const cap = mode === "live" ? env.TRADE_CAP_USD : DEMO_CAP_USD;
   if (input.side === "buy" && amount.gt(cap)) throw new AppError(400, "over_cap", `Up to $${cap} per trade for now.`);
