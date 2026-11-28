@@ -80,7 +80,11 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     else throw new AppError(400, "bad_amount", "Enter how much to sell.");
     amount = q.times(chosen.price);
   }
-  if (amount.lt(1)) throw new AppError(400, "amount_below_minimum", "The minimum is $1.");
+  // Selling everything you hold is always allowed, or a holding that dipped under $1 could never be sold.
+  const sellsAll = async () => input.side === "sell" && (mode === "demo"
+    ? q!.eq(await demoHolding(u.id, g.ticker))
+    : (await gw.balances(u.tm_user_id, requestId)).some((b) => g.listings.some((l) => l.assetId === b.asset_id) && D(b.available).eq(q!)));
+  if (amount.lt(1) && !(await sellsAll())) throw new AppError(400, "amount_below_minimum", "The minimum is $1.");
   const cap = mode === "live" ? env.TRADE_CAP_USD : DEMO_CAP_USD;
   if (input.side === "buy" && amount.gt(cap)) throw new AppError(400, "over_cap", `Up to $${cap} per trade for now.`);
 
