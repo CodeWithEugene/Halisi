@@ -194,8 +194,12 @@ export async function placeLive(u: User, previewId: string, requestId: string) {
   await db.query(`insert into orders (id, public_id, user_id, preview_id, mode, tm_order_id, ticker, asset_id, side, status, payloads, venue, route_reason)
     values ($1,$2,$3,$4,'live',$5,$6,$7,$8,$9,$10,$11,$12)`,
     [id, publicId(), u.id, p.id, r.order_id, p.ticker, p.asset_id, p.side, r.status ?? "initialized", JSON.stringify(r.payloads ?? []), r.venue ?? null, r.route_reason ?? null]);
-  return { orderId: id, status: r.status ?? "initialized", payloads: (r.payloads ?? []).map((x) => x.payload) };
+  return { orderId: id, status: r.status ?? "initialized", payloads: (r.payloads ?? []).map((x) => x.payload), credentialIds: await credentialIds(u) };
 }
+
+// The wallet only accepts the passkey it was created with; another Halisi passkey on the same device would fail the order.
+const credentialIds = async (u: User) => (await db.query<{ id: string }>("select id from credentials where user_id = $1", [u.id])).rows.map((r) => r.id);
+const stampCredential = (s: string) => { try { return String(JSON.parse(s).credentialId ?? ""); } catch { return ""; } };
 
 type OrderRow = { id: string; public_id: string; user_id: string; preview_id: string; mode: string; tm_order_id: string | null; ticker: string; side: string; status: string; route_reason: string | null; receipt: Receipt | null; failure_reason: string | null };
 async function ownOrder(u: User, id: string) {
@@ -208,6 +212,9 @@ export async function executeLive(u: User, id: string, signatures: string[], req
   const o = await ownOrder(u, id);
   if (o.mode !== "live" || !o.tm_order_id) throw new AppError(409, "wrong_mode", "This order doesn't need signing.");
   if (o.status !== "initialized") return refresh(u, id, requestId);
+  const mine = await credentialIds(u);
+  if (!signatures.length || !signatures.every((s) => mine.includes(stampCredential(s))))
+    throw new AppError(400, "wrong_passkey", "That passkey belongs to a different Halisi account. Approve with the passkey you created this wallet with.");
   try {
     await gw.executeOrder(o.tm_order_id, signatures, u.tm_user_id, requestId);
   } catch (e) {

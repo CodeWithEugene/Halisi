@@ -73,8 +73,10 @@ export async function approve(options: PublicKeyCredentialRequestOptionsJSON) {
 }
 
 /** Live approval: stamp each True Markets payload byte-exact, in order (one prompt each). Never logged. */
-export async function stampPayloads(payloads: string[]) {
-  const stamper = new WebauthnStamper({ rpId: location.hostname, userVerification: "required" });
+export async function stampPayloads(payloads: string[], credentialIds: string[] = []) {
+  // Only this account's passkey: the device may also hold another Halisi account's, which the wallet would reject.
+  const allowCredentials = credentialIds.map((id) => ({ type: "public-key" as const, id: Uint8Array.from(atob(id.replace(/-/g, "+").replace(/_/g, "/")), (c) => c.charCodeAt(0)) }));
+  const stamper = new WebauthnStamper({ rpId: location.hostname, userVerification: "required", allowCredentials });
   const out: string[] = [];
   for (const p of payloads) out.push((await stamper.stamp(p)).stampHeaderValue);
   return out;

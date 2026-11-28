@@ -73,9 +73,9 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
         const r = await api<{ receipt: Receipt }>("/trade/demo", { previewId: p.previewId, response });
         setStage(4); setReceipt(r.receipt);
       } else {
-        const o = await api<{ orderId: string; payloads: string[] }>("/trade/orders", { previewId: p.previewId });
+        const o = await api<{ orderId: string; payloads: string[]; credentialIds: string[] }>("/trade/orders", { previewId: p.previewId });
         setStage(1);
-        const signatures = await stampPayloads(o.payloads);
+        const signatures = await stampPayloads(o.payloads, o.credentialIds);
         setStage(2);
         let r = await api<{ status: string; receipt: Receipt | null; failureReason: string | null }>(`/trade/orders/${o.orderId}/execute`, { signatures });
         for (let i = 0; i < 60 && !["complete", "failed", "canceled"].includes(r.status); i++) {

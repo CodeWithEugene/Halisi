@@ -33,6 +33,9 @@ function makePasskey() {
   };
 }
 
+// Shape of @turnkey/webauthn-stamper's stampHeaderValue; only credentialId matters to Halisi.
+const stamp = (credentialId: string) => JSON.stringify({ authenticatorData: "a", clientDataJson: "c", credentialId, signature: "s" });
+
 async function makeUser() {
   const userId = randomUUID(), token = randomUUID(), pk = makePasskey();
   await db.query("insert into users (id, tm_user_id, wallets) values ($1, $2, $3)", [userId, randomUUID(), JSON.stringify([{ address: "So1", chain_family: "solana" }])]);
@@ -157,11 +160,12 @@ describe("live trade (mocked Gateway; never real money)", () => {
     expect(p).toMatchObject({ mode: "live", approve: null });
     const o = await (await u.post("/trade/orders", { previewId: p.previewId })).json();
     expect(o.payloads).toEqual(["p1"]);
+    expect(o.credentialIds).toEqual([u.pk.id]);
     const create = gw.calls.find((c) => c.path === "/v1/gateway/orders")!;
     expect(create.body).toMatchObject({ qty: "10.00", qty_unit: "quote", side: "buy", type: "market" });
     expect(create.onBehalfOf).toBeTruthy();
-    const ex = await (await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: ["stamp1"] })).json();
-    expect(gw.calls.find((c) => c.path.endsWith("/execute"))!.body).toEqual({ signatures: ["stamp1"], auth_type: "web_authn" });
+    const ex = await (await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: [stamp(u.pk.id)] })).json();
+    expect(gw.calls.find((c) => c.path.endsWith("/execute"))!.body).toEqual({ signatures: [stamp(u.pk.id)], auth_type: "web_authn" });
     expect(ex.status).toBe("complete");
     expect(ex.receipt.txUrl).toBe("https://solscan.io/tx/5abc");
     expect(ex.receipt.route).toMatch(/Best price/);
@@ -174,9 +178,22 @@ describe("live trade (mocked Gateway; never real money)", () => {
     const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "10" })).json();
     const o = await (await u.post("/trade/orders", { previewId: p.previewId })).json();
     gw.executeStatus = 422;
-    const res = await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: ["s"] });
+    const res = await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: [stamp(u.pk.id)] });
     expect(res.status).toBe(409);
     expect((await res.json()).error.code).toBe("quote_stale");
+  });
+  it("refuses another account's passkey before anything reaches True Markets (28 Nov live failure)", async () => {
+    const u = await makeUser(), other = await makeUser();
+    gw.balances = [{ symbol: "USDC", chain: "solana", total: "20", available: "20" }];
+    await u.post("/account/mode", { mode: "live" });
+    const p = await (await u.post("/trade/preview", { ticker: "AAPL", side: "buy", amountUsd: "1" })).json();
+    const o = await (await u.post("/trade/orders", { previewId: p.previewId })).json();
+    const res = await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: [stamp(other.pk.id)] });
+    expect(res.status).toBe(400);
+    expect((await res.json()).error.code).toBe("wrong_passkey");
+    expect(gw.calls.some((c) => c.path.endsWith("/execute"))).toBe(false);
+    const again = await (await u.post(`/trade/orders/${o.orderId}/execute`, { signatures: [stamp(u.pk.id)] })).json();
+    expect(again.status).toBe("complete"); // the same order can still be approved with the right passkey
   });
 });
 
