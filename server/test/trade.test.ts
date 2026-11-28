@@ -183,15 +183,14 @@ describe("live trade (mocked Gateway; never real money)", () => {
     expect(res.status).toBe(409);
     expect((await res.json()).error.code).toBe("quote_stale");
   });
-  it("sells a whole holding worth under $1, but not part of one (28 Nov: $1 of Apple was worth $0.99)", async () => {
+  it("refuses a sell under $1 with a way out (True Markets' $1 minimum; 28 Nov: $1 of Apple was worth $0.99)", async () => {
     const u = await makeUser();
     const aaplx = JSON.parse(readFileSync(new URL("./fixtures/assets-stock-2026-11-23.json", import.meta.url), "utf8")).data.find((a: any) => a.symbol === "AAPLX");
     gw.balances = [{ symbol: "USDC", chain: "solana", total: "9", available: "9" }, { asset_id: aaplx.id, symbol: "AAPLX", chain: "solana", total: "0.00276088", available: "0.00276088" }];
     await u.post("/account/mode", { mode: "live" });
-    const all = await (await u.post("/trade/preview", { ticker: "AAPL", side: "sell", qty: "0.00276088" })).json();
-    expect(all.previewId).toBeTruthy();
-    const part = await (await u.post("/trade/preview", { ticker: "AAPL", side: "sell", qty: "0.001" })).json();
-    expect(part.error.code).toBe("amount_below_minimum");
+    const err = (await (await u.post("/trade/preview", { ticker: "AAPL", side: "sell", qty: "0.00276088" })).json()).error;
+    expect(err.code).toBe("amount_below_minimum");
+    expect(err.message).toMatch(/Buy a little more/);
   });
   it("refuses another account's passkey before anything reaches True Markets (28 Nov live failure)", async () => {
     const u = await makeUser(), other = await makeUser();

@@ -80,11 +80,10 @@ export async function preview(u: User, input: PreviewInput, requestId: string) {
     else throw new AppError(400, "bad_amount", "Enter how much to sell.");
     amount = q.times(chosen.price);
   }
-  // Selling everything you hold is always allowed, or a holding that dipped under $1 could never be sold.
-  const sellsAll = async () => input.side === "sell" && (mode === "demo"
-    ? q!.eq(await demoHolding(u.id, g.ticker))
-    : (await gw.balances(u.tm_user_id, requestId)).some((b) => g.listings.some((l) => l.assetId === b.asset_id) && D(b.available).eq(q!)));
-  if (amount.lt(1) && !(await sellsAll())) throw new AppError(400, "amount_below_minimum", "The minimum is $1.");
+  // True Markets refuses any trade under $1 ("Trade size below minimum of $1.00"), whole holdings included.
+  if (amount.lt(1)) throw new AppError(400, "amount_below_minimum", input.side === "sell"
+    ? `The minimum trade is $1, and this is worth $${amount.toFixed(2)}. Buy a little more, then sell it all.`
+    : "The minimum is $1.");
   const cap = mode === "live" ? env.TRADE_CAP_USD : DEMO_CAP_USD;
   if (input.side === "buy" && amount.gt(cap)) throw new AppError(400, "over_cap", `Up to $${cap} per trade for now.`);
 
@@ -193,6 +192,8 @@ export async function placeLive(u: User, previewId: string, requestId: string) {
     : { asset_id: p.asset_id, qty: p.qty!, qty_unit: "base", side: "sell", type: "market" };
   const r = await gw.createOrder(body, u.tm_user_id, requestId);
   if (!r.order_id) throw new AppError(409, "insufficient_balance", (r.quote?.issues ?? []).join(". ") || "Not enough money in your wallet for this trade.");
+  // An order with nothing to sign and issues listed can't be executed (e.g. under True Markets' $1 minimum).
+  if (!r.payloads?.length && r.quote?.issues?.length) throw new AppError(409, "order_refused", r.quote.issues.join(". "));
   const id = randomUUID();
   // venue, route_reason and quote exist only on this response: persist them now.
   await db.query(`insert into orders (id, public_id, user_id, preview_id, mode, tm_order_id, ticker, asset_id, side, status, payloads, venue, route_reason)

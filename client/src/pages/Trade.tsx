@@ -55,7 +55,7 @@ export function TradeFlow({ ticker, side: initialSide, amount: initialAmount = "
   function fail(e: unknown) {
     const err = e instanceof ApiError ? e : null;
     if (err?.code === "quote_stale") { runPreview(t("The price moved while you approved. Here's the new one.", "Bei imebadilika ulipokuwa ukiidhinisha. Hii ndiyo mpya.")); return; }
-    if (err && ["insufficient_balance", "country_restricted", "no_price", "tm_error", "tm_unreachable", "already_submitted"].includes(err.code)) { setError(err); setStep("problem"); return; }
+    if (err && ["insufficient_balance", "country_restricted", "no_price", "tm_error", "tm_unreachable", "already_submitted", "order_refused"].includes(err.code)) { setError(err); setStep("problem"); return; }
     if (err) { setError(err); setStep(step === "working" ? "preview" : step); return; }
     // Passkey prompt closed or failed: nothing was sent.
     const pk = passkeyMessage(e);
