@@ -26,10 +26,16 @@ function save(s: Snapshot[]) {
     on conflict (key) do update set body = excluded.body, at = now()`, [JSON.stringify(s)]).catch(() => { savedAt = 0; });
 }
 
-/** A cold server needs ~35 s to price every listing. If that takes longer than waitMs, serve the last full list saved in the DB; the fresh build carries on and replaces it. */
+/** A cold server needs ~35 s to price every listing. If that takes longer than waitMs, serve the last full list saved in the DB; the fresh build carries on and replaces it.
+ *  A stock whose price fetches all failed keeps its saved snapshot, so it doesn't drop off Markets. */
 export async function curatedSnapshots(waitMs = 4000): Promise<Snapshot[]> {
-  const fresh = buildSnapshots().then((s) => { save(s); return s; });
   const saved = db.query<{ body: Snapshot[] }>("select body from saved_snapshots where key = 'markets'").then((r) => r.rows[0]?.body, () => undefined);
+  const fresh = buildSnapshots().then(async (s) => {
+    const old = await saved;
+    const merged = s.map((x) => (x.check.listings.length ? x : old?.find((o) => o.ticker === x.ticker) ?? x));
+    save(merged);
+    return merged;
+  });
   const quick = await Promise.race([fresh.catch(() => null), new Promise<null>((r) => setTimeout(r, waitMs, null))]);
   return quick ?? (await saved) ?? fresh;
 }

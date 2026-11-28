@@ -22,4 +22,14 @@ describe("markets list on a cold server", () => {
     const served = await curatedSnapshots(50);
     expect(served.map((s) => s.ticker)).toEqual(fresh.map((s) => s.ticker));
   });
+
+  it("keeps a stock's saved snapshot when all its price fetches fail", async () => {
+    const tsla = { ticker: "TSLA", name: "Tesla", check: { listings: [{ symbol: "TSLAX", price: "399.82" }] } };
+    await db.query("update saved_snapshots set body = $1 where key = 'markets'", [JSON.stringify([tsla])]);
+    mockGateway(); // the mock has no TSLA prices, and none were ever fetched
+    resetCatalogCache();
+    const list = await curatedSnapshots();
+    expect(list.find((s) => s.ticker === "TSLA")!.check.listings).toHaveLength(1);
+    expect(list.find((s) => s.ticker === "AAPL")!.check.listings.length).toBeGreaterThan(0);
+  });
 });
