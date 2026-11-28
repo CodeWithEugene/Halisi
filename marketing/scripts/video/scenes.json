@@ -1,0 +1,45 @@
+[
+  {"bg": "indigo", "center": true, "logo": true, "title": "Own U.S. stocks\nfrom Kenya.", "hl": "Kenya.", "sub": "From $1. At the real price. Approved with your passkey.",
+   "voice": "This is Halisi. It lets anyone in Kenya own U.S. stocks from one dollar, in a wallet only their passkey can open, at the real price, with a receipt that proves it."},
+
+  {"bg": "lime", "title": "A live wallet.\nReal USDC.", "hl": "Real", "sub": "Self-custody on Solana, created through the True Markets Gateway.",
+   "voice": "This is a live account. Ten dollars of USDC sits in a self-custody wallet on Solana, created through the True Markets Gateway with one passkey. No seed phrase, no email, no password.",
+   "shots": [{"src": "shots/a-home.mp4", "w": 780}]},
+
+  {"bg": "indigo", "title": "Every stock.\nOne card.", "hl": "One", "sub": "Each company once, even when it trades on several chains.",
+   "voice": "Markets shows each company once, even when it trades on several chains. I search for Apple.",
+   "shots": [{"src": "shots/a-markets.mp4", "w": 780}]},
+
+  {"bg": "lime", "title": "Same stock.\nDifferent prices.", "hl": "Different", "sub": "The Real-Price Check compares every listing and picks the closest to the real price.",
+   "voice": "Apple trades on Base and on Solana, at different prices. Halisi's Real-Price Check compares every listing, picks the one closest to the real price, and warns me that the U.S. market is closed, so prices can drift.",
+   "shots": [{"src": "shots/a-apple.mp4", "w": 780}]},
+
+  {"bg": "indigo", "title": "One dollar.\nOne passkey.", "hl": "passkey.", "sub": "Placed, signed on my device, executed on-chain.",
+   "voice": "I buy one dollar of Apple. The preview shows what I get, the fee, and the listing. I approve with my passkey. Halisi's server can't sign for me. The order is placed, signed and executed on chain in seconds.",
+   "shots": [{"src": "shots/c-buy.mp4", "w": 780}]},
+
+  {"bg": "lime", "title": "Proof on\nevery trade.", "hl": "Proof", "sub": "Fill, quote, slippage, fee, route and every listing's price at that moment.",
+   "voice": "Every fill gets a Halisi Receipt: my fill, the price I was quoted, slippage, the fee, the route, and every listing's price at that moment. Anyone can open it, and the public API recomputes it.",
+   "shots": [{"src": "shots/receipt-buy.png", "w": 780, "scroll": [0, 514, 2.5, 7]}]},
+
+  {"bg": "indigo", "title": "On-chain.\nFor real.", "hl": "real.", "sub": "The same trade on Solana's explorer: finalized, signed by the passkey wallet.",
+   "voice": "And here is the same trade on Solana's explorer. Finalized, and signed by my passkey wallet.",
+   "shots": [{"src": "shots/explorer-buy.png", "w": 780, "scroll": [0, 1100, 2, 6]}]},
+
+  {"bg": "lime", "title": "Sell it all.\nJust as easily.", "hl": "all.", "sub": "Sell all, approve with the passkey, get a receipt.",
+   "voice": "Selling is just as simple. I sell my whole position, approve with my passkey, and get a receipt for that too.",
+   "shots": [{"src": "shots/d-sell.mp4", "w": 780}]},
+
+  {"bg": "indigo", "title": "Mshauri plans\nin Kiswahili.", "hl": "Kiswahili.", "sub": "The AI suggests. Only you approve, one card at a time.",
+   "voice": "Mshauri, the AI guide, takes a goal in English or Kiswahili and builds a plan, with reasons, risks and order cards. It suggests. Only I approve, one card at a time.",
+   "shots": [
+     {"src": "shots/m1-empty.jpg", "w": 780, "at": 0, "tap": [390, 580, 0.9]},
+     {"src": "shots/m2-typed.jpg", "w": 780, "at": 1.6, "tap": [390, 1047, 1.4]},
+     {"src": "shots/m3-thinking.jpg", "w": 780, "at": 3.3},
+     {"src": "shots/m4-plan.jpg", "w": 780, "at": 5.2},
+     {"src": "shots/m5-cards.jpg", "w": 780, "at": 9.5}
+   ]},
+
+  {"bg": "indigo", "center": true, "logo": true, "chip": "Built on the True Markets Gateway", "title": "Genuine stocks.\nGenuine prices.", "hl": "Genuine", "sub": "halisi.codewitheugene.top",
+   "voice": "Halisi means genuine. Genuine stocks, at genuine prices, for Kenya. Built on the True Markets Gateway.", "min": 6}
+]
