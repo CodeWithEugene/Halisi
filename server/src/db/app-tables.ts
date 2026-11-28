@@ -60,6 +60,11 @@ export const appReady = ready.then(() => db.exec(`
     fee numeric not null,
     created_at timestamptz not null default now()
   );
+  create table if not exists saved_snapshots (
+    key text primary key,
+    body jsonb not null,
+    at timestamptz not null default now()
+  );
   create table if not exists plans (
     id uuid primary key,
     user_id uuid not null references users(id) on delete cascade,

@@ -3,18 +3,35 @@ import { Hono } from "hono";
 import { z } from "zod";
 import { env } from "../env.js";
 import { AppError } from "../lib/http.js";
+import { db } from "../db/client.js";
 import { catalog, curatedTickers, ETF_TICKERS } from "../market/catalog.js";
 import { marketStatus } from "../market/hours.js";
-import { chart, groupOf, snapshot } from "../market/prices.js";
+import { chart, groupOf, snapshot, type Snapshot } from "../market/prices.js";
 import type { Env } from "./auth.js";
 
 const Ticker = z.string().regex(/^[A-Za-z0-9.]{1,12}$/);
 const Range = z.enum(["1D", "1W", "1M", "1Y"]).catch("1D");
 
-export async function curatedSnapshots() {
+async function buildSnapshots() {
   const groups = await catalog();
   const list = curatedTickers().map((t) => groups.get(t)).filter((g) => !!g);
   return Promise.all(list.map((g) => snapshot(g)));
+}
+
+let savedAt = 0;
+function save(s: Snapshot[]) {
+  if (Date.now() - savedAt < 60_000 || !s.some((x) => x.check.listings.length)) return;
+  savedAt = Date.now();
+  db.query(`insert into saved_snapshots (key, body, at) values ('markets', $1, now())
+    on conflict (key) do update set body = excluded.body, at = now()`, [JSON.stringify(s)]).catch(() => { savedAt = 0; });
+}
+
+/** A cold server needs ~35 s to price every listing. If that takes longer than waitMs, serve the last full list saved in the DB; the fresh build carries on and replaces it. */
+export async function curatedSnapshots(waitMs = 4000): Promise<Snapshot[]> {
+  const fresh = buildSnapshots().then((s) => { save(s); return s; });
+  const saved = db.query<{ body: Snapshot[] }>("select body from saved_snapshots where key = 'markets'").then((r) => r.rows[0]?.body, () => undefined);
+  const quick = await Promise.race([fresh.catch(() => null), new Promise<null>((r) => setTimeout(r, waitMs, null))]);
+  return quick ?? (await saved) ?? fresh;
 }
 
 export const markets = new Hono<Env>()
