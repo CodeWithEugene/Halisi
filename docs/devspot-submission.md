@@ -25,15 +25,17 @@ Fill these into https://truemarkets.devspot.app, then reload the project page an
 > - **Mshauri**, an AI guide in English and Kiswahili, turns a goal into order cards the user approves one by one. The AI never signs; caps are enforced in code.
 > - **Built for Kenya:** amounts in dollars with a KSh hint, Kiswahili, an M-Pesa → PayPal → Gateway onramp route, and a live country gate that reads the Gateway restrictions list.
 >
-> **Real orders on mainnet** (signed with a passkey, executed through the Gateway):
-> - Buy ‹$X› ‹TICKER› · receipt ‹link› · Solscan ‹link›
-> - Sell ‹qty› ‹TICKER› · receipt ‹link› · Solscan ‹link›
+> **Real orders on Solana mainnet, 28 Nov** (each signed with the user's passkey and executed through the Gateway):
+> - Buy $1.00 of Apple (0.00276088 AAPLX at $362.20): receipt https://halisi.codewitheugene.top/app/r/T6BSSAZyE1 · Solscan https://solscan.io/tx/2Ss5Dgo2jF3pXD7xzbtpEnqvUoLQd5PxsoUvFNehou5S8HSNmmg5ZvPqbxXs7XcQoJQanU1yyMWM3Vx3PBVbFTTk
+> - Buy $1.00 more (0.00276425 AAPLX at $361.76): receipt https://halisi.codewitheugene.top/app/r/E4agRQLHN0 · Solscan https://solscan.io/tx/2xbrd6NfdBwofbortKqQ1Ey6SAk5whvP5QCtNT6E5j2qvBHo7cY9XgWGoMGN4erRxaCtmvK9sus32UA9YxAiBbUa
+> - Sell all 0.00552513 AAPLX for $1.98: receipt https://halisi.codewitheugene.top/app/r/Bo6BPbQKre · Solscan https://solscan.io/tx/2Uawi7vJZZ7QqmXipq8wAVu5RFSnatv9uXBo9EoGYq9wynJ7icnuej2nPN6nMGm2mMpCFCY1LNb3b7JjbeVLty6R
+> - Anyone can recheck a receipt by machine: `GET /api/v1/receipts/{id}` recomputes the fill and returns the on-chain link.
 >
 > **Which surface uses the Gateway:** all of it. Sign-up (passkey users), markets (catalog, restrictions, market data), trading (quotes, orders, execute, order status), portfolio and activity (balances, portfolio, transactions), and funding (ramps). The README's "Verify the Gateway integration" table maps each endpoint to the file that calls it and the test that covers it.
 >
 > **Judge path, 60 seconds, no money:** open https://halisi.codewitheugene.top/app/try on a phone, create a wallet with your fingerprint (a real Gateway user with Solana and EVM wallets), buy $10 in demo mode priced from a live Gateway quote, open and share the receipt, then ask Mshauri for a plan. Demo trades are always labelled DEMO.
 >
-> **Production readiness:** `quote_stale` re-preview, 503 retries with backoff, execute never retried (an unknown outcome reads the order instead), per-route rate limits, Origin checks, httpOnly sessions storing only a hash, error screens with request IDs, the API pinned to Frankfurt (no U.S. or U.K. egress), and 55 server tests plus 15 Android tests against a mock Gateway.
+> **Production readiness:** `quote_stale` re-preview, 503 retries with backoff, execute never retried (an unknown outcome reads the order instead), per-route rate limits, Origin checks, httpOnly sessions storing only a hash, error screens with request IDs, the API pinned to Frankfurt (no U.S. or U.K. egress), and 58 server tests plus 15 Android tests against a mock Gateway.
 >
 > **Public Developer API:** `/api/v1` (real price, price gaps as JSON or CSV, market hours, receipt verification), with an OpenAPI spec.
 >
