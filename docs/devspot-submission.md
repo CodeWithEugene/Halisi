@@ -8,7 +8,7 @@ Fill these into https://truemarkets.devspot.app, then reload the project page an
 - **Tagline:** Own U.S. stocks from Kenya with one fingerprint, at the real price, with a receipt that proves it.
 - **Demo:** https://halisi.codewitheugene.top/app/try
 - **Repository:** https://github.com/CodeWithEugene/Halisi (must be public before submitting)
-- **Video:** ‹YouTube link›
+- **Video:** https://youtu.be/TyXt7_h9Uac
 - **Technologies:** True Markets Gateway, Passkeys (WebAuthn), Turnkey, Kotlin, Jetpack Compose, React, TypeScript, Hono, PostgreSQL, Solana, Base, USDC, Claude API, Vercel
 
 ## Summary

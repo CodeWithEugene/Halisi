@@ -10,7 +10,7 @@
 
 Halisi (Swahili: *genuine, real*) is a mobile-first web app built on the [True Markets Gateway API](https://docs.truemarkets.co/gateway) for the **True Markets "Call for Builders" hackathon** (Oct 26 – Nov 29, 2026).
 
-**[Open the web app](https://halisi.codewitheugene.top/app)** · **[Get the Android app](https://halisi.codewitheugene.top/download)** · [Marketing site](https://halisi.codewitheugene.top)
+**[Watch the 1:44 demo](https://youtu.be/TyXt7_h9Uac)** · **[Open the web app](https://halisi.codewitheugene.top/app)** · **[Get the Android app](https://halisi.codewitheugene.top/download)** · [Marketing site](https://halisi.codewitheugene.top)
 
 </div>
 
