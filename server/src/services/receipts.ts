@@ -1,5 +1,5 @@
 // Halisi Receipt: proof of the price you got (pure maths, solution-architecture §5.3). Receipts hold no personal data.
-import { D, bps, price, qty as fmtQty, usd } from "../lib/money.js";
+import { Big, D, bps, price, qty as fmtQty, usd } from "../lib/money.js";
 import { chainName, type PricedListing } from "../market/realprice.js";
 
 const ROUTES: Record<string, string> = {
@@ -21,6 +21,9 @@ export type ReceiptInput = {
   referenceFrom: "gateway" | "quote"; quotedAt: string; // gateway price is often null on real fills, so we fall back to the quote
 };
 
+// A fee under a cent shows its real size (True Markets charged $0.005 on a $1 buy), never "$0.00".
+const feeText = (f: Big) => (f.gt(0) && f.lt("0.01") ? f.round(4, Big.roundUp).toFixed(4).replace(/0+$/, "") : usd(f));
+
 // A listing price older than this is not compared (market data feeds can stop for hours).
 const STALE_MS = 2 * 60 * 60_000;
 
@@ -35,7 +38,7 @@ export function computeReceipt(r: ReceiptInput) {
   const saved = r.side === "buy" ? worst.minus(fill).times(q) : fill.minus(worst).times(q);
   return {
     publicId: r.publicId, mode: r.mode, side: r.side, ticker: r.ticker, name: r.name, estimated: !!r.estimated,
-    qty: fmtQty(q), amountUsd: usd(notional), fee: usd(D(r.fee)), fill: price(fill), reference: price(ref), slippageBps,
+    qty: fmtQty(q), amountUsd: usd(notional), fee: feeText(D(r.fee)), fill: price(fill), reference: price(ref), slippageBps,
     listing: { ...r.listing, chainName: chainName(r.listing.chain) },
     route: r.mode === "demo"
       ? r.estimated ? "Demo: estimated from live market prices for this listing; no order was placed."

@@ -15,6 +15,7 @@ describe("computeReceipt", () => {
     expect(r.slippageBps).toBe(10);
     expect(r.savedVsWorst).toBe("0.03"); // (352 − 350.35) × 0.02
     expect(r.txUrl).toBe("https://solscan.io/tx/SIG");
+    expect(r.fee).toBe("0.003"); // under a cent: shown as is, not "0.00"
     expect(r.route).toMatch(/Best price/);
   });
   it("sell: a lower fill is worse; compares against the cheapest listing", () => {

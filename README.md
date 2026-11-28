@@ -77,7 +77,11 @@ Live orders signed with a passkey and executed on chain. Each links to its publi
 
 | Date (UTC) | Order | Amount | Receipt | Explorer |
 |---|---|---|---|---|
-| *Added after the first funded trade* | | | | |
+| 28 Nov 2026, 11:30 | Buy 0.00276088 AAPLX (Apple, Solana) at $362.20 | $1.00 | [T6BSSAZyE1](https://halisi.codewitheugene.top/app/r/T6BSSAZyE1) | [Solscan](https://solscan.io/tx/2Ss5Dgo2jF3pXD7xzbtpEnqvUoLQd5PxsoUvFNehou5S8HSNmmg5ZvPqbxXs7XcQoJQanU1yyMWM3Vx3PBVbFTTk) |
+| 28 Nov 2026, 11:41 | Buy 0.00276425 AAPLX at $361.76 | $1.00 | [E4agRQLHN0](https://halisi.codewitheugene.top/app/r/E4agRQLHN0) | [Solscan](https://solscan.io/tx/2xbrd6NfdBwofbortKqQ1Ey6SAk5whvP5QCtNT6E5j2qvBHo7cY9XgWGoMGN4erRxaCtmvK9sus32UA9YxAiBbUa) |
+| 28 Nov 2026, 11:42 | Sell all 0.00552513 AAPLX at $358.01 | $1.98 | [Bo6BPbQKre](https://halisi.codewitheugene.top/app/r/Bo6BPbQKre) | [Solscan](https://solscan.io/tx/2Uawi7vJZZ7QqmXipq8wAVu5RFSnatv9uXBo9EoGYq9wynJ7icnuej2nPN6nMGm2mMpCFCY1LNb3b7JjbeVLty6R) |
+
+Each receipt's numbers can be checked by machine: `curl https://halisi.codewitheugene.top/api/v1/receipts/T6BSSAZyE1` returns the fill recomputed from amount and quantity, and the on-chain link. All three ran on a Saturday with the U.S. market closed, so fills sat 0.5% to 0.6% from the real price, and each receipt shows that. Details: [docs/evidence/real-trades.md](docs/evidence/real-trades.md).
 
 ## Who holds which key
 - **Your passkey** signs every order payload in your browser through `@turnkey/webauthn-stamper`. It never leaves your device.
